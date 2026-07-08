@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontInvalidLocationPoFormatBlocksOrderTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Format Validation - Location Level"/>
+            <title value="Invalid PO format at location level blocks order submission"/>
+            <description value="REC-0238 / TI-0238 (decision=no_observation, no cited OBS ids): Entering a PO number in an invalid format (AB-123-A) against a location-level PO format rule (ABC-###-X) must display the exact format-mismatch validation message and block order creation."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0238"/>
+            <group value="checkout"/>
+            <group value="po_validation"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openHomePage"/>
+            <click selector="{{StorefrontPanelHeaderSection.signInLink}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginForm"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+        </before>
+
+        <!--
+            Preconditions per TI-0238: a location exists with PO format rule ABC-###-X and the
+            logged-in user's account/location is scoped to that rule. This test asserts the
+            observable storefront outcome only (no fabricated internal selectors/classes were
+            available since no matching module source was resolvable for this behavior).
+        -->
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="amOnCartPage"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+
+        <click selector="button.checkout" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+
+        <!-- Capture the URL of the PO entry / checkout step before attempting submission -->
+        <grabFromCurrentUrl regex="~(.+)~" stepKey="grabPreSubmitUrl"/>
+
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField"/>
+        <fillField selector="input[name='po_number']" userInput="AB-123-A" stepKey="fillInvalidPoNumber"/>
+
+        <click selector="button[type='submit'].action.primary" stepKey="clickSubmitOrder"/>
+        <waitForPageLoad stepKey="waitForValidationResponse"/>
+
+        <see userInput="Your Purchase Order (PO) must follow the format ABC-###-X. Use # for numbers and X for letters; constants must be entered exactly as shown." stepKey="seeExactPoFormatErrorMessage"/>
+
+        <dontSeeElement selector=".checkout-success" stepKey="dontSeeOrderSuccessBlock"/>
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeThankYouText"/>
+
+        <grabFromCurrentUrl regex="~(.+)~" stepKey="grabPostSubmitUrl"/>
+        <assertEquals stepKey="assertStillOnSameStep">
+            <expectedResult type="string">$grabPreSubmitUrl</expectedResult>
+            <actualResult type="string">$grabPostSubmitUrl</actualResult>
+        </assertEquals>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  REC-0038 / TI-0038
+  decision: no_observation
+  cited OBS: none (matched_observations empty; OBS-0002/OBS-0006/OBS-0007/OBS-0015 considered but not matched)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontSubUserPlaceOrderWithOwnCardTest">
+        <annotations>
+            <stories value="B2B Company Sub-user Checkout"/>
+            <title value="Sub-user places an order successfully using their own saved card, not the Primary User's default card"/>
+            <description value="REC-0038/TI-0038: Log in as a Sub-user of an approved company account, add a product to cart, place the order selecting the Sub-user's own saved payment card, and verify the order confirmation is shown and order history reflects the Sub-user's own card rather than the Primary User's default card."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="b2b"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <!-- Sub-user logs in via storefront (standard Magento_Customer sign-in form) -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnSubUserLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_SUBUSER_EMAIL}}" stepKey="fillSubUserEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_SUBUSER_PASSWORD}}" stepKey="fillSubUserPassword"/>
+            <click selector="#send2" stepKey="clickSubUserSignIn"/>
+            <waitForPageLoad stepKey="waitForSubUserDashboard"/>
+            <seeElement selector="{{StorefrontCustomerSidebarSection.myOrdersLink}}" stepKey="seeCustomerAccountLoaded"/>
+        </before>
+
+        <!-- Add an in-stock SKU to the cart -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q={{_ENV.TEST_ORDER_SKU}}" stepKey="searchForSku"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <click selector=".product-item-link" stepKey="clickFirstSearchResult"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="#product-addtocart-button" stepKey="clickAddToCart"/>
+        <waitForElementVisible selector=".message-success" time="30" stepKey="waitForAddToCartSuccess"/>
+
+        <!-- Proceed to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad time="60" stepKey="waitForCheckoutLoad"/>
+
+        <!-- Shipping step: continue with default/pre-filled B2B shipping address -->
+        <waitForElementVisible selector="button.button.action.continue.primary" time="30" stepKey="waitForShippingContinueButton"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickShippingContinue"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Payment step: explicitly select the Sub-user's OWN saved vault card (not Primary User's default) -->
+        <waitForElementVisible selector="#checkout-payment-method-load" time="30" stepKey="waitForPaymentMethods"/>
+        <seeElement selector="input[data-card-last4='{{_ENV.TEST_SUBUSER_CARD_LAST4}}']" stepKey="seeSubUserOwnCardOption"/>
+        <dontSeeElementInDOM selector="input[data-card-last4='{{_ENV.TEST_SUBUSER_CARD_LAST4}}'][checked]" stepKey="assertNotPreselectedYet"/>
+        <click selector="input[data-card-last4='{{_ENV.TEST_SUBUSER_CARD_LAST4}}']" stepKey="selectSubUserOwnCard"/>
+        <dontSeeCheckboxIsChecked selector="input[data-card-last4='{{_ENV.TEST_PRIMARY_DEFAULT_CARD_LAST4}}']" stepKey="assertPrimaryDefaultCardNotSelected"/>
+
+        <!-- Place the order -->
+        <click selector="button.checkout.action.primary.action-place-order" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderPlacement"/>
+
+        <!-- Assert: order confirmation is displayed -->
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeOrderConfirmation"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabPlacedOrderNumber"/>
+
+        <!-- Assert: order appears in the Sub-user's own order history -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="amOnSubUserOrderHistory"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderId}}" userInput="$grabPlacedOrderNumber" stepKey="seeOrderInSubUserHistory"/>
+
+        <!-- Open the order and assert the charge was applied to the Sub-user's own card, not the Primary User's default -->
+        <click selector="a.action.view[href*='$grabPlacedOrderNumber']" stepKey="clickViewOrder"/>
+        <waitForPageLoad stepKey="waitForOrderViewLoad"/>
+        <see selector=".order-details-items .payment-method" userInput="{{_ENV.TEST_SUBUSER_CARD_LAST4}}" stepKey="seeSubUserCardChargedOnOrder"/>
+        <dontSee selector=".order-details-items .payment-method" userInput="{{_ENV.TEST_PRIMARY_DEFAULT_CARD_LAST4}}" stepKey="dontSeePrimaryDefaultCardChargedOnOrder"/>
+    </test>
+</tests>

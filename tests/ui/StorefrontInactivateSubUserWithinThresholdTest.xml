@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontInactivateSubUserWithinThresholdTest">
+        <annotations>
+            <stories value="My Users - Inactivate Sub-User"/>
+            <title value="Inactivating a sub-user on the My Users page completes within 2.7s and updates status to Inactive"/>
+            <description value="REC-0290 / TI-0290 (decision=no_observation): Logs in as an onboarded Primary/Admin customer, navigates to the My Users page, inactivates an active sub-user, and asserts the round-trip elapsed time is &lt;= 2700ms and the sub-user row status renders as Inactive."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="customer/account/login" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterSignIn"/>
+        </before>
+
+        <!-- Navigate to My Users (Company Users) page -->
+        <amOnPage url="company/accounts" stepKey="goToMyUsersPage"/>
+        <waitForPageLoad stepKey="waitMyUsersPage"/>
+        <seeElement selector="table.data-grid" stepKey="seeUsersGridPresent"/>
+
+        <!-- Capture the email of the first ACTIVE sub-user row so we can verify its status later -->
+        <grabTextFrom selector="(//table[contains(@class,'data-grid')]//tr[.//td[contains(@class,'col-status')][contains(.,'Active')]][not(.//td[contains(.,'{{_ENV.TEST_PRIMARY_USER_EMAIL}}')])])[1]//td[contains(@class,'col-email') or contains(@class,'col-name')]" stepKey="grabTargetUserEmail"/>
+
+        <!-- Start timing the inactivate operation -->
+        <executeJS function="return Date.now();" stepKey="captureStartTime"/>
+
+        <!-- Open the row action menu for that same active sub-user and choose Inactivate -->
+        <click selector="(//table[contains(@class,'data-grid')]//tr[.//td[contains(.,'{{grabTargetUserEmail}}')]]//button[contains(@class,'action-toggle')])[1]" stepKey="openRowActionMenu"/>
+        <waitForElementVisible selector="(//table[contains(@class,'data-grid')]//tr[.//td[contains(.,'{{grabTargetUserEmail}}')]]//a[contains(.,'Inactivate')])[1]" stepKey="waitInactivateLinkVisible"/>
+        <click selector="(//table[contains(@class,'data-grid')]//tr[.//td[contains(.,'{{grabTargetUserEmail}}')]]//a[contains(.,'Inactivate')])[1]" stepKey="clickInactivateLink"/>
+
+        <!-- Confirm modal if presented -->
+        <waitForElementVisible selector="aside.modal-popup .action-primary" stepKey="waitConfirmModal" time="10"/>
+        <click selector="aside.modal-popup .action-primary" stepKey="confirmInactivate"/>
+        <waitForPageLoad stepKey="waitAfterInactivate"/>
+
+        <!-- Stop timing -->
+        <executeJS function="return Date.now();" stepKey="captureEndTime"/>
+        <executeJS function="return {{captureEndTime}} - {{captureStartTime}};" stepKey="computeElapsedMs"/>
+
+        <!-- Assert the operation completed within the 2.7s (2700ms) threshold -->
+        <assertLessThanOrEqual stepKey="assertWithinPerformanceThreshold">
+            <actualResult type="variable">computeElapsedMs</actualResult>
+            <expectedResult type="string">2700</expectedResult>
+        </assertLessThanOrEqual>
+
+        <!-- Assert the target sub-user's status now renders as Inactive on the My Users page -->
+        <see selector="(//table[contains(@class,'data-grid')]//tr[.//td[contains(.,'{{grabTargetUserEmail}}')]]//td[contains(@class,'col-status')])[1]" userInput="Inactive" stepKey="seeStatusIsInactive"/>
+
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

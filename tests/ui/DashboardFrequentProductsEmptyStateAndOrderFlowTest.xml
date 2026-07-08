@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="DashboardFrequentProductsEmptyStateAndOrderFlowTest">
+        <annotations>
+            <stories value="Dashboard Frequent Products"/>
+            <title value="Frequent Products section shows empty state for new account and populates after Content-type order"/>
+            <description value="REC-0116 / TI-0116 / decision=no_observation / no cited OBS ids. Verifies: (1) a new location account with zero order history sees the exact empty-state copy in the Dashboard Frequent Products section, and (2) after placing an order with Content-type products, the section renders centered product cards with correct Item Name, Item Number, Price and a working Order button that adds the product to the cart."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <!-- New location account guaranteed to have zero order history -->
+            <createData entity="Simple_US_Customer" stepKey="createNewLocationCustomer"/>
+
+            <!-- Content-type product with known Item Name / Item Number(SKU) / Price -->
+            <createData entity="SimpleProduct2" stepKey="createContentProduct">
+                <field key="name">ContentProduct FrequentTest</field>
+                <field key="sku">CONTENT-ITEM-0116</field>
+                <field key="price">45.00</field>
+            </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createContentProduct" stepKey="deleteContentProduct"/>
+            <deleteData createDataKey="createNewLocationCustomer" stepKey="deleteNewLocationCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutAfter"/>
+        </after>
+
+        <!-- Step 1: Login as the brand-new account (no orders yet) -->
+        <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginNewAccount">
+            <argument name="Customer" value="$$createNewLocationCustomer$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardEmptyState"/>
+        <waitForPageLoad stepKey="waitDashboardEmptyState"/>
+
+        <!-- Step 2: Assert exact empty-state message text in the Frequent Products section -->
+        <seeElement selector="{{StorefrontCustomerDashboardMainSection.dashboardFrequentProductsSection}}" stepKey="seeFrequentProductsSectionEmpty"/>
+        <see userInput="Looks like you haven't ordered yet! Once you place an order, your frequently ordered products will show up here for quick reordering. Need help getting started? Browse our products and place your first order today!" selector="{{StorefrontCustomerDashboardMainSection.dashboardFrequentProductsSection}}" stepKey="seeEmptyStateMessage"/>
+
+        <!-- Step 3: Place an order containing the Content-type product -->
+        <amOnPage url="$$createContentProduct.sku$$.html" stepKey="goToContentProductPage"/>
+        <waitForPageLoad stepKey="waitProductPageLoad"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addContentProductToCart">
+            <argument name="productName" value="$$createContentProduct.name$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingMethod"/>
+        <actionGroup ref="CheckoutClickNextButtonActionGroup" stepKey="clickNext"/>
+        <actionGroup ref="CheckoutPlaceOrderActionGroup" stepKey="placeOrder">
+            <argument name="orderNumberMessage" value="CONST.successCheckoutOrderNumberMessage"/>
+            <argument name="emailYouMessage" value="CONST.successCheckoutEmailYouMessage"/>
+        </actionGroup>
+
+        <!-- Step 4: Return to Dashboard and verify populated Frequent Products section -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardAfterOrder"/>
+        <waitForPageLoad stepKey="waitDashboardAfterOrder"/>
+
+        <dontSee userInput="Looks like you haven't ordered yet!" selector="{{StorefrontCustomerDashboardMainSection.dashboardFrequentProductsSection}}" stepKey="dontSeeEmptyStateAnymore"/>
+
+        <!-- Section container renders centered without layout errors -->
+        <seeElement selector="{{StorefrontCustomerDashboardMainSection.dashboardFrequentProductsSectionCentered}}" stepKey="seeFrequentProductsSectionCentered"/>
+
+        <!-- Product card shows correct Item Name, Item Number(SKU), Price and an Order button -->
+        <see userInput="$$createContentProduct.name$$" selector="{{StorefrontCustomerDashboardMainSection.frequentProductCardName('1')}}" stepKey="seeItemName"/>
+        <see userInput="$$createContentProduct.sku$$" selector="{{StorefrontCustomerDashboardMainSection.frequentProductCardItemNumber('1')}}" stepKey="seeItemNumber"/>
+        <see userInput="$45.00" selector="{{StorefrontCustomerDashboardMainSection.frequentProductCardPrice('1')}}" stepKey="seeItemPrice"/>
+        <seeElement selector="{{StorefrontCustomerDashboardMainSection.frequentProductCardOrderButton('1')}}" stepKey="seeOrderButton"/>
+
+        <!-- Step 5: Clicking Order button adds the product to the cart -->
+        <click selector="{{StorefrontCustomerDashboardMainSection.frequentProductCardOrderButton('1')}}" stepKey="clickOrderButton"/>
+        <waitForPageLoad stepKey="waitAfterOrderClick"/>
+        <actionGroup ref="StorefrontCheckCartCounterActionGroup" stepKey="checkCartCounterIncremented">
+            <argument name="itemsCount" value="1"/>
+        </actionGroup>
+        <amOnPage url="{{StorefrontCartPage.url}}" stepKey="goToCartAfterOrderClick"/>
+        <waitForPageLoad stepKey="waitCartAfterOrderClick"/>
+        <see userInput="$$createContentProduct.name$$" selector="{{StorefrontMinicartSection.miniCart}}" stepKey="seeProductAddedFromOrderButton"/>
+    </test>
+</tests>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutInvalidPoNumberBcFailureTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Boundary and Negative Testing - PO Number / BC Failure"/>
+            <title value="Invalid PO number with simulated Business Central (BC) failure is handled gracefully at checkout"/>
+            <description value="REC-0259 / TI-0259 (decision=no_observation, no cited OBS ids - synthetic negative/boundary scenario). Asserts that when BC returns an invalid/error response during order submission and the customer enters a PO number that does not match the required ##########/X format, the system does not crash or show a raw error page, displays the exact PO format validation message, and the order still transitions to an 'Order Submitted' state."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0259"/>
+            <group value="checkout"/>
+            <group value="boundary_negative"/>
+        </annotations>
+
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!--
+            NOTE: MAGENTO_BASE_URL / login are read from MFTF .env (mirrors TEST_PRIMARY_USER_EMAIL / TEST_PRIMARY_USER_PASSWORD).
+            The BC integration failure is assumed pre-configured on the test environment per intent precondition
+            ("Business Central (BC) integration is configured to return an invalid or error response during order
+            submission"); this test does not itself toggle that stub, it only asserts the storefront-observable outcome.
+        -->
+
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart"/>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Enter an invalid PO number that does not conform to the required ##########/X pattern -->
+        <waitForElementVisible selector="#po-number" time="30" stepKey="waitForPoField"/>
+        <fillField selector="#po-number" userInput="BADPO!!" stepKey="fillInvalidPoNumber"/>
+
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitAfterPlaceOrderAttempt"/>
+
+        <!-- The system must NOT crash or surface a raw error page despite the simulated BC failure -->
+        <dontSee userInput="Internal Server Error" stepKey="dontSeeInternalServerError"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeRawExceptionPage"/>
+        <dontSee userInput="Fatal error" stepKey="dontSeeFatalError"/>
+
+        <!-- A clear PO format validation message must be displayed to the user -->
+        <waitForElementVisible selector="#po-number-error" time="30" stepKey="waitForPoValidationMessage"/>
+        <see selector="#po-number-error" userInput="Your Purchase Order (PO) must follow the format ##########, where # represents a digit and X represents a letter" stepKey="seePoValidationMessage"/>
+
+        <!-- Despite the front-end validation prompt and the BC failure, the order must still reach 'Order Submitted' -->
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <see selector="{{StorefrontCustomerOrdersHistoryMainSection.gridCell('1','Status')}}" userInput="Order Submitted" stepKey="seeOrderSubmittedStatus"/>
+    </test>
+</tests>

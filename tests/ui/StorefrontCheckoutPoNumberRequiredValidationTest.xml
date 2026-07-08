@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPoNumberRequiredValidationTest">
+        <annotations>
+            <features value="B2B Checkout"/>
+            <stories value="PO Number Mandatory Field Validation"/>
+            <title value="Blank PO Number blocks checkout when PO is required (REC-0254 / TI-0254)"/>
+            <description value="rec_id=REC-0254 intent_id=TI-0254 decision=no_observation cited_obs=none. Verifies that with PO Required enabled at the company/store level, leaving the PO Number field blank at checkout shows an inline 'PO is required' message and blocks progression/order submission."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="b2b"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+            <see userInput="My Account" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Navigate to checkout with an item already in cart (assumes B2B account has approved company with PO Required = Yes) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad time="30" stepKey="waitForCheckoutLoad"/>
+
+        <!-- Ensure the PO Number field is present and explicitly empty -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField" time="30"/>
+        <clearField selector="input[name='po_number']" stepKey="clearPoField"/>
+
+        <!-- Attempt to advance / submit the order without filling PO Number -->
+        <scrollTo selector="button.checkout-agreements-block, button[type='submit'].action.primary.checkout" stepKey="scrollToPlaceOrder"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrderWithoutPo"/>
+        <waitForPageLoad time="10" stepKey="waitAfterSubmitAttempt"/>
+
+        <!-- Assert the inline validation message is shown -->
+        <waitForElementVisible selector="input[name='po_number'] ~ div[data-bind*='mageErrors'], div.field-error, div.mage-error" stepKey="waitForPoValidationError" time="15"/>
+        <see selector="input[name='po_number'] ~ div[data-bind*='mageErrors'], div.field-error, div.mage-error" userInput="PO is required" stepKey="seePoRequiredMessage"/>
+
+        <!-- Assert the customer was NOT advanced / order was not placed -->
+        <dontSeeElement selector="div.checkout-success" stepKey="dontSeeOrderSuccess"/>
+        <seeElement selector="input[name='po_number']" stepKey="stillSeePoFieldOnCheckout"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

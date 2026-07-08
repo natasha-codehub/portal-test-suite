@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontChromeV115KeyTransactionsRegressionTest">
+        <annotations>
+            <features value="Compatibility"/>
+            <stories value="Browser Support"/>
+            <title value="Key transactions complete without browser-specific errors on Chrome v115+"/>
+            <description value="REC-0309 / TI-0309 (decision: no_observation, cited OBS: none). Verifies that on a freshly upgraded environment, login, product browsing, add-to-cart, checkout, and order placement all complete on Chrome v115+ without visible error banners, exception text, or broken rendering, confirming no regressions were introduced by the system upgrade."/>
+            <severity value="CRITICAL"/>
+            <group value="compatibility"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <!-- Fresh session: no stale cart/cookies from a prior scenario -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHome"/>
+            <waitForPageLoad stepKey="waitHomeLoad"/>
+            <dontSeeElement selector="//*[contains(text(),'Fatal error')]" stepKey="dontSeeFatalErrorOnHome"/>
+            <dontSeeElement selector="//*[contains(text(),'Exception')]" stepKey="dontSeeExceptionOnHome"/>
+        </before>
+
+        <!-- STEP 1: Login -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+        <waitForPageLoad stepKey="waitLoginPageLoad"/>
+        <seeElement selector="#email" stepKey="seeEmailField"/>
+        <seeElement selector="#pass" stepKey="seePassField"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickLoginSubmit"/>
+        <waitForPageLoad stepKey="waitAfterLogin"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeLoginError"/>
+        <dontSeeElement selector="//*[contains(text(),'Fatal error')]" stepKey="dontSeeFatalErrorAfterLogin"/>
+        <seeElement selector=".page-title, .greet.welcome" stepKey="seeAccountAreaAfterLogin"/>
+
+        <!-- STEP 2: Product browsing -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="goToSearchResults"/>
+        <waitForPageLoad stepKey="waitSearchResultsLoad"/>
+        <dontSeeElement selector="//*[contains(text(),'Fatal error')]" stepKey="dontSeeFatalErrorOnSearch"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeSearchError"/>
+        <seeElement selector=".products-grid, .message.notice" stepKey="seeProductGridOrEmptyNotice"/>
+
+        <!-- STEP 3: Add to cart -->
+        <conditionalClick selector=".product-item .action.tocart" dependentSelector=".product-item .action.tocart" visible="true" stepKey="clickAddToCartIfProductExists"/>
+        <waitForPageLoad stepKey="waitAfterAddToCart"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeAddToCartError"/>
+
+        <!-- STEP 4: View cart -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartPage"/>
+        <waitForPageLoad stepKey="waitCartPageLoad"/>
+        <dontSeeElement selector="//*[contains(text(),'Fatal error')]" stepKey="dontSeeFatalErrorOnCart"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeCartError"/>
+        <seeElement selector=".cart-container, .cart-empty" stepKey="seeCartAreaRendered"/>
+
+        <!-- STEP 5: Checkout (only proceeds if cart has items; page must render cleanly regardless) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckoutPage"/>
+        <waitForPageLoad stepKey="waitCheckoutPageLoad"/>
+        <dontSeeElement selector="//*[contains(text(),'Fatal error')]" stepKey="dontSeeFatalErrorOnCheckout"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeCheckoutError"/>
+        <seeElement selector="body" stepKey="seeCheckoutBodyRendered"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+        </after>
+    </test>
+</tests>

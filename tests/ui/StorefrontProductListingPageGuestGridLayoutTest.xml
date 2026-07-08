@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontProductListingPageGuestGridLayoutTest">
+        <annotations>
+            <features value="Product Listing Page"/>
+            <stories value="Guest PLP layout, categorization, and branding"/>
+            <title value="Guest views 4x3 categorized product grid with correct EspriGas branding"/>
+            <description value="REC-0077 / TI-0077 (decision: no_observation): Verifies that a guest user navigating to the EspriGas Product Listing Page sees a 4x3 grid of 12 products split into 3 correctly labeled category rows (Beverage Gases, Medical Gases, Industrial Gases), each product name visible, and category headers styled in EspriGas Charcoal (#666666 / rgb(102, 102, 102)). No cited production OBS ids apply to this record."/>
+            <severity value="MAJOR"/>
+            <group value="product"/>
+            <group value="plp"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goToHome"/>
+            <waitForPageLoad stepKey="waitHome"/>
+        </before>
+
+        <!-- Navigate to the Product Listing Page via the header Product tab -->
+        <click selector="{{StorefrontHeaderSection.NavLinkByName('Product')}}" stepKey="clickProductTab"/>
+        <waitForPageLoad stepKey="waitForPlpLoad"/>
+
+        <!-- Category headers present with correct text -->
+        <see selector="body" userInput="Beverage Gases" stepKey="seeBeverageHeader"/>
+        <see selector="body" userInput="Medical Gases" stepKey="seeMedicalHeader"/>
+        <see selector="body" userInput="Industrial Gases" stepKey="seeIndustrialHeader"/>
+
+        <!-- Row 1: Beverage Gases products -->
+        <see selector="body" userInput="Small CO2" stepKey="seeSmallCO2"/>
+        <see selector="body" userInput="Large CO2" stepKey="seeLargeCO2"/>
+        <see selector="body" userInput="Small Nitrogen" stepKey="seeSmallNitrogen"/>
+        <see selector="body" userInput="Small Beer Gas Mix" stepKey="seeSmallBeerGasMix"/>
+
+        <!-- Row 2: Medical Gases products -->
+        <see selector="body" userInput="Med Oxygen H Content" stepKey="seeMedOxygenH"/>
+        <see selector="body" userInput="Med Oxygen E Content" stepKey="seeMedOxygenE"/>
+        <see selector="body" userInput="Med Nitrous Oxide H Content" stepKey="seeMedNitrousOxideH"/>
+        <see selector="body" userInput="Med Oxygen E Aluminum Content" stepKey="seeMedOxygenEAluminum"/>
+
+        <!-- Row 3: Industrial Gases products -->
+        <see selector="body" userInput="Ind Nitrogen 40 Content" stepKey="seeIndNitrogen40"/>
+        <see selector="body" userInput="Ind Oxygen 20 Content" stepKey="seeIndOxygen20"/>
+        <see selector="body" userInput="Ind Acetylene 10 - MC Content" stepKey="seeIndAcetylene10"/>
+        <see selector="body" userInput="Ind Nitrogen 80 Content" stepKey="seeIndNitrogen80"/>
+
+        <!-- Grid contains exactly 12 product items total (4x3 grid) -->
+        <seeNumberOfElements selector="{{StorefrontCategoryMainSection.productItems}}" userInput="12" stepKey="seeTwelveProducts"/>
+
+        <!-- Category header color asserted against EspriGas Charcoal (#666666 = rgb(102, 102, 102)) -->
+        <executeJS function="return window.getComputedStyle(document.evaluate(&quot;//*[self::h1 or self::h2 or self::h3][contains(., 'Beverage Gases')]&quot;, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue).color;" stepKey="getBeverageHeaderColor"/>
+        <assertEquals stepKey="assertBeverageHeaderColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getBeverageHeaderColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.evaluate(&quot;//*[self::h1 or self::h2 or self::h3][contains(., 'Medical Gases')]&quot;, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue).color;" stepKey="getMedicalHeaderColor"/>
+        <assertEquals stepKey="assertMedicalHeaderColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getMedicalHeaderColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.evaluate(&quot;//*[self::h1 or self::h2 or self::h3][contains(., 'Industrial Gases')]&quot;, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue).color;" stepKey="getIndustrialHeaderColor"/>
+        <assertEquals stepKey="assertIndustrialHeaderColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getIndustrialHeaderColor</actualResult>
+        </assertEquals>
+    </test>
+</tests>

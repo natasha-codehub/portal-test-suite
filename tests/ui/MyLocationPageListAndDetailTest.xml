@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyLocationPageListAndDetailTest">
+        <annotations>
+            <features value="My Location"/>
+            <stories value="My Location page list and detail view"/>
+            <title value="Primary user can view all locations on My Location page and inspect a location's Address/Contacts detail"/>
+            <description value="REC-0159 / TI-0159 (decision=no_observation): Verifies the My Location page lists all locations with correct names/status, each location name is clickable without error, and clicking a location shows a detail view with both 'Location Address' and 'Location Contacts' sections populated."/>
+            <severity value="CRITICAL"/>
+            <group value="location"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+            <see selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" userInput="Account Dashboard" stepKey="seeDashboardLoaded"/>
+        </before>
+
+        <!-- Navigate to My Location via the account navigation link (text-based, avoids hardcoded route not present in provided source) -->
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLinkByName('My Location')}}" stepKey="clickMyLocationNav"/>
+        <waitForPageLoad stepKey="waitForLocationPage"/>
+
+        <!-- Verify the My Location list page rendered without a fatal/error page and shows a location listing -->
+        <dontSeeElement selector="{{AdminMessagesSection.error}}" stepKey="dontSeeErrorMessage"/>
+        <dontSee userInput="exception occurred" stepKey="dontSeeExceptionText"/>
+        <seeElement selector="{{StorefrontMyLocationListSection.locationList}}" stepKey="seeLocationListContainer"/>
+
+        <!-- Verify at least two distinct location names are rendered, per test_data_hints (>=2 locations) -->
+        <seeElement selector="{{StorefrontMyLocationListSection.locationRow('1')}}" stepKey="seeFirstLocationRow"/>
+        <seeElement selector="{{StorefrontMyLocationListSection.locationRow('2')}}" stepKey="seeSecondLocationRow"/>
+
+        <!-- Verify status is displayed for the first location (Active/Inactive) -->
+        <seeElement selector="{{StorefrontMyLocationListSection.locationStatus('1')}}" stepKey="seeFirstLocationStatus"/>
+
+        <!-- Click the first location name and confirm it navigates/expands without error -->
+        <click selector="{{StorefrontMyLocationListSection.locationNameLink('1')}}" stepKey="clickFirstLocationName"/>
+        <waitForPageLoad stepKey="waitForLocationDetail"/>
+        <dontSeeElement selector="{{AdminMessagesSection.error}}" stepKey="dontSeeErrorAfterClick"/>
+        <dontSee userInput="exception occurred" stepKey="dontSeeExceptionAfterClick"/>
+
+        <!-- Verify the detail view exposes both required sections -->
+        <see userInput="Location Address" stepKey="seeLocationAddressSection"/>
+        <see userInput="Location Contacts" stepKey="seeLocationContactsSection"/>
+
+        <!-- Verify the sections contain populated data, not empty placeholders -->
+        <seeElement selector="{{StorefrontMyLocationDetailSection.addressSectionContent}}" stepKey="seeAddressContentPresent"/>
+        <seeElement selector="{{StorefrontMyLocationDetailSection.contactsSectionContent}}" stepKey="seeContactsContentPresent"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

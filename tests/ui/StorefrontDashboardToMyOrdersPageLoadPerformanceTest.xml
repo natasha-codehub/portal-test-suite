@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardToMyOrdersPageLoadPerformanceTest">
+        <annotations>
+            <features value="Orders"/>
+            <stories value="Dashboard to My Orders navigation performance"/>
+            <title value="My Orders page loads within 0.5 seconds of navigation from the Dashboard"/>
+            <description value="REC-0286 / TI-0286 (decision: no_observation, no cited OBS ids): Verifies that an onboarded, logged-in customer navigating from the Dashboard to the My Orders page (sales/order/history) experiences a page load time of 0.5 seconds or less, per the reconciled performance threshold on Magento 2.4.6-p9."/>
+            <severity value="MINOR"/>
+            <group value="orders"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="/customer/account/login" stepKey="navigateToSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+            <seeElement selector="//a[contains(text(),'My Orders')]" selectorType="xpath" stepKey="seeMyOrdersLinkOnDashboard"/>
+        </before>
+        <click selector="//a[contains(text(),'My Orders')]" selectorType="xpath" stepKey="clickMyOrdersLink"/>
+        <waitForPageLoad stepKey="waitForMyOrdersPageLoad"/>
+        <seeElement selector="#my-orders-table" stepKey="seeOrdersGridLoaded"/>
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart) / 1000;" stepKey="grabPageLoadTimeSeconds"/>
+        <assertLessThanOrEqual stepKey="assertLoadTimeMeetsThreshold">
+            <expectedResult type="string">0.5</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeSeconds</actualResult>
+        </assertLessThanOrEqual>
+        <after>
+            <amOnPage url="/customer/account/logout" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutPageLoad"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="FaqSectionSection">
+        <!-- grounded:false - no template source available; best-effort selector based on typical FAQ section container naming -->
+        <element name="container" type="block" selector=".faq-section"/>
+        <!-- grounded:false - best-effort: category label within FAQ block, assumed per-category wrapper class -->
+        <element name="medicalCategory" type="text" selector=".faq-section .faq-category.medical"/>
+        <!-- grounded:false - best-effort: CTA button/link inside medical category block -->
+        <element name="medicalCta" type="button" selector=".faq-section .faq-category.medical .faq-cta"/>
+        <!-- grounded:false - best-effort: category label within FAQ block, assumed per-category wrapper class -->
+        <element name="beverageCategory" type="text" selector=".faq-section .faq-category.beverage"/>
+        <!-- grounded:false - best-effort: CTA button/link inside beverage category block -->
+        <element name="beverageCta" type="button" selector=".faq-section .faq-category.beverage .faq-cta"/>
+        <!-- grounded:false - best-effort: category label within FAQ block, assumed per-category wrapper class -->
+        <element name="industrialCategory" type="text" selector=".faq-section .faq-category.industrial"/>
+        <!-- grounded:false - best-effort: CTA button/link inside industrial category block -->
+        <element name="industrialCta" type="button" selector=".faq-section .faq-category.industrial .faq-cta"/>
+    </section>
+</sections>

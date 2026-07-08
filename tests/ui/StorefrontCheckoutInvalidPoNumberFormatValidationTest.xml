@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutInvalidPoNumberFormatValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Number Format Validation"/>
+            <title value="Lowercase PO number is rejected with format validation error at checkout"/>
+            <description value="REC-0256/TI-0256: Entering a PO number in lowercase ('abc-123') where format ABC-### is required must show a format validation error and block order placement."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="boundary_negative"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$customer$$"/>
+            </actionGroup>
+            <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="amOnProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+                <argument name="productName" value="$$createProduct.name$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontClearCartActionGroup" stepKey="clearCart"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        <actionGroup ref="CheckoutSelectShippingMethodActionGroup" stepKey="selectShippingMethod"/>
+        <click selector="{{CheckoutPaymentSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentSection"/>
+
+        <!-- Select the Purchase Order payment method which exposes the PO Number field -->
+        <click selector="#purchaseorder" stepKey="selectPurchaseOrderPaymentMethod"/>
+        <waitForElementVisible selector="#purchaseorder_po_number" stepKey="waitForPoField"/>
+
+        <!-- Enter invalid lowercase PO number that violates required ABC-### format -->
+        <fillField selector="#purchaseorder_po_number" userInput="abc-123" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Attempt to place the order -->
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForValidationResponse"/>
+
+        <!-- Assert the format validation error is shown -->
+        <see selector="#purchaseorder-po_number-error" userInput="Your Purchase Order (PO) must follow the format ABC-###" stepKey="seePoFormatError"/>
+
+        <!-- Assert the order was NOT placed: still on checkout, no success page reached -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.success}}" userInput="Thank you for your order" stepKey="dontSeeThankYouMessage"/>
+        <seeElement selector="#purchaseorder_po_number" stepKey="stillSeePoFieldOnCheckout"/>
+    </test>
+</tests>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPlaceOrderWithDefaultSavedStripeCardTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Flow - Default Saved Card"/>
+            <title value="Primary user places order with default saved Stripe card without card-resolution warnings"/>
+            <description value="rec_id=REC-0043 intent_id=TI-0043 decision=behavior_regressed obs=OBS-0002,OBS-0015. Asserts that a Primary user placing an order with the default saved Stripe card completes checkout without the 'Undefined array key exp_month' (payment_methods.phtml) or 'Attempt to read property last4 on null' (Venture7/Stripe/Helper/Card.php) warnings, receives a confirmed order number, and that order appears in order history with Stripe recorded as the payment method."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPass"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+            <dontSeeElement selector=".message-error" stepKey="assertLoginNoError"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitLogout"/>
+        </after>
+
+        <!-- Precondition: at least one purchasable product is already in the Primary user's cart -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckout"/>
+        <waitForPageLoad time="30" stepKey="waitCheckoutLoad"/>
+
+        <!-- Regression guard: the payment step must not leak the cited PHP warnings from Card.php / payment_methods.phtml -->
+        <dontSee selector="body" userInput="Undefined array key" stepKey="assertNoUndefinedArrayKeyWarning"/>
+        <dontSee selector="body" userInput="Attempt to read property" stepKey="assertNoAttemptToReadPropertyWarning"/>
+        <dontSee selector="body" userInput="last4&quot; on null" stepKey="assertNoLast4OnNullWarning"/>
+        <dontSee selector="body" userInput="exp_month" stepKey="assertNoRawExpMonthKeyLeak"/>
+
+        <!-- Confirm the default saved Stripe card is actually resolved and rendered (non-null, with card properties) -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentSectionTitle}}" time="30" stepKey="waitForPaymentSection"/>
+        <seeElement selector=".payment-method._active" stepKey="seeActivePaymentMethod"/>
+        <seeElement selector=".payment-method._active .payment-method-content" stepKey="seeSavedCardContent"/>
+
+        <!-- Place the order using the default saved Stripe card -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderSuccess"/>
+
+        <!-- No warning must have been emitted during payment processing / order placement -->
+        <dontSee selector="body" userInput="Undefined array key" stepKey="assertNoUndefinedArrayKeyAfterPlaceOrder"/>
+        <dontSee selector="body" userInput="Attempt to read property" stepKey="assertNoAttemptToReadPropertyAfterPlaceOrder"/>
+
+        <!-- Order confirmation is displayed -->
+        <see selector="{{CheckoutSuccessMainSection.success}}" userInput="Thank you for your order." stepKey="seeOrderSuccessMessage"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabOrderNumber"/>
+        <assertNotEmpty stepKey="assertOrderNumberNotEmpty">
+            <actualResult type="variable">grabOrderNumber</actualResult>
+        </assertNotEmpty>
+
+        <!-- Order appears in order history with the correct payment method recorded -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitOrderHistoryLoad"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderId}}" userInput="$grabOrderNumber$" stepKey="seeOrderNumberInHistory"/>
+        <dontSee selector="body" userInput="Undefined array key" stepKey="assertNoUndefinedArrayKeyInHistory"/>
+        <dontSee selector="body" userInput="Attempt to read property" stepKey="assertNoAttemptToReadPropertyInHistory"/>
+    </test>
+</tests>

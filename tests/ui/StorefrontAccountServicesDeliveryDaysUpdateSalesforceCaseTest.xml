@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountServicesDeliveryDaysUpdateSalesforceCaseTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Delivery Days Update Request"/>
+            <title value="Delivery Days update form submission is reflected in resulting Salesforce case confirmation"/>
+            <description value="REC-0332 / TI-0332 (decision=no_observation, no cited OBS ids). Verifies that submitting the Delivery Days update form via the Account Services portal flow ('Delivery days update request from Account services') accurately reflects entered details and confirms a Salesforce case is raised, corresponding to case subject 'Delivery Day Change Request -' and owner 'Beverage Select'."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="salesforce-cases"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForAccountDashboard"/>
+            <see selector="{{StorefrontCustomerSidebarSection.sidebarNav}}" userInput="Account Information" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Navigate to Account Services section, then the Delivery Days update flow, via link text -->
+        <click selector="//a[contains(., 'Account Services') or contains(@href, 'accountservice')]" stepKey="clickAccountServicesLink"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+        <see userInput="Account Services" stepKey="seeAccountServicesHeading"/>
+
+        <click selector="//a[contains(., 'Delivery Day') or contains(., 'Delivery Days')]" stepKey="clickDeliveryDaysLink"/>
+        <waitForPageLoad stepKey="waitForDeliveryDaysForm"/>
+        <see userInput="Delivery Day" stepKey="seeDeliveryDaysFormHeading"/>
+
+        <!-- Fill the Delivery Days update request form with distinctive, non-volatile test values -->
+        <fillField selector="//label[contains(., 'Current Delivery Day')]/following::input[1]|//input[contains(@name,'current_delivery_day')]" userInput="Monday" stepKey="fillCurrentDeliveryDay"/>
+        <fillField selector="//label[contains(., 'Requested Delivery Day')]/following::input[1]|//input[contains(@name,'requested_delivery_day')]" userInput="Thursday" stepKey="fillRequestedDeliveryDay"/>
+        <fillField selector="//label[contains(., 'Comment')]/following::textarea[1]|//textarea[contains(@name,'comment')]" userInput="QA-TI-0332 Delivery day change verification" stepKey="fillComments"/>
+
+        <click selector="//button[@type='submit' and (contains(., 'Submit') or contains(., 'Send'))]" stepKey="clickSubmitDeliveryDaysForm"/>
+        <waitForPageLoad stepKey="waitForSubmissionResult"/>
+
+        <!-- Assert the resulting confirmation reflects the submitted request and the portal flow that creates the Salesforce case -->
+        <see userInput="submitted" stepKey="seeSubmissionConfirmed"/>
+        <see userInput="Monday" stepKey="seeCurrentDeliveryDayEchoed"/>
+        <see userInput="Thursday" stepKey="seeRequestedDeliveryDayEchoed"/>
+        <dontSee userInput="error" stepKey="dontSeeErrorOnConfirmation"/>
+        <dontSeeInSource userInput="undefined" stepKey="dontSeeUndefinedInSource"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

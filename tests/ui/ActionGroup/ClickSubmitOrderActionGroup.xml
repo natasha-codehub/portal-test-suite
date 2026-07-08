@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="ClickSubmitOrderActionGroup">
+        <annotation>
+            <description>Clicks the storefront checkout 'Place Order' button to submit the order, waits for the loading mask to disappear, and waits for the resulting page (order success / redirect) to load. NOTE: submit-order button selector is best-effort (not present in the supplied Venture7 NavOrderEntry admin source) and based on standard Magento_Checkout Luma markup conventions; verify against the real checkout payment template DOM.</description>
+        </annotation>
+        <!-- grounded:false - not present in supplied source; best-effort selector based on standard Magento checkout payment step markup ('.action.primary.checkout' bound to data-bind="click: placeOrder") -->
+        <waitForElementVisible selector="button.action.primary.checkout" stepKey="waitForPlaceOrderButtonVisible" time="30"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrderButton"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForLoadingMaskAfterPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForPageLoadAfterSubmitOrder" time="60"/>
+    </actionGroup>
+</actionGroups>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PrimaryUserLeftNavAndRbacTest">
+        <annotations>
+            <stories value="Primary User Account Management"/>
+            <title value="Primary User left navigation shows exactly 8 sections in correct order"/>
+            <description value="REC-0128 / TI-0128 (decision=no_observation, no cited OBS ids). Validates that a logged-in Primary User's account left navigation menu displays exactly 8 sections in the order: Dashboard, My Order, My Location, My Business Info, My User, My Profile, My Wallet, Account Services, per the reconciled expected behavior for the user Roles module."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+        </before>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Assert the account left navigation is present -->
+        <seeElement selector="{{StorefrontCustomerSidebarNav.currentTab('Dashboard')}}" stepKey="seeNavContainer"/>
+
+        <!-- Assert exactly 8 nav sections exist -->
+        <executeJS function="return document.querySelectorAll('.block-collapsible-nav .item').length;" stepKey="grabNavItemCount"/>
+        <assertEquals stepKey="assertNavItemCount">
+            <expectedResult type="int">8</expectedResult>
+            <actualResult type="variable">grabNavItemCount</actualResult>
+        </assertEquals>
+
+        <!-- Assert each nav section text and order via nth-child position -->
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=1]//a[contains(.,'Dashboard')]" stepKey="seeNav1Dashboard"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=2]//a[contains(.,'My Order')]" stepKey="seeNav2MyOrder"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=3]//a[contains(.,'My Location')]" stepKey="seeNav3MyLocation"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=4]//a[contains(.,'My Business Info')]" stepKey="seeNav4MyBusinessInfo"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=5]//a[contains(.,'My User')]" stepKey="seeNav5MyUser"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=6]//a[contains(.,'My Profile')]" stepKey="seeNav6MyProfile"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=7]//a[contains(.,'My Wallet')]" stepKey="seeNav7MyWallet"/>
+        <seeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=8]//a[contains(.,'Account Services')]" stepKey="seeNav8AccountServices"/>
+
+        <!-- Assert there is no 9th navigation item (exactly 8 sections, no more, no less) -->
+        <dontSeeElement selector="//div[contains(@class,'block-collapsible-nav')]//li[position()=9]" stepKey="dontSeeNinthNavItem"/>
+
+        <!-- Navigate to My Location to confirm location-scoped orders/locations are visible to this Primary User -->
+        <click selector="//div[contains(@class,'block-collapsible-nav')]//a[contains(.,'My Location')]" stepKey="clickMyLocation"/>
+        <waitForPageLoad stepKey="waitForMyLocationLoad"/>
+        <seeElement selector="{{StorefrontCustomerSidebarNav.currentTab('My Location')}}" stepKey="seeMyLocationActive"/>
+
+        <!-- Navigate to My Order to confirm order visibility scoped per Primary User type renders without error -->
+        <click selector="//div[contains(@class,'block-collapsible-nav')]//a[contains(.,'My Order')]" stepKey="clickMyOrder"/>
+        <waitForPageLoad stepKey="waitForMyOrderLoad"/>
+        <seeElement selector="{{StorefrontCustomerSidebarNav.currentTab('My Order')}}" stepKey="seeMyOrderActive"/>
+    </test>
+</tests>

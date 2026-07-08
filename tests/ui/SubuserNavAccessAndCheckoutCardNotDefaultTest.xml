@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="SubuserNavAccessAndCheckoutCardNotDefaultTest">
+        <annotations>
+            <stories value="Subuser Navigation and Access Control"/>
+            <title value="Subuser left nav shows only 4 sections and added checkout card is not saved as default"/>
+            <description value="REC-0129 / TI-0129 (decision=no_observation, no cited OBS ids): Verifies a location-level Subuser's left navigation menu displays exactly Dashboard, My Order, My Business Info, My Profile with no admin items, and that a card added during checkout is not persisted as the default payment card."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="checkout"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillSubuserEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillSubuserPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardAfterLogin"/>
+        </before>
+
+        <!-- Step 1: Inspect left navigation for exactly the 4 allowed Subuser sections -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForAccountDashboard"/>
+
+        <seeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'Dashboard')]" stepKey="seeDashboardNavItem"/>
+        <seeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'My Order')]" stepKey="seeMyOrderNavItem"/>
+        <seeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'My Business Info')]" stepKey="seeMyBusinessInfoNavItem"/>
+        <seeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'My Profile')]" stepKey="seeMyProfileNavItem"/>
+
+        <!-- Assert no admin-level items are exposed to the Subuser -->
+        <dontSeeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'Manage Users')]" stepKey="dontSeeManageUsers"/>
+        <dontSeeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'Manage Locations')]" stepKey="dontSeeManageLocations"/>
+        <dontSeeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'Company Settings')]" stepKey="dontSeeCompanySettings"/>
+        <dontSeeElement selector="//div[contains(@class,'sidebar')]//a[contains(., 'Approve')]" stepKey="dontSeeApproveAdminItem"/>
+
+        <!-- Assert the left nav has exactly 4 top-level entries -->
+        <executeJS function="return document.querySelectorAll('div.sidebar a.nav-item, div.sidebar li.nav-item a').length;" stepKey="countNavItems"/>
+        <assertEquals stepKey="assertExactlyFourNavItems">
+            <expectedResult type="int">4</expectedResult>
+            <actualResult type="variable">countNavItems</actualResult>
+        </assertEquals>
+
+        <!-- Step 2: Add an item to cart and proceed to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+        <click selector="//button[contains(@class,'checkout')]" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage" time="30"/>
+
+        <!-- Step 3: Select 'New Card' payment option and fill card details, leaving 'save as default' unchecked -->
+        <click selector="#new-card-payment-method" stepKey="selectNewCardOption"/>
+        <fillField selector="#card-number" userInput="4111111111111111" stepKey="fillCardNumber"/>
+        <fillField selector="#card-expiry" userInput="12/30" stepKey="fillCardExpiry"/>
+        <fillField selector="#card-cvv" userInput="123" stepKey="fillCardCvv"/>
+        <dontSeeCheckboxIsChecked selector="#save-card-as-default" stepKey="assertSaveAsDefaultUnchecked"/>
+        <click selector="button.action.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderConfirmation" time="30"/>
+        <see selector="body" userInput="Thank you" stepKey="seeOrderSuccess"/>
+
+        <!-- Step 4: Verify the newly added card is NOT marked as the default payment card -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/payment_methods/" stepKey="goToPaymentMethodsPage"/>
+        <waitForPageLoad stepKey="waitForPaymentMethodsPage"/>
+        <dontSeeElement selector="//div[contains(@class,'card-item') and contains(., '1111')]//span[contains(@class,'default-badge') or contains(text(),'Default')]" stepKey="assertNewCardNotDefault"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutSubuser"/>
+        </after>
+    </test>
+</tests>

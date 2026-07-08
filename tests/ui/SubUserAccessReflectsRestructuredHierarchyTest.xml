@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0037
+  intent_id: TI-0037
+  decision: no_observation
+  cited_obs: []
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="SubUserAccessReflectsRestructuredHierarchyTest">
+        <annotations>
+            <stories value="Company Hierarchy Restructure"/>
+            <title value="Sub-user access reflects restructured company hierarchy"/>
+            <description value="REC-0037/TI-0037: After a company hierarchy restructure, a sub-user's visible accounts, company assignment, and permitted actions correctly reflect the new position, without gaining or losing access outside their designated scope."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="company_hierarchy"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+        </before>
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logoutSubUser"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Log in as the sub-user belonging to a company affected by the restructure -->
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillSubUserEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillSubUserPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Confirm the sub-user landed on their account dashboard (login succeeded post-restructure) -->
+        <amOnPage url="customer/account/" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForAccountDashboard"/>
+        <seeElement selector=".block-dashboard-info" stepKey="seeDashboardInfoBlock"/>
+        <dontSee selector=".message-error" userInput="restricted" stepKey="dontSeeAccessDeniedOnDashboard"/>
+
+        <!-- Navigate to the Company Structure area exposed to sub-users under the Company account section -->
+        <amOnPage url="company/accounts/index" stepKey="amOnCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForCompanyStructurePage"/>
+
+        <!-- The sub-user must still be able to view the company structure they belong to post-restructure -->
+        <dontSeeElement selector=".message-error" stepKey="dontSeeCompanyStructureError"/>
+        <seeElement selector="{{CompanyAccountsSection.companyStructureContainer}}" stepKey="seeCompanyStructureContainer"/>
+
+        <!-- Sub-user must NOT see the company-structure edit/management controls reserved for company admins -->
+        <dontSeeElement selector="{{CompanyAccountsSection.editCompanyStructureButton}}" stepKey="dontSeeEditStructureControl"/>
+        <dontSeeElement selector="{{CompanyAccountsSection.deleteCompanyButton}}" stepKey="dontSeeDeleteCompanyControl"/>
+
+        <!-- Sub-user retains their own permitted action: viewing their order history -->
+        <amOnPage url="sales/order/history" stepKey="amOnOrderHistoryPage"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryPage"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeOrderHistoryError"/>
+        <seeElement selector="{{StorefrontCustomerOrderHistorySection.orderHistoryTable}}" stepKey="seeOrderHistoryTable"/>
+
+        <!-- Sub-user must not be able to reach the company-wide account management (edit) page outside their scope -->
+        <amOnPage url="company/accounts/edit" stepKey="amOnCompanyEditPage"/>
+        <waitForPageLoad stepKey="waitForCompanyEditPage"/>
+        <seeElement selector="{{StorefrontMessagesSection.error}}" stepKey="seePermissionErrorOnCompanyEdit"/>
+        <dontSeeElement selector="{{CompanyAccountsSection.companyEditForm}}" stepKey="dontSeeCompanyEditForm"/>
+    </test>
+</tests>

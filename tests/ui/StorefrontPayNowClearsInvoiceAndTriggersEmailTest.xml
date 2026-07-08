@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0103
+  intent_id: TI-0103
+  decision: no_observation
+  cited_obs: []
+  Note: No specific backend controller/config source was resolvable for the Pay Now -> 'Cleared Invoice Due' email flow.
+  This test asserts the observable storefront outcome (payment success confirmation + zeroed balance)
+  that is the documented precondition/trigger for the email, per REC-0103 final_expected_behavior.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPayNowClearsInvoiceAndTriggersEmailTest">
+        <annotations>
+            <stories value="Email Template - Cleared Invoice Due"/>
+            <title value="Pay Now clears outstanding invoices and surfaces cleared-balance confirmation"/>
+            <description value="Verify that after a Primary User clicks Pay Now on the My Orders page to clear all outstanding invoices, the portal shows a payment success confirmation and the balance due is reduced to $0.00, which is the trigger condition for the 'Cleared Invoice Due' email per REC-0103/TI-0103."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForAccountDashboard"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Navigate to My Orders page on the EspriGas Portal -->
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersPage"/>
+
+        <!-- Confirm an order with an outstanding invoice exposes an active Pay Now control -->
+        <seeElement selector="{{PayNowButtonSection.payNowButton}}" stepKey="seePayNowButtonVisible"/>
+        <dontSeeElementInDOM selector="{{PayNowButtonSection.payNowButtonDisabled}}" stepKey="assertPayNowNotDisabled"/>
+
+        <!-- Click Pay Now to clear all outstanding invoices -->
+        <click selector="{{PayNowButtonSection.payNowButton}}" stepKey="clickPayNow"/>
+        <waitForPageLoad time="30" stepKey="waitForPaymentProcessing"/>
+
+        <!-- Assert observable outcome: success confirmation and cleared balance -->
+        <see selector="{{PayNowButtonSection.successMessage}}" userInput="success" stepKey="seePaymentSuccessMessage"/>
+        <see selector="{{PayNowButtonSection.invoiceBalanceDue}}" userInput="$0.00" stepKey="seeBalanceCleared"/>
+        <dontSeeElement selector="{{PayNowButtonSection.payNowButton}}" stepKey="payNowButtonNoLongerShownAfterClearance"/>
+    </test>
+</tests>

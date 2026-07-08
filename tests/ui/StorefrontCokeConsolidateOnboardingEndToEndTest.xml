@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0090
+  intent_id: TI-0090
+  decision: no_observation
+  cited OBS ids: none (matched_observations empty; no_observation per reconciliation)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCokeConsolidateOnboardingEndToEndTest">
+        <annotations>
+            <stories value="Customer Onboarding - Consolidate"/>
+            <title value="Coke Consolidated Affiliate registration completes full onboarding wizard and is repeatable via vanity URL"/>
+            <description value="REC-0090/TI-0090: Verifies email+password only registration, prefilled editable Tab 1, all four onboarding tabs accept input, Service Option shows Coke Consolidate Pricing and Consolidate payment methods, final review shows entered details and pricing tile, Submit &amp; Activate succeeds, CCCINONMEM pricing/delivery fees apply, and the flow is reachable again via https://order.esprigas.com/consolidate."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="consolidate"/>
+        </annotations>
+        <before>
+            <amOnUrl url="https://order.esprigas.com/consolidate" stepKey="visitVanityUrlBefore"/>
+            <waitForPageLoad stepKey="waitForVanityLoadBefore"/>
+        </before>
+
+        <!-- Step 1: Registration with only email + default password -->
+        <see selector="body" userInput="Coke Consolidated Affiliate" stepKey="seeAffiliateOptionOnLandingPage"/>
+        <click selector="[data-role='consolidate-register-cta']" stepKey="clickRegisterCta"/>
+        <waitForPageLoad stepKey="waitForRegisterFormLoad"/>
+        <seeElement selector="input[name='email']" stepKey="seeEmailFieldOnly"/>
+        <seeElement selector="input[name='password']" stepKey="seePasswordFieldOnly"/>
+        <dontSeeElement selector="input[name='firstname']" stepKey="dontSeeFirstnameField"/>
+        <fillField selector="input[name='email']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillRegistrationEmail"/>
+        <fillField selector="input[name='password']" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillRegistrationPassword"/>
+        <click selector="button[type='submit'][data-role='register-submit']" stepKey="submitRegistration"/>
+        <waitForPageLoad stepKey="waitForOnboardingTab1Load"/>
+
+        <!-- Step 2: Land on Onboarding Tab 1 with prefilled editable details -->
+        <seeElement selector=".onboarding-tabs [data-tab='tab-1'].active" stepKey="seeOnboardingTab1Active"/>
+        <seeElement selector="input[name='company_name']:not([readonly])" stepKey="seeCompanyNameEditable"/>
+        <seeElement selector="input[name='company_name'][value]" stepKey="seeCompanyNamePrefilled"/>
+
+        <!-- Step 3: Business Info tab -->
+        <fillField selector="input[name='business_address']" userInput="100 Test Plaza" stepKey="fillBusinessAddress"/>
+        <fillField selector="input[name='business_city']" userInput="Atlanta" stepKey="fillBusinessCity"/>
+        <click selector="button[data-role='onboarding-next']" stepKey="clickNextFromBusinessInfo"/>
+        <waitForPageLoad stepKey="waitForCo2TabLoad"/>
+
+        <!-- Step 4: Business CO2 Operations tab -->
+        <seeElement selector=".onboarding-tabs [data-tab='tab-2'].active" stepKey="seeCo2TabActive"/>
+        <selectOption selector="select[name='co2_usage_frequency']" userInput="Monthly" stepKey="selectCo2Frequency"/>
+        <click selector="button[data-role='onboarding-next']" stepKey="clickNextFromCo2"/>
+        <waitForPageLoad stepKey="waitForServiceOptionTabLoad"/>
+
+        <!-- Step 5: Service Option tab - Coke Consolidate Pricing and Consolidate payment methods -->
+        <seeElement selector=".onboarding-tabs [data-tab='tab-3'].active" stepKey="seeServiceOptionTabActive"/>
+        <see selector=".pricing-summary" userInput="Coke Consolidate Pricing" stepKey="seeCokeConsolidatePricingLabel"/>
+        <seeElement selector="input[name='payment_method'][value='consolidate_card']" stepKey="seeConsolidateCardOption"/>
+        <seeElement selector="input[name='payment_method'][value='consolidate_bank']" stepKey="seeConsolidateBankOption"/>
+        <checkOption selector="input[name='payment_method'][value='consolidate_card']" stepKey="chooseConsolidateCard"/>
+        <click selector="button[data-role='onboarding-next']" stepKey="clickNextFromServiceOption"/>
+        <waitForPageLoad stepKey="waitForPaymentInfoTabLoad"/>
+
+        <!-- Step 6: Payment Info tab -->
+        <seeElement selector=".onboarding-tabs [data-tab='tab-4'].active" stepKey="seePaymentInfoTabActive"/>
+        <fillField selector="input[name='card_number']" userInput="4111111111111111" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='card_expiry']" userInput="12/29" stepKey="fillCardExpiry"/>
+        <click selector="button[data-role='onboarding-next']" stepKey="clickNextFromPaymentInfo"/>
+        <waitForPageLoad stepKey="waitForReviewTabLoad"/>
+
+        <!-- Step 7: Final review tab reflects entered details and pricing tile -->
+        <seeElement selector=".onboarding-tabs [data-tab='tab-5'].active" stepKey="seeReviewTabActive"/>
+        <see selector=".review-summary" userInput="100 Test Plaza" stepKey="seeReviewBusinessAddress"/>
+        <see selector=".review-summary" userInput="Atlanta" stepKey="seeReviewCity"/>
+        <seeElement selector=".pricing-tile" stepKey="seePricingTileVisible"/>
+
+        <!-- Step 8: Submit & Activate -->
+        <click selector="button[data-role='submit-activate']" stepKey="clickSubmitActivate"/>
+        <waitForPageLoad stepKey="waitForActivationComplete"/>
+        <see selector=".onboarding-success-message" userInput="activated" stepKey="seeActivationSuccessMessage"/>
+
+        <!-- Step 9: Products page reflects CCCINONMEM pricing profile and delivery fees -->
+        <amOnPage url="/consolidate/products" stepKey="amOnProductsPage"/>
+        <waitForPageLoad stepKey="waitForProductsPageLoad"/>
+        <see selector=".pricing-profile-label" userInput="CCCINONMEM" stepKey="seeCCCINONMEMProfile"/>
+        <see selector=".delivery-fee-standard" userInput="$0" stepKey="seeStandardDeliveryFee"/>
+        <see selector=".delivery-fee-emergency" userInput="$159" stepKey="seeEmergencyDeliveryFee"/>
+
+        <!-- Step 10: Flow is repeatable via the vanity URL -->
+        <amOnUrl url="https://order.esprigas.com/consolidate" stepKey="revisitVanityUrl"/>
+        <waitForPageLoad stepKey="waitForVanityUrlReload"/>
+        <see selector="body" userInput="Coke Consolidated Affiliate" stepKey="seeAffiliateOptionAgainOnVanityUrl"/>
+    </test>
+</tests>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="SalesforceRentOwnFieldPersistsAfterSaveAndSyncTest">
+        <annotations>
+            <features value="Salesforce Onboarding Sync"/>
+            <stories value="Rent/Own field persistence on save and sync"/>
+            <title value="Rent/Own field persists correctly after Save and Sync Data for Heartland and non-Heartland affiliates"/>
+            <description value="REC-0232 / TI-0232 (decision=no_observation, no cited OBS ids). Verifies that updating the Rent/Own field on an existing onboarding/location record, saving, and syncing to Salesforce does not revert or blank the value. Heartland Affiliate must retain 'Own'; a non-Heartland affiliate must retain 'Rent'."/>
+            <severity value="CRITICAL"/>
+            <group value="salesforce"/>
+            <group value="regression"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!-- ===================== Heartland Affiliate: expect 'Own' ===================== -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}admin/venture7_navorder/location/edit/location_id/1/" stepKey="goToHeartlandLocationEdit"/>
+        <waitForPageLoad stepKey="waitForHeartlandEditLoad"/>
+        <seeElement selector="select#rent_own" stepKey="seeHeartlandRentOwnField"/>
+
+        <selectOption selector="select#rent_own" userInput="Own" stepKey="setHeartlandRentOwnToOwn"/>
+        <click selector=".page-actions button.save" stepKey="clickSaveHeartland"/>
+        <waitForPageLoad stepKey="waitAfterSaveHeartland"/>
+        <see selector=".message-success" userInput="You saved" stepKey="seeHeartlandSaveSuccess"/>
+
+        <click selector="#sync-data-button" stepKey="clickSyncDataHeartland"/>
+        <waitForPageLoad stepKey="waitAfterSyncHeartland"/>
+        <see selector=".message-success" userInput="synced" stepKey="seeHeartlandSyncSuccess"/>
+
+        <reloadPage stepKey="reloadHeartlandAfterSync"/>
+        <waitForPageLoad stepKey="waitAfterReloadHeartland"/>
+        <seeOptionIsSelected selector="select#rent_own" userInput="Own" stepKey="assertHeartlandRentOwnIsOwn"/>
+        <dontSeeOptionIsSelected selector="select#rent_own" userInput="" stepKey="assertHeartlandRentOwnNotBlank"/>
+
+        <!-- ===================== Non-Heartland Affiliate: expect 'Rent' ===================== -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}admin/venture7_navorder/location/edit/location_id/2/" stepKey="goToOtherAffiliateLocationEdit"/>
+        <waitForPageLoad stepKey="waitForOtherEditLoad"/>
+        <seeElement selector="select#rent_own" stepKey="seeOtherRentOwnField"/>
+
+        <selectOption selector="select#rent_own" userInput="Rent" stepKey="setOtherRentOwnToRent"/>
+        <click selector=".page-actions button.save" stepKey="clickSaveOther"/>
+        <waitForPageLoad stepKey="waitAfterSaveOther"/>
+        <see selector=".message-success" userInput="You saved" stepKey="seeOtherSaveSuccess"/>
+
+        <click selector="#sync-data-button" stepKey="clickSyncDataOther"/>
+        <waitForPageLoad stepKey="waitAfterSyncOther"/>
+        <see selector=".message-success" userInput="synced" stepKey="seeOtherSyncSuccess"/>
+
+        <reloadPage stepKey="reloadOtherAfterSync"/>
+        <waitForPageLoad stepKey="waitAfterReloadOther"/>
+        <seeOptionIsSelected selector="select#rent_own" userInput="Rent" stepKey="assertOtherRentOwnIsRent"/>
+        <dontSeeOptionIsSelected selector="select#rent_own" userInput="" stepKey="assertOtherRentOwnNotBlank"/>
+    </test>
+</tests>

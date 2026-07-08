@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountServiceLocationRequestRealTimeValidationTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Real-time client-side form validation"/>
+            <title value="New Location Request form toggles submit button on invalid/valid/invalid input cycling"/>
+            <description value="Verifies that the Venture7 AccountService New Location Request form validates fields in real time and enables/disables the submit button accordingly without a page refresh, per TI-0258/REC-0258 (decision=no_observation)."/>
+            <severity value="MINOR"/>
+            <testCaseId value="REC-0258"/>
+            <group value="account-services"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <arguments>
+            <argument name="locationRequestUrl" type="string" defaultValue="accountservice/location/new"/>
+        </arguments>
+
+        <!-- Navigate to the storefront New Location Request form -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}{{locationRequestUrl}}" stepKey="amOnLocationRequestPage"/>
+        <waitForPageLoad stepKey="waitForInitialLoad"/>
+
+        <!-- Sanity: form and submit button are present -->
+        <seeElement selector="input[name='telephone']" stepKey="seeTelephoneField"/>
+        <seeElement selector="input[name='locationemail']" stepKey="seeEmailField"/>
+        <seeElement selector="button[type='submit']" stepKey="seeSubmitButton"/>
+
+        <!-- Step 1: enter INVALID values -->
+        <fillField selector="input[name='telephone']" userInput="abc" stepKey="fillInvalidTelephone1"/>
+        <fillField selector="input[name='locationemail']" userInput="not-an-email" stepKey="fillInvalidEmail1"/>
+        <click selector="body" stepKey="blurAfterInvalid1"/>
+        <waitForElementVisible selector="button[type='submit'][disabled]" time="10" stepKey="waitSubmitDisabledAfterInvalid1"/>
+        <seeElement selector="button[type='submit'][disabled]" stepKey="assertDisabledAfterInvalid1"/>
+
+        <!-- Step 2: correct to VALID values, no page refresh -->
+        <fillField selector="input[name='telephone']" userInput="5551234567" stepKey="fillValidTelephone"/>
+        <fillField selector="input[name='locationemail']" userInput="qa.tester@example.com" stepKey="fillValidEmail"/>
+        <click selector="body" stepKey="blurAfterValid"/>
+        <waitForElementNotVisible selector="button[type='submit'][disabled]" time="10" stepKey="waitSubmitEnabledAfterValid"/>
+        <dontSeeElement selector="button[type='submit'][disabled]" stepKey="assertEnabledAfterValid"/>
+
+        <!-- Step 3: cycle back to INVALID values, still no page refresh -->
+        <fillField selector="input[name='telephone']" userInput="xyz" stepKey="fillInvalidTelephone2"/>
+        <fillField selector="input[name='locationemail']" userInput="still-invalid" stepKey="fillInvalidEmail2"/>
+        <click selector="body" stepKey="blurAfterInvalid2"/>
+        <waitForElementVisible selector="button[type='submit'][disabled]" time="10" stepKey="waitSubmitDisabledAfterInvalid2"/>
+        <seeElement selector="button[type='submit'][disabled]" stepKey="assertDisabledAfterInvalid2"/>
+
+        <!-- Confirm we never navigated away / reloaded during the cycle -->
+        <seeInCurrentUrl url="{{locationRequestUrl}}" stepKey="assertNoPageReload"/>
+    </test>
+</tests>

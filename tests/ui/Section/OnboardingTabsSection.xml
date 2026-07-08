@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="OnboardingTabsSection">
+        <!-- Grounded: <ul id="json-tabs-nav" class="nav nav-pills"></ul> in aramark_form_poc.phtml, populated by jsonTabsRenderer.js -->
+        <element name="tabList" type="block" selector="#json-tabs-nav"/>
+        <!-- Best-effort: tab <li>/<a> markup is rendered client-side by jsonTabsRenderer.js and not present in provided source; follows Bootstrap nav-pills convention -->
+        <element name="tabByName" type="button" selector="#json-tabs-nav a[contains(text(), '{{tabName}}')]" parameterized="true"/>
+        <!-- Best-effort: active panel container is #json-tabs-contents (grounded) with an '.active' pane class assumed per Bootstrap tab-pane convention (not shown in source) -->
+        <element name="activePanel" type="block" selector="#json-tabs-contents .active"/>
+    </section>
+</sections>

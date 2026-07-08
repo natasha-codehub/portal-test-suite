@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0152
+  intent_id: TI-0152
+  decision: no_observation
+  cited_observations: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutMoqEnforcementTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="MOQ Enforcement"/>
+            <title value="Checkout enforces CSJ-configured Minimum Order Quantity for small cylinders"/>
+            <description value="Verifies that checkout blocks order submission below the location's CSJ MOQ (or default of 2) with a dynamic validation message, and allows submission once quantity meets/exceeds MOQ, including MOQ=1 and 10lb cylinder scenarios. REC-0152 / TI-0152."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0152"/>
+            <group value="checkout"/>
+            <group value="moq"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+            <seeElement selector="{{StorefrontCustomerSidebarSection.sidebarTop}}" stepKey="seeCustomerLoggedIn"/>
+        </before>
+
+        <!-- Scenario 1: Cart quantity BELOW MOQ (default 2 / CSJ-configured) must block checkout with the dynamic MOQ message -->
+        <amOnPage url="catalog/product/view/id/small-co2-cylinder" stepKey="goToSmallCo2CylinderProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPageBelowMoq"/>
+        <fillField selector="{{StorefrontProductInfoMainSection.qty}}" userInput="1" stepKey="fillQtyBelowMoq"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addBelowMoqQtyToCart"/>
+        <waitForPageLoad stepKey="waitForAddBelowMoqToCart"/>
+
+        <amOnPage url="checkout/cart" stepKey="goToCartBelowMoq"/>
+        <waitForPageLoad stepKey="waitForCartPageBelowMoq"/>
+        <click selector="button.action.primary.checkout" stepKey="attemptCheckoutBelowMoq"/>
+        <waitForPageLoad stepKey="waitForCheckoutAttemptBelowMoq"/>
+        <see selector=".message-error, .messages, .field-error" userInput="This location has minimum order quantity of 2, unless you are ordering additional products" stepKey="seeDefaultMoqMessage"/>
+
+        <!-- Scenario 2: Cart quantity MEETS default/CSJ MOQ (2) - checkout proceeds normally -->
+        <amOnPage url="checkout/cart" stepKey="goToCartToFixQty"/>
+        <waitForPageLoad stepKey="waitForCartPageToFixQty"/>
+        <fillField selector="input.item-qty" userInput="2" stepKey="updateQtyToMeetMoq"/>
+        <click selector="button.update-cart-item" stepKey="clickUpdateCartQty"/>
+        <waitForPageLoad stepKey="waitForCartUpdateToMoq"/>
+        <click selector="button.action.primary.checkout" stepKey="proceedCheckoutAtMoq"/>
+        <waitForPageLoad stepKey="waitForCheckoutAtMoq"/>
+        <dontSee selector=".message-error, .messages, .field-error" userInput="This location has minimum order quantity" stepKey="dontSeeMoqMessageAtLimit"/>
+        <seeElement selector="{{CheckoutShippingSection.next}}" stepKey="seeCheckoutProceededAtMoq"/>
+
+        <!-- Scenario 3: MOQ=1 location - single unit order accepted without error (10lb cylinder) -->
+        <amOnPage url="catalog/product/view/id/10lb-cylinder" stepKey="goToTenLbCylinderProductPage"/>
+        <waitForPageLoad stepKey="waitForTenLbCylinderProductPage"/>
+        <fillField selector="{{StorefrontProductInfoMainSection.qty}}" userInput="1" stepKey="fillQtyForMoqOneLocation"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addMoqOneQtyToCart"/>
+        <waitForPageLoad stepKey="waitForAddMoqOneToCart"/>
+
+        <amOnPage url="checkout/cart" stepKey="goToCartMoqOne"/>
+        <waitForPageLoad stepKey="waitForCartPageMoqOne"/>
+        <click selector="button.action.primary.checkout" stepKey="proceedCheckoutMoqOne"/>
+        <waitForPageLoad stepKey="waitForCheckoutMoqOne"/>
+        <dontSee selector=".message-error, .messages, .field-error" userInput="This location has minimum order quantity" stepKey="dontSeeMoqMessageForMoqOne"/>
+        <seeElement selector="{{CheckoutShippingSection.next}}" stepKey="seeCheckoutProceededForMoqOne"/>
+
+        <after>
+            <amOnPage url="checkout/cart" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanupPage"/>
+            <click selector="{{StorefrontMinicartSection.showCart}}" stepKey="openMinicartForCleanup"/>
+            <click selector="#top-cart-btn-checkout" stepKey="noopCleanupPlaceholder" remove="true"/>
+            <amOnPage url="customer/account/logout" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

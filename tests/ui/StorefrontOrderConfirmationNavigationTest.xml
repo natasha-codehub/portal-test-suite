@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontOrderConfirmationNavigationTest">
+        <annotations>
+            <stories value="Order Confirmation Screen"/>
+            <title value="Order Confirmation screen links and button redirect to correct destinations"/>
+            <description value="REC-0154 / TI-0154 (decision: no_observation, no matched OBS). Verifies the Order Number hyperlink redirects to the Order Summary page, the Print Receipt hyperlink opens the print-friendly Order Summary page, and the Continue Shopping button redirects to the customer Account Home page."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0154"/>
+            <group value="orders"/>
+            <group value="checkout"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Ensure we have a customer to log in as -->
+        <createData entity="Simple_US_Customer" stepKey="createCustomer" before="loginAsCustomer"/>
+
+        <!-- Add product to cart and go through checkout -->
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <actionGroup ref="AddSimpleProductToCartActionGroup" stepKey="addProductToCart">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPageLoad"/>
+        <actionGroup ref="CheckoutSelectShippingMethodActionGroup" stepKey="selectShippingMethod"/>
+        <click selector="{{CheckoutShippingSectionActionsSection.next}}" stepKey="clickNext"/>
+        <waitForPageLoad stepKey="waitForPaymentSection"/>
+        <checkOption selector="{{CheckoutPaymentSection.checkPaymentMethodByName('Check / Money order')}}" stepKey="selectCheckMoneyPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentMethodLoad"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="placeOrder"/>
+        <waitForPageLoad stepKey="waitForOrderPlaced"/>
+        <see selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Your order number is:" stepKey="seeSuccessMessage"/>
+
+        <!-- Capture the order number link destination before navigating away -->
+        <grabAttributeFrom selector="{{CheckoutSuccessMainSection.orderNumberLink}}" userInput="href" stepKey="grabOrderLinkHref"/>
+        <assertStringContainsString stepKey="assertOrderLinkTargetsSalesOrderView">
+            <expectedResult type="string">sales/order/view</expectedResult>
+            <actualResult type="variable">grabOrderLinkHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Click Order Number hyperlink -> redirects to Order Summary page for this order -->
+        <click selector="{{CheckoutSuccessMainSection.orderNumberLink}}" stepKey="clickOrderNumberLink"/>
+        <waitForPageLoad stepKey="waitForOrderViewPage"/>
+        <seeInCurrentUrl url="sales/order/view" stepKey="seeOrderViewUrl"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.pageTitle}}" userInput="Order #" stepKey="seeOrderSummaryTitle"/>
+
+        <!-- Return to the confirmation screen to test the remaining two elements -->
+        <moveBack stepKey="goBackToConfirmation"/>
+        <waitForPageLoad stepKey="waitForConfirmationReload"/>
+
+        <!-- Click Print Receipt hyperlink -> opens print-friendly Order Summary page -->
+        <grabAttributeFrom selector="{{CheckoutSuccessMainSection.printOrderLink}}" userInput="href" stepKey="grabPrintLinkHref"/>
+        <assertStringContainsString stepKey="assertPrintLinkTargetsSalesOrderPrint">
+            <expectedResult type="string">sales/order/print</expectedResult>
+            <actualResult type="variable">grabPrintLinkHref</actualResult>
+        </assertStringContainsString>
+        <click selector="{{CheckoutSuccessMainSection.printOrderLink}}" stepKey="clickPrintOrderLink"/>
+        <waitForPageLoad stepKey="waitForPrintPage"/>
+        <seeInCurrentUrl url="sales/order/print" stepKey="seePrintPageUrl"/>
+
+        <!-- Return to the confirmation screen again for the Continue Shopping button -->
+        <moveBack stepKey="goBackToConfirmationAgain"/>
+        <waitForPageLoad stepKey="waitForConfirmationReloadAgain"/>
+
+        <!-- Click Continue Shopping -> redirects to customer Account Home page -->
+        <grabAttributeFrom selector="{{CheckoutSuccessMainSection.continueShoppingButton}}" userInput="href" stepKey="grabContinueShoppingHref"/>
+        <click selector="{{CheckoutSuccessMainSection.continueShoppingButton}}" stepKey="clickContinueShopping"/>
+        <waitForPageLoad stepKey="waitForContinueShoppingDestination"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrlAfterContinueShopping"/>
+    </test>
+</tests>

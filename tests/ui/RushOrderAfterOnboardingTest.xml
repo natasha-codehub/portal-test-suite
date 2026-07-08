@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="RushOrderAfterOnboardingTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="RUSH delivery order placement after onboarding"/>
+            <title value="RUSH order is placed successfully immediately after onboarding and shows RUSH designation in order history"/>
+            <description value="Verifies that a newly onboarded, approved Primary user (EspriGas portal) can place a RUSH delivery order immediately after onboarding completes, that the order is submitted successfully, and that it appears in order history with the correct RUSH designation. Ref: REC-0006 / TI-0006, decision=no_observation, no cited OBS ids."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoggedInHome"/>
+            <seeElement selector=".page-title" stepKey="seeAccountAreaAfterLogin"/>
+        </before>
+        <!-- Simulate the newly-onboarded, approved user immediately locating a RUSH-eligible product -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=rush" stepKey="searchForRushEligibleProduct"/>
+        <waitForPageLoad stepKey="waitForSearchResultsLoad"/>
+        <waitForElementVisible selector=".product-item-link" stepKey="waitForProductLinkVisible"/>
+        <click selector=".product-item-link" stepKey="clickFirstRushEligibleProduct"/>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+        <click selector="#product-addtocart-button" stepKey="clickAddToCartButton"/>
+        <waitForPageLoad stepKey="waitForAddToCartComplete"/>
+        <seeElement selector=".message-success" stepKey="seeAddToCartSuccessMessage"/>
+        <!-- Proceed directly to checkout, as expected right after onboarding -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutPageLoad" time="30"/>
+        <waitForElementVisible selector="select[name='delivery_type'], #delivery-type-select" stepKey="waitForDeliveryTypeSelector"/>
+        <selectOption selector="select[name='delivery_type'], #delivery-type-select" userInput="RUSH" stepKey="selectRushDeliveryOption"/>
+        <waitForPageLoad stepKey="waitAfterSelectingRushDelivery"/>
+        <seeElement selector="option[value='RUSH']:checked, .delivery-type-rush.selected" stepKey="seeRushDeliverySelected"/>
+        <waitForElementVisible selector="button.checkout-submit, #checkout-payment-method-load button[type='submit']" stepKey="waitForPlaceOrderButton"/>
+        <click selector="button.checkout-submit, #checkout-payment-method-load button[type='submit']" stepKey="clickPlaceOrderButton"/>
+        <waitForPageLoad stepKey="waitForOrderPlacementComplete" time="60"/>
+        <!-- Assert order accepted and submitted successfully -->
+        <seeElement selector=".checkout-success, .page-title-wrapper .base" stepKey="seeCheckoutSuccessContainer"/>
+        <see userInput="Thank you" selector=".checkout-success, .page-title-wrapper .base" stepKey="seeThankYouConfirmation"/>
+        <!-- Navigate to order history and assert the RUSH designation is present -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="goToOrderHistoryPage"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <seeElement selector="table.orders-history" stepKey="seeOrderHistoryTable"/>
+        <see userInput="RUSH" selector="table.orders-history" stepKey="seeRushDesignationInOrderHistory"/>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogoutComplete"/>
+        </after>
+    </test>
+</tests>

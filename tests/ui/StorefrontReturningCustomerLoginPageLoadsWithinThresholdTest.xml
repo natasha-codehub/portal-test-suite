@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontReturningCustomerLoginPageLoadsWithinThresholdTest">
+        <annotations>
+            <features value="Login"/>
+            <stories value="Returning Customer Login Page Performance"/>
+            <title value="Returning Customer login page renders within 14 seconds with no layout issues"/>
+            <description value="REC-0274 / TI-0274 (decision: no_observation, no cited OBS ids matched). Verifies that navigating Home -> Forget Password -> Returning Customer link renders the Returning Customer login page (title, email field, password field, Sign In button) within a 14-second threshold, with no missing/broken layout elements."/>
+            <severity value="MAJOR"/>
+            <group value="login"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <!-- Ensure a clean, logged-out session (equivalent to cleared cache / fresh session precondition) -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="noopAdminLogout"/>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="ensureCustomerLoggedOut"/>
+            <waitForPageLoad stepKey="waitForLogoutPage"/>
+        </before>
+
+        <!-- Step 1: go to storefront home -->
+        <amOnPage url="{{StorefrontHomePage.url}}" stepKey="amOnHomePage"/>
+        <waitForPageLoad time="14" stepKey="waitForHomePageLoad"/>
+        <seeElement selector="{{StorefrontHeaderSection.SignInLink}}" stepKey="seeSignInLinkOnHome"/>
+
+        <!-- Step 2: navigate into Sign In area, then Forget Password flow -->
+        <click selector="{{StorefrontHeaderSection.SignInLink}}" stepKey="clickSignIn"/>
+        <waitForPageLoad time="14" stepKey="waitForSignInPageLoad"/>
+        <seeElement selector="{{StorefrontCustomerSignInFormSection.forgotPasswordLink}}" stepKey="seeForgotPasswordLink"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.forgotPasswordLink}}" stepKey="clickForgotPasswordLink"/>
+        <waitForPageLoad time="14" stepKey="waitForForgotPasswordPageLoad"/>
+
+        <!-- Step 3: from Forget Password page, follow 'Returning Customer' link back to login -->
+        <seeElement selector="{{StorefrontCustomerForgotPasswordFormSection.returningCustomerLink}}" stepKey="seeReturningCustomerLink"/>
+        <click selector="{{StorefrontCustomerForgotPasswordFormSection.returningCustomerLink}}" stepKey="clickReturningCustomerLink"/>
+
+        <!-- Step 4: assert Returning Customer login page fully renders within 14s threshold -->
+        <waitForPageLoad time="14" stepKey="waitForReturningCustomerLoginPageLoad"/>
+        <waitForElementVisible selector="{{StorefrontCustomerSignInFormSection.emailField}}" time="14" stepKey="waitForEmailFieldVisible"/>
+        <waitForElementVisible selector="{{StorefrontCustomerSignInFormSection.passwordField}}" time="14" stepKey="waitForPasswordFieldVisible"/>
+        <waitForElementVisible selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" time="14" stepKey="waitForSignInButtonVisible"/>
+
+        <!-- Layout integrity assertions: correct title, no leftover forgot-password markup, no PHP/500 error text -->
+        <see selector="{{StorefrontCustomerSignInFormSection.formTitle}}" userInput="Customer Login" stepKey="seeCustomerLoginTitle"/>
+        <dontSeeElement selector="{{StorefrontCustomerForgotPasswordFormSection.emailField}}" stepKey="dontSeeForgotPasswordEmailField"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeServerError"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSeeNotFoundError"/>
+    </test>
+</tests>

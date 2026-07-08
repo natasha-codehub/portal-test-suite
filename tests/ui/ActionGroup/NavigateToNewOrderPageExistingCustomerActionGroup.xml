@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="NavigateToNewOrderPageExistingCustomerActionGroup">
+        <annotations>
+            <description>Navigates a logged-in/known EspriGas storefront customer to the New Order (NAV Order Entry) page for an existing customer account. NOTE: URL and field selectors are best-effort (no storefront New Order template was available for grounding) - verify against live DOM.</description>
+        </annotations>
+        <arguments>
+            <argument name="customerEmail" type="string" defaultValue=""/>
+        </arguments>
+
+        <!-- Best-effort: navigate directly to the storefront New Order entry page for the NavOrderEntry module -->
+        <amOnPage url="/naventry/order/new" stepKey="amOnNewOrderPage"/>
+        <waitForPageLoad stepKey="waitForNewOrderPageLoad"/>
+
+        <!-- Best-effort: choose the 'Existing Customer' option if the page offers a new-vs-existing customer toggle -->
+        <conditionalClick selector="#customer-type-existing" dependentSelector="#customer-type-existing" visible="true" stepKey="clickExistingCustomerOption"/>
+
+        <!-- Best-effort: enter the existing customer's email to look up/select their account -->
+        <fillField selector="input[name='customer_email']" userInput="{{customerEmail}}" stepKey="fillExistingCustomerEmail"/>
+
+        <!-- Best-effort: submit/continue to the actual New Order form for that customer -->
+        <click selector="button.action.continue" stepKey="clickContinueToNewOrder"/>
+        <waitForPageLoad stepKey="waitForNewOrderFormLoad"/>
+
+        <!-- Sanity check that we landed on the New Order page -->
+        <see selector="body" userInput="New Order" stepKey="seeNewOrderPageHeading"/>
+    </actionGroup>
+</actionGroups>

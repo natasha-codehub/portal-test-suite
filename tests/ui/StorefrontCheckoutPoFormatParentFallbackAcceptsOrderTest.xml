@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPoFormatParentFallbackAcceptsOrderTest">
+        <annotations>
+            <stories value="B2B Checkout PO Number Validation"/>
+            <title value="Order accepted when PO satisfies parent-level format fallback (location format blank)"/>
+            <description value="REC-0242 / TI-0242 / decision=no_observation. No cited OBS ids (no matching production log evidence). Verifies that when the location-level PO format is not configured, the parent company PO format '##########' is used as a fallback and a valid 10-digit numeric PO number is accepted at checkout, allowing the order to be placed successfully."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="b2b"/>
+            <group value="po_format"/>
+        </annotations>
+        <before>
+            <!-- Log in as the primary test B2B user whose location has no PO format configured but whose parent company PO format is '##########' -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+
+            <!-- Ensure cart has at least one item so checkout is reachable -->
+            <amOnPage url="catalogsearch/result/?q=gas" stepKey="amOnSearchPage"/>
+            <waitForPageLoad stepKey="waitForSearchResults"/>
+            <conditionalClick selector="{{StorefrontCategoryMainSection.productLink}}" dependentSelector="{{StorefrontCategoryMainSection.productLink}}" visible="true" stepKey="clickFirstProductIfPresent"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="addProductToCart"/>
+            <waitForPageLoad stepKey="waitForAddToCart"/>
+        </before>
+        <after>
+            <!-- Clear cart / log out to leave clean state -->
+            <amOnPage url="checkout/cart" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanup"/>
+            <conditionalClick selector="{{StorefrontCheckoutCartProductSection.removeItem}}" dependentSelector="{{StorefrontCheckoutCartProductSection.removeItem}}" visible="true" stepKey="removeCartItemIfPresent"/>
+            <amOnPage url="customer/account/logout" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <!-- Wait for and complete shipping step so the PO number field (part of payment/order details) becomes reachable -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForShippingNext" time="30"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickShippingNext"/>
+        <waitForPageLoad stepKey="waitForPaymentSection" time="30"/>
+
+        <!-- Enter a valid 10-digit numeric PO number; location format is blank so parent format '##########' governs validity -->
+        <waitForElementVisible selector="#po-number-field" stepKey="waitForPoField" time="30"/>
+        <fillField selector="#po-number-field" userInput="1234567890" stepKey="fillPoNumber"/>
+
+        <!-- No PO format validation error should be shown for the parent-fallback-valid value -->
+        <dontSeeElement selector="#po-number-field-error" stepKey="assertNoPoFormatError"/>
+
+        <!-- Place the order -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="waitForPlaceOrder" time="30"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderPlaced" time="60"/>
+
+        <!-- Assert the order was accepted: success page is rendered, not a PO validation error -->
+        <seeElement selector="{{CheckoutSuccessMainSection.success}}" stepKey="seeOrderSuccessBlock"/>
+        <see selector="{{CheckoutSuccessMainSection.success}}" userInput="Thank you" stepKey="seeThankYouMessage"/>
+        <dontSee selector="body" userInput="PO number format is invalid" stepKey="dontSeePoFormatError"/>
+    </test>
+</tests>

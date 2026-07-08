@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminPanelMenusPagesAndGridFiltersLoadCorrectlyTest">
+        <annotations>
+            <features value="Admin Panel"/>
+            <stories value="Admin navigation and grid filtering regression sweep"/>
+            <title value="Admin panel menus, pages, and grid filters load correctly (REC-0064 / TI-0064)"/>
+            <description value="rec_id=REC-0064 intent_id=TI-0064 decision=no_observation cited_obs=none. Verifies every key Admin menu page (Sales Orders, Customers, B2B Companies) renders without errors/blank screens and grid filters apply and return results."/>
+            <severity value="CRITICAL"/>
+            <group value="admin"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <createData entity="_defaultCategory" stepKey="noop"/>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!-- 1. Sales > Orders grid loads without error -->
+        <amOnPage url="{{AdminOrdersPage.url}}" stepKey="goToOrdersGrid"/>
+        <waitForPageLoad stepKey="waitOrdersGrid"/>
+        <see selector="{{AdminMainActionsSection.pageTitle}}" userInput="Orders" stepKey="seeOrdersTitle"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSeeOrders404"/>
+        <dontSee selector="body" userInput="Fatal error" stepKey="dontSeeOrdersFatal"/>
+        <dontSeeElement selector="//h1[contains(text(),'Exception')]" stepKey="dontSeeOrdersException"/>
+
+        <!-- 2. Apply a keyword filter on the Orders grid and confirm it responds without error -->
+        <fillField selector="#fulltext" userInput="ZZZZ-NON-EXISTENT-ORDER-000000" stepKey="fillOrdersSearch"/>
+        <click selector="button[data-action='grid-search']" stepKey="clickOrdersSearch"/>
+        <waitForPageLoad stepKey="waitOrdersSearch"/>
+        <dontSee selector="body" userInput="Fatal error" stepKey="dontSeeOrdersSearchFatal"/>
+        <dontSeeElement selector="//h1[contains(text(),'Exception')]" stepKey="dontSeeOrdersSearchException"/>
+        <see selector="{{AdminDataGridTableSection.emptyMessage}}" userInput="We couldn't find any records." stepKey="seeOrdersEmptyResult"/>
+        <click selector="button[data-action='grid-search']" stepKey="clickOrdersSearchClearTrigger"/>
+        <fillField selector="#fulltext" userInput="" stepKey="clearOrdersSearch"/>
+        <click selector="button[data-action='grid-search']" stepKey="clickOrdersSearchClear"/>
+        <waitForPageLoad stepKey="waitOrdersSearchClear"/>
+
+        <!-- 3. Customers > All Customers grid loads without error -->
+        <amOnPage url="{{AdminCustomerPage.url}}" stepKey="goToCustomerGrid"/>
+        <waitForPageLoad stepKey="waitCustomerGrid"/>
+        <see selector="{{AdminMainActionsSection.pageTitle}}" userInput="Customers" stepKey="seeCustomersTitle"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSeeCustomers404"/>
+        <dontSeeElement selector="//h1[contains(text(),'Exception')]" stepKey="dontSeeCustomersException"/>
+
+        <!-- 4. B2B Companies grid loads without error -->
+        <amOnPage url="admin/company/index/index" stepKey="goToCompanyGrid"/>
+        <waitForPageLoad stepKey="waitCompanyGrid"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSeeCompany404"/>
+        <dontSee selector="body" userInput="Fatal error" stepKey="dontSeeCompanyFatal"/>
+        <dontSeeElement selector="//h1[contains(text(),'Exception')]" stepKey="dontSeeCompanyException"/>
+        <seeElement selector="{{AdminMainActionsSection.pageTitle}}" stepKey="seeCompanyPageHeading"/>
+
+        <!-- 5. Shared Catalogs grid loads without error -->
+        <amOnPage url="admin/shared_catalog/sharedCatalog/index" stepKey="goToSharedCatalogGrid"/>
+        <waitForPageLoad stepKey="waitSharedCatalogGrid"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSeeSharedCatalog404"/>
+        <dontSeeElement selector="//h1[contains(text(),'Exception')]" stepKey="dontSeeSharedCatalogException"/>
+    </test>
+</tests>

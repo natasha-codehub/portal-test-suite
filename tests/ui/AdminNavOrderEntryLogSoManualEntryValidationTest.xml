@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminNavOrderEntryLogSoManualEntryValidationTest">
+        <annotations>
+            <features value="NAV Order Entry Log"/>
+            <stories value="Editable SO # Field - Manual Entry"/>
+            <title value="SO # (Manual Entry) field validates format and rejects duplicates on NAV Order Entry Log"/>
+            <description value="REC-0136 / TI-0136 / decision=no_observation. The 'SO # (Manual Entry)' field must be visible, accept exactly the 'SO########' format, reject under-length, missing-prefix, non-numeric, special-character, and duplicate SO # inputs, and on a valid entry must trigger a BP Order # update and a processed order status."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0136"/>
+            <group value="nav-integration"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginAsAdmin" stepKey="loginAsAdmin"/>
+            <amOnPage url="admin/navorderentry/order/index" stepKey="goToNavOrderEntryLog"/>
+            <waitForPageLoad stepKey="waitForGridLoad"/>
+        </before>
+
+        <!-- Locate the first failed/unprocessed order row and open its manual SO entry field -->
+        <click selector="//table[contains(@class,'data-grid')]//tr[contains(.,'Failed') or contains(.,'Unprocessed')][1]//button[contains(@class,'action-menu') or contains(text(),'Select')]" stepKey="openRowActions"/>
+        <click selector="//a[contains(text(),'Edit') or contains(text(),'Enter SO')]" stepKey="openManualEntryEditor"/>
+        <waitForPageLoad stepKey="waitForEditorOpen"/>
+
+        <!-- Field visibility -->
+        <seeElement selector="//label[contains(text(),'SO # (Manual Entry)')]" stepKey="seeSoManualEntryLabel"/>
+        <seeElement selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" stepKey="seeSoManualEntryInput"/>
+
+        <!-- Invalid: under-length -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="SO1234" stepKey="fillUnderLength"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveUnderLength"/>
+        <waitForPageLoad stepKey="waitAfterUnderLength"/>
+        <see selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error')]" userInput="10 characters" stepKey="seeUnderLengthError"/>
+
+        <!-- Invalid: missing 'SO' prefix -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="1234567890" stepKey="fillMissingPrefix"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveMissingPrefix"/>
+        <waitForPageLoad stepKey="waitAfterMissingPrefix"/>
+        <seeElement selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error')]" stepKey="seeMissingPrefixError"/>
+
+        <!-- Invalid: non-numeric in positions 3-10 -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="SOabc12345" stepKey="fillNonNumeric"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveNonNumeric"/>
+        <waitForPageLoad stepKey="waitAfterNonNumeric"/>
+        <seeElement selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error')]" stepKey="seeNonNumericError"/>
+
+        <!-- Invalid: special characters in positions 3-10 -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="SO!@#$5678" stepKey="fillSpecialChars"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveSpecialChars"/>
+        <waitForPageLoad stepKey="waitAfterSpecialChars"/>
+        <seeElement selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error')]" stepKey="seeSpecialCharsError"/>
+
+        <!-- Invalid: duplicate SO # already present in portal -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="SO99999999" stepKey="fillDuplicateSo"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveDuplicateSo"/>
+        <waitForPageLoad stepKey="waitAfterDuplicateSo"/>
+        <see selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error') or contains(@class,'message-error')]" userInput="already exists" stepKey="seeDuplicateSoError"/>
+
+        <!-- Valid entry: accepted, triggers BP Order # update and processed status -->
+        <fillField selector="//label[contains(text(),'SO # (Manual Entry)')]/following::input[1]" userInput="SO12345678" stepKey="fillValidSo"/>
+        <click selector="//button[contains(@class,'save') or contains(text(),'Save')]" stepKey="clickSaveValidSo"/>
+        <waitForPageLoad stepKey="waitAfterValidSo"/>
+        <dontSeeElement selector="//*[contains(@class,'admin__field-error') or contains(@class,'mage-error')]" stepKey="dontSeeErrorAfterValidSave"/>
+        <see selector="//table[contains(@class,'data-grid')]//tr[contains(.,'SO12345678')]" userInput="SO12345678" stepKey="seeSoInGrid"/>
+        <see selector="//table[contains(@class,'data-grid')]//tr[contains(.,'SO12345678')]//td[contains(@class,'bp-order-number') or contains(.,'BP Order')]" userInput="SO12345678" stepKey="seeBpOrderNumberUpdated"/>
+        <see selector="//table[contains(@class,'data-grid')]//tr[contains(.,'SO12345678')]" userInput="Processed" stepKey="seeOrderStatusProcessed"/>
+    </test>
+</tests>

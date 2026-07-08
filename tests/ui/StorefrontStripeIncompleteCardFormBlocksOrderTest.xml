@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeIncompleteCardFormBlocksOrderTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment - Negative Validation"/>
+            <title value="Incomplete Stripe card form is rejected client-side and no order is placed"/>
+            <description value="REC-0196/TI-0196: Verifies that submitting the Stripe card entry form on the payment step with blank required fields (card number, expiry, CVC) triggers inline validation errors, keeps the user on the payment step, and does not place an order or initiate a charge."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0196"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="negative"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+            <actionGroup ref="StorefrontAddSimpleProductToCartActionGroup" stepKey="addProductToCart">
+                <argument name="product" value="_defaultProduct"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontClearCartActionGroup" stepKey="clearCart"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Proceed through shipping step with default/available shipping method to reach payment step -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForShippingNext"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad"/>
+
+        <!-- Select the Stripe payment method radio option -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentSectionTitle}}" stepKey="waitForPaymentSection"/>
+        <click selector="//div[contains(@class,'payment-method') and contains(., 'Stripe')]//input[@type='radio']" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFormRender"/>
+
+        <!-- Ensure the Stripe card entry iframe/container is rendered on the payment step -->
+        <waitForElementVisible selector="//div[contains(@class,'payment-method') and contains(., 'Stripe')]//iframe" stepKey="waitForStripeIframe"/>
+
+        <!-- Attempt to submit the order with the Stripe card fields left blank -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrderWithBlankCardFields"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt"/>
+
+        <!-- Assert: inline validation error text is shown for the incomplete card fields -->
+        <waitForElementVisible selector="//div[contains(@class,'payment-method') and contains(., 'Stripe')]//*[contains(@class,'message-error') or contains(@class,'field-error') or contains(@class,'mage-error')]" stepKey="seeInlineCardValidationError"/>
+        <see userInput="required" selector="//div[contains(@class,'payment-method') and contains(., 'Stripe')]" stepKey="seeRequiredErrorText"/>
+
+        <!-- Assert: user remains on the payment step of checkout, not redirected to success page -->
+        <seeInCurrentUrl url="{{CheckoutPage.url}}" stepKey="assertStillOnCheckoutUrl"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="assertNotOnSuccessPage"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Your order" stepKey="assertNoOrderPlacedMessage"/>
+
+        <!-- Assert: Place Order button / payment step controls are still present, meaning no charge/order was initiated -->
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="assertPlaceOrderStillAvailable"/>
+    </test>
+</tests>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="HeartlandUnevenExchangeWarningPopupTest">
+        <annotations>
+            <stories value="Uneven Exchange Order Warning Popup"/>
+            <title value="Heartland customer sees updated uneven exchange warning popup title and message"/>
+            <description value="REC-0139 / TI-0139 (decision: no_observation, no cited OBS ids). Verifies that submitting an uneven exchange order (tanks ordered greater than tanks returned) as a Heartland customer displays the updated popup title 'Proceed with Tank Purchase?' and updated body text referencing the per-tank price, replacing the old 'Warning Message' title, with a visible OK action button."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="heartland"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsHeartlandCustomer">
+                <argument name="Customer" value="$$primaryHeartlandCustomer$$"/>
+            </actionGroup>
+        </before>
+
+        <!-- Navigate to the Exchange Order creation page -->
+        <amOnPage url="{{StorefrontExchangeOrderPage.url}}" stepKey="amOnExchangeOrderPage"/>
+        <waitForPageLoad stepKey="waitForExchangeOrderPageLoad"/>
+
+        <!-- Create an uneven exchange: tanks ordered (3) greater than tanks returned (1) -->
+        <fillField selector="{{StorefrontExchangeOrderSection.tanksOrderedQty}}" userInput="3" stepKey="fillTanksOrdered"/>
+        <fillField selector="{{StorefrontExchangeOrderSection.tanksReturnedQty}}" userInput="1" stepKey="fillTanksReturned"/>
+
+        <!-- Submit / review the order to trigger the warning popup -->
+        <click selector="{{StorefrontExchangeOrderSection.submitOrderButton}}" stepKey="clickSubmitExchangeOrder"/>
+        <waitForElementVisible selector="{{StorefrontExchangeOrderSection.warningPopup}}" time="30" stepKey="waitForWarningPopup"/>
+
+        <!-- Assert the updated popup title -->
+        <see selector="{{StorefrontExchangeOrderSection.warningPopupTitle}}" userInput="Proceed with Tank Purchase?" stepKey="seeUpdatedPopupTitle"/>
+
+        <!-- Assert the old title is no longer shown -->
+        <dontSee selector="{{StorefrontExchangeOrderSection.warningPopupTitle}}" userInput="Warning Message" stepKey="dontSeeOldPopupTitle"/>
+
+        <!-- Assert the updated body text including the per-tank price -->
+        <see selector="{{StorefrontExchangeOrderSection.warningPopupBody}}" userInput="You have ordered more tanks than you are returning. Please adjust your order if you do not plan on buying additional tanks ($111.30/ea)." stepKey="seeUpdatedPopupBody"/>
+
+        <!-- Assert the popup renders cleanly (no truncation / overflow) by confirming the OK button is visible and clickable -->
+        <seeElement selector="{{StorefrontExchangeOrderSection.warningPopupOkButton}}" stepKey="seeOkButtonVisible"/>
+        <dontSeeElement selector="{{StorefrontExchangeOrderSection.warningPopupTruncatedIndicator}}" stepKey="dontSeeTruncationIndicator"/>
+
+        <click selector="{{StorefrontExchangeOrderSection.warningPopupOkButton}}" stepKey="clickOkButton"/>
+        <waitForElementNotVisible selector="{{StorefrontExchangeOrderSection.warningPopup}}" time="10" stepKey="waitForPopupToClose"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutHeartlandCustomer"/>
+        </after>
+    </test>
+</tests>

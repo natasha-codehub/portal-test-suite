@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardRecentOrdersSectionTest">
+        <annotations>
+            <features value="Dashboard"/>
+            <stories value="Recent Orders section"/>
+            <title value="Dashboard Recent Orders section renders correctly across empty, content-order, resource-order, and 3-order-cap states"/>
+            <description value="REC-0118 / TI-0118 (decision: no_observation): Verifies empty-state copy, Reorder button visibility by product type, the 3-order display cap, and the View All Orders redirect to My Orders."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createNewLocationCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsNewCustomer">
+                <argument name="Customer" value="$$createNewLocationCustomer$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createNewLocationCustomer" stepKey="deleteNewLocationCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- STATE 1: Empty order history -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardEmptyState"/>
+        <waitForPageLoad stepKey="waitForDashboardEmptyLoad"/>
+        <see selector="{{StorefrontCustomerDashboardSection.recentOrdersBlock}}" userInput="You haven't placed any orders yet" stepKey="seeEmptyOrdersMessage"/>
+        <dontSeeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersRow}}" stepKey="dontSeeAnyOrderRowInEmptyState"/>
+
+        <!-- STATE 2: Place a Content-type product order -->
+        <amOnPage url="catalogsearch/result/?q=content-product-1" stepKey="searchContentTypeProduct"/>
+        <waitForPageLoad stepKey="waitForContentSearchLoad"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openContentTypeProduct"/>
+        <waitForPageLoad stepKey="waitForContentProductPage"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addContentTypeProductToCart"/>
+        <waitForPageLoad stepKey="waitForAddContentProductToCart"/>
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutForContentOrder"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoadContent"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingContentOrder"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentContentOrder"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeContentOrder"/>
+        <waitForPageLoad stepKey="waitForContentOrderSuccess"/>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardAfterContentOrder"/>
+        <waitForPageLoad stepKey="waitForDashboardAfterContentOrder"/>
+        <dontSee selector="{{StorefrontCustomerDashboardSection.recentOrdersBlock}}" userInput="You haven't placed any orders yet" stepKey="dontSeeEmptyMessageAfterContentOrder"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersRow}}" stepKey="seeOrderRowAfterContentOrder"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.reorderButtonFirstRow}}" stepKey="seeReorderButtonForContentOrder"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.viewAllOrdersButton}}" stepKey="seeViewAllOrdersButtonVisible"/>
+
+        <!-- STATE 3: Place two more Content-type orders to reach 4 total orders and confirm cap of 3 -->
+        <amOnPage url="catalogsearch/result/?q=content-product-1" stepKey="searchContentTypeProductAgain1"/>
+        <waitForPageLoad stepKey="waitForContentSearchLoad1"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openContentTypeProductAgain1"/>
+        <waitForPageLoad stepKey="waitForContentProductPageAgain1"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addContentTypeProductToCartAgain1"/>
+        <waitForPageLoad stepKey="waitForAddContentProductToCartAgain1"/>
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutForContentOrderAgain1"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoadContentAgain1"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingContentOrderAgain1"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentContentOrderAgain1"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeContentOrderAgain1"/>
+        <waitForPageLoad stepKey="waitForContentOrderSuccessAgain1"/>
+
+        <amOnPage url="catalogsearch/result/?q=content-product-1" stepKey="searchContentTypeProductAgain2"/>
+        <waitForPageLoad stepKey="waitForContentSearchLoad2"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openContentTypeProductAgain2"/>
+        <waitForPageLoad stepKey="waitForContentProductPageAgain2"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addContentTypeProductToCartAgain2"/>
+        <waitForPageLoad stepKey="waitForAddContentProductToCartAgain2"/>
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutForContentOrderAgain2"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoadContentAgain2"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingContentOrderAgain2"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentContentOrderAgain2"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeContentOrderAgain2"/>
+        <waitForPageLoad stepKey="waitForContentOrderSuccessAgain2"/>
+
+        <!-- STATE 4: Place a Resource-only product order (4th order overall) -->
+        <amOnPage url="catalogsearch/result/?q=resource-product-1" stepKey="searchResourceOnlyProduct"/>
+        <waitForPageLoad stepKey="waitForResourceSearchLoad"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openResourceOnlyProduct"/>
+        <waitForPageLoad stepKey="waitForResourceProductPage"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addResourceOnlyProductToCart"/>
+        <waitForPageLoad stepKey="waitForAddResourceProductToCart"/>
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutForResourceOrder"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoadResource"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingResourceOrder"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentResourceOrder"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeResourceOrder"/>
+        <waitForPageLoad stepKey="waitForResourceOrderSuccess"/>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardAfterFourOrders"/>
+        <waitForPageLoad stepKey="waitForDashboardAfterFourOrders"/>
+
+        <!-- Assert only 3 rows are rendered even though 4 orders exist -->
+        <grabMultiple selector="{{StorefrontCustomerDashboardSection.recentOrdersRow}}" stepKey="grabRecentOrderRows"/>
+        <assertCount stepKey="assertMaxThreeOrdersDisplayed">
+            <expectedResult type="int">3</expectedResult>
+            <actualResult type="variable">grabRecentOrderRows</actualResult>
+        </assertCount>
+
+        <!-- The most recent order (Resource-only) must NOT show a Reorder button -->
+        <dontSeeElement selector="{{StorefrontCustomerDashboardSection.reorderButtonFirstRow}}" stepKey="dontSeeReorderButtonForResourceOnlyOrder"/>
+
+        <!-- View All Orders redirects to My Orders (sales order history) tab -->
+        <seeElement selector="{{StorefrontCustomerDashboardSection.viewAllOrdersButton}}" stepKey="seeViewAllOrdersButtonAgain"/>
+        <click selector="{{StorefrontCustomerDashboardSection.viewAllOrdersButton}}" stepKey="clickViewAllOrdersButton"/>
+        <waitForPageLoad stepKey="waitForOrdersHistoryPage"/>
+        <seeInCurrentUrl url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="assertRedirectedToMyOrdersTab"/>
+        <seeElement selector="{{StorefrontCustomerOrdersHistoryMainSection.pageTitle}}" stepKey="seeMyOrdersTabRendered"/>
+    </test>
+</tests>

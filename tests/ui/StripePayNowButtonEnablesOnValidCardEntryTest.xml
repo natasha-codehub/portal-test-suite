@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripePayNowButtonEnablesOnValidCardEntryTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment Form"/>
+            <title value="Pay Now button becomes active after valid Stripe card entry"/>
+            <description value="REC-0171 / TI-0171 (decision=no_observation): Verifies the Stripe Elements 'Pay Now' button transitions from disabled to enabled once card number, expiry, and CVV are validly populated on the checkout payment step."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <!-- Log in as the approved B2B test user -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInComplete"/>
+
+            <!-- Add a product to cart so checkout can be reached -->
+            <amOnPage url="catalogsearch/result/?q=test" stepKey="amOnSearchPage"/>
+            <waitForPageLoad stepKey="waitForSearchResults"/>
+            <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="clickFirstProduct"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="clickAddToCart"/>
+            <waitForPageLoad stepKey="waitForAddToCart"/>
+        </before>
+
+        <!-- Go to checkout -->
+        <amOnPage url="checkout" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <!-- Proceed through shipping step to reach payment step -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" time="30" stepKey="waitForShippingNext"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickShippingNext"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="30"/>
+
+        <!-- Select Stripe as the active payment method -->
+        <waitForElementVisible selector="#stripe_payments" time="30" stepKey="waitForStripeMethodVisible"/>
+        <click selector="#stripe_payments" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFormRender"/>
+
+        <!-- Assert Pay Now button is disabled before entering card details -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.placeOrder}}" time="30" stepKey="waitForPayNowButtonVisible"/>
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}[disabled]" stepKey="seePayNowDisabledInitially"/>
+
+        <!-- Enter valid Stripe test card details inside the Stripe Elements iframe -->
+        <switchToIFrame selector="iframe[name*='__privateStripeFrame'][title='Secure card number input frame']" stepKey="switchToCardNumberFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <switchToIFrame stepKey="switchBackFromCardNumberFrame"/>
+
+        <switchToIFrame selector="iframe[name*='__privateStripeFrame'][title='Secure expiration date input frame']" stepKey="switchToExpiryFrame"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <switchToIFrame stepKey="switchBackFromExpiryFrame"/>
+
+        <switchToIFrame selector="iframe[name*='__privateStripeFrame'][title='Secure CVC input frame']" stepKey="switchToCvcFrame"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchBackFromCvcFrame"/>
+
+        <!-- Allow Stripe Elements JS to validate and toggle button state -->
+        <wait time="2" stepKey="waitForStripeValidation"/>
+
+        <!-- Assert Pay Now button is now enabled and clickable -->
+        <dontSeeElement selector="{{CheckoutPaymentSection.placeOrder}}[disabled]" stepKey="seePayNowNoLongerDisabled"/>
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}:not([disabled])" stepKey="seePayNowEnabled"/>
+    </test>
+</tests>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ REC-0177 / TI-0177 / decision=no_observation / cited OBS: none (matched_observations=[])
+ This MFTF test asserts the reconciled expected behavior: Stripe card fields at the
+ storefront checkout Payment step must be rendered inside an iframe whose src originates
+ from Stripe's domain (js.stripe.com / hooks.stripe.com), confirming PCI DSS SAQ-A
+ compliance (sensitive card data never touches the Magento DOM/server).
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutStripeCardFieldsRenderedInIframeTest">
+        <annotations>
+            <stories value="Stripe Core Payment Flow"/>
+            <title value="Stripe card fields are rendered inside a Stripe-hosted iframe on checkout payment step"/>
+            <description value="REC-0177/TI-0177: Verifies that on the storefront checkout Payment step, the card number, expiry, and CVV inputs are rendered inside an iframe whose src originates from Stripe's domain (js.stripe.com), confirming PCI DSS SAQ-A compliance."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="security_and_compliance"/>
+        </annotations>
+
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+        </after>
+
+        <!-- Log in as the customer -->
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+        <waitForPageLoad stepKey="waitForSignInPage"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="$$createCustomer.email$$" stepKey="fillEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="$$createCustomer.password$$" stepKey="fillPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForSignInComplete"/>
+
+        <!-- Add product to cart and go to checkout -->
+        <amOnPage url="$$createProduct.custom_attributes[url_key]$$.html" stepKey="amOnProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="clickAddToCart"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForAddToCart"/>
+
+        <amOnPage url="checkout" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Fill shipping step (Region/Zip may vary; use generic customer address fields if present) -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.firstName}}" timeout="30" stepKey="waitForShippingForm"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForShippingToPaymentTransition"/>
+
+        <!-- Ensure the Stripe payment method option is present and select it -->
+        <waitForPageLoad stepKey="waitForPaymentStepLoad"/>
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentSectionTitle}}" timeout="30" stepKey="waitForPaymentSection"/>
+        <conditionalClick selector="input[value='stripe_payments']" dependentSelector="input[value='stripe_payments']" visible="true" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFieldsRender"/>
+
+        <!-- Core assertion: an iframe hosted by Stripe's domain must exist in the DOM -->
+        <waitForElementVisible selector="iframe[src*='js.stripe.com']" timeout="30" stepKey="waitForStripeIframe"/>
+        <seeElement selector="iframe[src*='js.stripe.com']" stepKey="assertStripeIframePresent"/>
+
+        <!-- Negative assertion: no bare/native card number input should exist outside the iframe -->
+        <dontSeeElement selector="input[name='cardnumber']" stepKey="assertNoNativeCardNumberField"/>
+        <dontSeeElement selector="input[name='cc_number']" stepKey="assertNoNativeCcNumberField"/>
+    </test>
+</tests>

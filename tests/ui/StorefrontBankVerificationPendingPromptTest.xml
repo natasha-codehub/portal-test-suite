@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontBankVerificationPendingPromptTest">
+        <annotations>
+            <stories value="Immediate Checkout After Onboarding"/>
+            <title value="Dashboard shows bank verification pending prompt and blocks order placement to NAV"/>
+            <description value="REC-0146 / TI-0146 (decision=no_observation, no cited OBS ids): Primary user with a pending IOS bank-account verification must see the exact Dashboard warning prompt and must not be able to complete order placement while verification is pending."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardAfterLogin"/>
+        </before>
+
+        <!-- Step 1: Navigate to the customer Dashboard where the pending-verification prompt is rendered -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+
+        <!-- Step 2: Assert the exact reconciled prompt copy is visible on the Dashboard -->
+        <see userInput="Bank account verification may take up to 3 days to complete. To place an order immediately, please add a credit card as an alternative payment method while the verification is in progress." stepKey="seeBankVerificationPrompt"/>
+
+        <!-- Step 3: Attempt to place an order while verification is pending -->
+        <amOnPage url="checkout/cart" stepKey="amOnCartPage"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+
+        <conditionalClick selector="{{CheckoutCartSummarySection.proceedToCheckout}}" dependentSelector="{{CheckoutCartSummarySection.proceedToCheckout}}" visible="true" stepKey="clickProceedToCheckoutIfAvailable"/>
+        <waitForPageLoad stepKey="waitForCheckoutOrCartStay" time="10"/>
+
+        <!-- Step 4: Order placement must NOT proceed to a completed/NAV success state while verification is pending -->
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeOrderSuccess"/>
+        <dontSeeElement selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="dontSeeOrderNumberElement"/>
+
+        <!-- Step 5: Re-confirm the pending-verification prompt is still shown, not silently overridden by a completed order -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="returnToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardAgain"/>
+        <see userInput="Bank account verification may take up to 3 days to complete. To place an order immediately, please add a credit card as an alternative payment method while the verification is in progress." stepKey="seeBankVerificationPromptAgain"/>
+
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

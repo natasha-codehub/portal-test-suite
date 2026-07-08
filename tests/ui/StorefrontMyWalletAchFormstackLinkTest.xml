@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyWalletAchFormstackLinkTest">
+        <annotations>
+            <stories value="My Wallet - ACH Onboarding"/>
+            <title value="My Wallet displays correct Formstack ACH collections link for onboarding ACH customer"/>
+            <description value="Verifies REC-0203/TI-0203: an onboarding ACH customer sees the correct Formstack ACH collections link and onboarding instructions on My Wallet, both by itself and while an 'add new location' account service request is active. rec_id=REC-0203 intent_id=TI-0203 decision=no_observation cited_obs=none"/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="onboarding"/>
+        </annotations>
+
+        <!-- Login as an ACH (add-to-account) onboarding customer -->
+        <amOnPage url="customer/account/login" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+        <see userInput="My Account" stepKey="seeMyAccount"/>
+
+        <!-- Scenario 1: plain onboarding ACH customer views My Wallet -->
+        <amOnPage url="wallet" stepKey="amOnMyWalletPageFirst"/>
+        <waitForPageLoad stepKey="waitForWalletFirst"/>
+        <seeElement selector="a[href='https://esprigas.formstack.com/forms/ach_collections_bp']" stepKey="seeAchLinkFirst"/>
+        <grabAttributeFrom selector="a[href='https://esprigas.formstack.com/forms/ach_collections_bp']" userAttribute="href" stepKey="grabHrefFirst"/>
+        <assertEquals stepKey="assertHrefFirst">
+            <expectedResult type="string">https://esprigas.formstack.com/forms/ach_collections_bp</expectedResult>
+            <actualResult type="variable">grabHrefFirst</actualResult>
+        </assertEquals>
+        <see userInput="onboarding" selector=".wallet-onboarding-instructions" stepKey="seeOnboardingInstructionsFirst"/>
+        <dontSeeElement selector="a[href*='formstack.com'][href!='https://esprigas.formstack.com/forms/ach_collections_bp']" stepKey="dontSeeWrongFormLinkFirst"/>
+
+        <!-- Scenario 2: same ACH customer submits an 'add new location' account service request -->
+        <amOnPage url="customer/account/services" stepKey="amOnAccountServicesPage"/>
+        <waitForPageLoad stepKey="waitForServicesPage"/>
+        <click selector="#add-new-location-request" stepKey="clickAddNewLocation"/>
+        <waitForPageLoad stepKey="waitForAddLocationForm"/>
+        <fillField selector="#new-location-name" userInput="MFTF Test Location" stepKey="fillLocationName"/>
+        <click selector="#submit-add-location-request" stepKey="submitAddLocationRequest"/>
+        <waitForPageLoad stepKey="waitForSubmitConfirmation"/>
+        <see userInput="request has been submitted" stepKey="seeRequestSubmittedConfirmation"/>
+
+        <!-- Re-check My Wallet while the add-new-location request is active -->
+        <amOnPage url="wallet" stepKey="amOnMyWalletPageSecond"/>
+        <waitForPageLoad stepKey="waitForWalletSecond"/>
+        <seeElement selector="a[href='https://esprigas.formstack.com/forms/ach_collections_bp']" stepKey="seeAchLinkSecond"/>
+        <grabAttributeFrom selector="a[href='https://esprigas.formstack.com/forms/ach_collections_bp']" userAttribute="href" stepKey="grabHrefSecond"/>
+        <assertEquals stepKey="assertHrefSecond">
+            <expectedResult type="string">https://esprigas.formstack.com/forms/ach_collections_bp</expectedResult>
+            <actualResult type="variable">grabHrefSecond</actualResult>
+        </assertEquals>
+        <see userInput="onboarding" selector=".wallet-onboarding-instructions" stepKey="seeOnboardingInstructionsSecond"/>
+        <dontSeeElement selector="a[href*='formstack.com'][href!='https://esprigas.formstack.com/forms/ach_collections_bp']" stepKey="dontSeeWrongFormLinkSecond"/>
+    </test>
+</tests>

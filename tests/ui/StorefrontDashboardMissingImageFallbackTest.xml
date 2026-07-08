@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  REC-0127 / TI-0127
+  decision: no_observation
+  cited OBS ids: none (matched_observations=[])
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardMissingImageFallbackTest">
+        <annotations>
+            <features value="Dashboard"/>
+            <stories value="Missing image/icon fallback rendering"/>
+            <title value="Dashboard renders fallback for missing image/icon assets without broken-image indicators or JS errors"/>
+            <description value="REC-0127/TI-0127: When one or more image/icon assets are missing from the dashboard, the UI must render a fallback/empty container instead of a broken-image indicator, with no JavaScript errors or layout breaks."/>
+            <severity value="MINOR"/>
+            <testCaseId value="REC-0127"/>
+            <group value="dashboard"/>
+            <group value="navigation"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to customer dashboard -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardFirstLoad"/>
+        <waitForPageLoad stepKey="waitForDashboardFirstLoad"/>
+
+        <!-- Install a window.onerror listener BEFORE the measured load so JS errors thrown while the
+             page (and its images) render are captured; then force a reload to measure a clean load. -->
+        <executeJS function="window.__mftfJsErrorCount = 0; window.onerror = function(){ window.__mftfJsErrorCount++; return false; };" stepKey="installErrorListener"/>
+        <reloadPage stepKey="reloadDashboardForMeasurement"/>
+        <waitForPageLoad stepKey="waitForDashboardReload"/>
+
+        <!-- Assert the dashboard main content container still rendered (no layout break) -->
+        <seeElement selector=".column.main" stepKey="seeDashboardMainColumn"/>
+
+        <!-- Assert no visible broken images: an <img> is considered broken if it finished loading
+             (complete=true) but has naturalWidth 0 while still being visually displayed -->
+        <executeJS function="return (function(){ var imgs = document.querySelectorAll('img'); var broken = 0; for (var i = 0; i &lt; imgs.length; i++) { var img = imgs[i]; if (img.complete &amp;&amp; img.naturalWidth === 0 &amp;&amp; window.getComputedStyle(img).display !== 'none' &amp;&amp; window.getComputedStyle(img).visibility !== 'hidden') { broken++; } } return broken; })();" stepKey="countBrokenImages"/>
+        <assertEquals stepKey="assertNoBrokenImages">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">countBrokenImages</actualResult>
+        </assertEquals>
+
+        <!-- Assert no JavaScript errors were thrown while the dashboard (and any missing assets) loaded -->
+        <executeJS function="return window.__mftfJsErrorCount || 0;" stepKey="getJsErrorCount"/>
+        <assertEquals stepKey="assertNoJsErrors">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">getJsErrorCount</actualResult>
+        </assertEquals>
+
+        <!-- Assert no raw alt-text / broken-image fallback text is exposed to the user in place of a graceful placeholder -->
+        <dontSee selector=".column.main" userInput="Image not found" stepKey="dontSeeBrokenImageText"/>
+    </test>
+</tests>

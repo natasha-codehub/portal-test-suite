@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="DashboardLastOrderDateAndRepeatLastOrderButtonTest">
+        <annotations>
+            <stories value="Dashboard - Last Order Date / Repeat Last Order"/>
+            <title value="Dashboard Last Order Date section and Repeat Last Order button behave correctly across order types"/>
+            <description value="REC-0114 / TI-0114 (decision=no_observation, no cited OBS ids). Validates: (1) 'No Order placed' with no orders, (2) Content-only invoiced order shows last order date + Repeat Last Order button that redirects to All Products page, (3) Content+Resource order still shows the button redirecting to All Products with no prefilled cart, (4) Rental order shows only the last order date with the Repeat Last Order button absent."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <actionGroup ref="StorefrontOpenCustomerLoginPageActionGroup" stepKey="openLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+        </before>
+
+        <!-- Scenario 1: No order placed yet -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToDashboardInitial"/>
+        <waitForPageLoad stepKey="waitDashboardInitial"/>
+        <see selector="{{StorefrontCustomerDashboardMainTabSection.sectionTitle}}" userInput="Last Order Date" stepKey="seeLastOrderDateHeadingInitial"/>
+        <see selector="{{StorefrontCustomerDashboardMainTabSection.sectionTitle}}" userInput="No Order placed" stepKey="seeNoOrderPlaced"/>
+        <dontSeeElement selector="//button[contains(., 'Repeat Last Order')]" stepKey="dontSeeRepeatButtonInitial"/>
+
+        <!-- Scenario 2: Content-only order, invoice generated -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=ContentProduct" stepKey="searchContentProduct"/>
+        <waitForPageLoad stepKey="waitContentSearch"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink('ContentProduct')}}" stepKey="openContentProduct"/>
+        <waitForPageLoad stepKey="waitContentProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addContentProductToCart"/>
+        <actionGroup ref="GoToCheckoutFromMinicartActionGroup" stepKey="goToCheckoutContent"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingContent"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentContent"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeContentOrder"/>
+        <waitForPageLoad stepKey="waitContentOrderSuccess"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToDashboardAfterContent"/>
+        <waitForPageLoad stepKey="waitDashboardAfterContent"/>
+        <dontSee selector="{{StorefrontCustomerDashboardMainTabSection.sectionTitle}}" userInput="No Order placed" stepKey="dontSeeNoOrderAfterContent"/>
+        <seeElement selector="//button[contains(., 'Repeat Last Order')]" stepKey="seeRepeatButtonAfterContent"/>
+        <click selector="//button[contains(., 'Repeat Last Order')]" stepKey="clickRepeatAfterContent"/>
+        <waitForPageLoad stepKey="waitAfterRepeatContentClick"/>
+        <seeInCurrentUrl url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/" stepKey="seeAllProductsUrlAfterContentFallback1"/>
+
+        <!-- Scenario 3: Content + Resource order -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=ContentProduct" stepKey="searchContentProductAgain"/>
+        <waitForPageLoad stepKey="waitContentSearchAgain"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink('ContentProduct')}}" stepKey="openContentProductAgain"/>
+        <waitForPageLoad stepKey="waitContentProductPageAgain"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addContentProductToCartAgain"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=ResourceProduct" stepKey="searchResourceProduct"/>
+        <waitForPageLoad stepKey="waitResourceSearch"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink('ResourceProduct')}}" stepKey="openResourceProduct"/>
+        <waitForPageLoad stepKey="waitResourceProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addResourceProductToCart"/>
+        <actionGroup ref="GoToCheckoutFromMinicartActionGroup" stepKey="goToCheckoutMixed"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingMixed"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentMixed"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeMixedOrder"/>
+        <waitForPageLoad stepKey="waitMixedOrderSuccess"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToDashboardAfterMixed"/>
+        <waitForPageLoad stepKey="waitDashboardAfterMixed"/>
+        <seeElement selector="//button[contains(., 'Repeat Last Order')]" stepKey="seeRepeatButtonAfterMixed"/>
+        <click selector="//button[contains(., 'Repeat Last Order')]" stepKey="clickRepeatAfterMixed"/>
+        <waitForPageLoad stepKey="waitAfterRepeatMixedClick"/>
+        <seeInCurrentUrl url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/" stepKey="seeAllProductsUrlAfterMixedFallback1"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartAfterMixedRepeat"/>
+        <waitForPageLoad stepKey="waitCartAfterMixedRepeat"/>
+        <see selector="{{StorefrontMinicartSection.emptyCart}}" userInput="You have no items in your shopping cart" stepKey="seeCartEmptyAfterMixedRepeat"/>
+
+        <!-- Scenario 4: Rental order -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=RentalProduct" stepKey="searchRentalProduct"/>
+        <waitForPageLoad stepKey="waitRentalSearch"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink('RentalProduct')}}" stepKey="openRentalProduct"/>
+        <waitForPageLoad stepKey="waitRentalProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addRentalProductToCart"/>
+        <actionGroup ref="GoToCheckoutFromMinicartActionGroup" stepKey="goToCheckoutRental"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShippingRental"/>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentRental"/>
+        <actionGroup ref="CheckoutClickPlaceOrderActionGroup" stepKey="placeRentalOrder"/>
+        <waitForPageLoad stepKey="waitRentalOrderSuccess"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToDashboardAfterRental"/>
+        <waitForPageLoad stepKey="waitDashboardAfterRental"/>
+        <dontSee selector="{{StorefrontCustomerDashboardMainTabSection.sectionTitle}}" userInput="No Order placed" stepKey="dontSeeNoOrderAfterRental"/>
+        <dontSeeElement selector="//button[contains(., 'Repeat Last Order')]" stepKey="dontSeeRepeatButtonAfterRental"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

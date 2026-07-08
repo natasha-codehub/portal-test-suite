@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="PayNowButtonSection">
+        <!-- Grounded: #my-orders-table id (grid.phtml) + 'col pay-now' header class (grid.phtml); tbody cell assumed to share class per Magento table convention -->
+        <element name="invoiceBalanceDue" type="text" selector="#my-orders-table td.col.pay-now"/>
+        <!-- Best-effort: only '.pay-now-button' CSS rule found in payment.phtml <style>; exact button markup was truncated from provided source -->
+        <element name="payNowButton" type="button" selector=".pay-now-button"/>
+        <!-- Best-effort: no disabled-state markup shown in source; assumed disabled attribute on same button class -->
+        <element name="payNowButtonDisabled" type="button" selector=".pay-now-button[disabled]"/>
+        <!-- Best-effort: standard Magento success message convention; not present in provided templates -->
+        <element name="successMessage" type="text" selector=".message.success"/>
+    </section>
+</sections>

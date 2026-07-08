@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="UnevenExchangeHeartlandTankPriceConsistencyTest">
+        <annotations>
+            <stories value="Uneven Exchange Message - Price Update"/>
+            <title value="Updated tank price of $111.30/ea is consistent in uneven exchange popup and Terms of Service - Heartland page"/>
+            <description value="REC-0140 / TI-0140 (decision: no_observation, no cited OBS ids). Verifies that after a Heartland customer submits an uneven exchange order (tanks ordered greater than tanks returned), the post-submission popup message shows the updated tank price of $111.30/ea, and that the same price is shown consistently on the public Terms of Service - Heartland page, with no outdated/mismatched pricing on either surface."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillHeartlandEmail"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillHeartlandPassword"/>
+            <click selector="{{StorefrontCustomerLoginFormSection.signInAccountButton}}" stepKey="clickHeartlandSignIn"/>
+            <waitForPageLoad stepKey="waitForHeartlandLoggedIn"/>
+        </before>
+
+        <!-- Step 1: Navigate to the exchange order creation page -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}exchange-order/create" stepKey="amOnExchangeOrderPage"/>
+        <waitForPageLoad stepKey="waitForExchangeOrderPage"/>
+
+        <!-- Step 2: Configure an uneven exchange - tanks ordered greater than tanks returned -->
+        <fillField selector="#tanks-ordered-qty" userInput="3" stepKey="fillTanksOrderedQty"/>
+        <fillField selector="#tanks-returned-qty" userInput="1" stepKey="fillTanksReturnedQty"/>
+
+        <!-- Step 3: Submit the uneven exchange order -->
+        <click selector="#submit-exchange-order" stepKey="clickSubmitExchangeOrder"/>
+        <waitForPageLoad stepKey="waitForOrderSubmission"/>
+
+        <!-- Step 4: Verify the uneven exchange popup message shows the updated tank price -->
+        <waitForElementVisible selector=".uneven-exchange-message-popup" time="30" stepKey="waitForUnevenExchangePopup"/>
+        <see selector=".uneven-exchange-message-popup" userInput="$111.30/ea" stepKey="seePopupPriceCorrect"/>
+        <dontSee selector=".uneven-exchange-message-popup" userInput="$99.99/ea" stepKey="dontSeeOutdatedPopupPrice"/>
+        <seeElement selector=".uneven-exchange-message-popup" stepKey="seePopupFormattingIntact"/>
+
+        <!-- Step 5: Close the popup -->
+        <click selector=".uneven-exchange-message-popup .modal-header .action-close" stepKey="closeUnevenExchangePopup"/>
+
+        <!-- Step 6: Navigate to the public Terms of Service - Heartland page -->
+        <amOnPage url="https://order.esprigas.com/terms-of-service-heartland" stepKey="amOnTermsOfServiceHeartlandPage"/>
+        <waitForPageLoad stepKey="waitForTermsOfServicePage"/>
+
+        <!-- Step 7: Verify the Terms of Service - Heartland page shows the same updated tank price -->
+        <see selector="{{StorefrontCmsPageSection.mainContent}}" userInput="$111.30/ea" stepKey="seeTosPriceCorrect"/>
+        <dontSee selector="{{StorefrontCmsPageSection.mainContent}}" userInput="$99.99/ea" stepKey="dontSeeOutdatedTosPrice"/>
+    </test>
+</tests>

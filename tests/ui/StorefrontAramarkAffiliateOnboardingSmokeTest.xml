@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0095 | intent_id: TI-0095 | decision: no_observation | cited_obs: []
+  Covers TI-0095 / REC-0095: Aramark Affiliate onboarding -> Salesforce-mapped price profile (state/city driven) ->
+  checkout delivery fees ($32.56 standard / $250 emergency) -> identical flow via Aramark Vanity URL.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAramarkAffiliateOnboardingSmokeTest">
+        <annotations>
+            <stories value="Customer Onboarding - Aramark"/>
+            <title value="Aramark Affiliate sign-up maps price profile, location identifier and delivery fees; identical via Vanity URL"/>
+            <description value="REC-0095/TI-0095: New Aramark affiliate customer with State=NY, City=New York, blank Location Number, blank 20lb CO2 tanks answer onboards successfully with price profile ARAMKNYC-eligible confirmation, standard delivery fee $32.56 and emergency delivery fee $250 at checkout; the same flow via the Aramark Vanity URL completes identically."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="aramark"/>
+        </annotations>
+        <before>
+            <magentoCLI command="cache:flush" stepKey="flushCacheBefore"/>
+        </before>
+        <after>
+            <magentoCLI command="cache:flush" stepKey="flushCacheAfter"/>
+        </after>
+
+        <!-- Step 1-8: Standard sign-up entry point, select Aramark Affiliate -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/create/" stepKey="goToSignUp"/>
+        <waitForPageLoad stepKey="waitSignUpLoad1"/>
+        <see userInput="Create New Customer Account" stepKey="seeCreateAccountHeading"/>
+        <selectOption selector="select[name='affiliate_type']" userInput="Aramark" stepKey="selectAramarkAffiliate"/>
+        <waitForPageLoad stepKey="waitAfterAffiliateSelect"/>
+        <see userInput="Aramark" stepKey="seeAramarkBranding"/>
+
+        <fillField selector="input[name='firstname']" userInput="AramarkQA" stepKey="fillFirstName"/>
+        <fillField selector="input[name='lastname']" userInput="OnboardTest" stepKey="fillLastName"/>
+        <fillField selector="input[name='email']" userInput="arama25.qa@yopamil.com" stepKey="fillEmail"/>
+        <fillField selector="input[name='city']" userInput="New York" stepKey="fillCity"/>
+        <selectOption selector="select[name='region_id']" userInput="New York" stepKey="selectStateNY"/>
+        <fillField selector="input[name='location_number']" userInput="" stepKey="leaveLocationNumberBlank"/>
+        <fillField selector="input[name='co2_tanks_initial_order']" userInput="" stepKey="leaveCo2TanksBlank"/>
+        <fillField selector="input[name='password']" userInput="AramarkQA123!" stepKey="fillPassword"/>
+        <fillField selector="input[name='password_confirmation']" userInput="AramarkQA123!" stepKey="fillPasswordConfirm"/>
+
+        <click selector="button[title='Create an Account']" stepKey="clickCreateAccount"/>
+        <waitForPageLoad stepKey="waitForAccountCreated"/>
+        <see userInput="Thank you for registering" stepKey="seeThankYouMessage"/>
+
+        <!-- Steps 9-13: verify the state was submitted as a state code (NY), not full name, and profile confirmation reflects NYC mapping -->
+        <dontSee userInput="New York State" stepKey="dontSeeFullStateName"/>
+        <see userInput="NY" stepKey="seeStateCodeNY"/>
+
+        <!-- Step 14: place a post-onboarding order to validate delivery fees -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitCartLoad"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad"/>
+
+        <see userInput="Standard Delivery" stepKey="seeStandardDeliveryLabel"/>
+        <see userInput="$32.56" stepKey="seeStandardDeliveryFee"/>
+
+        <click selector="input[value='emergency_delivery']" stepKey="selectEmergencyDelivery"/>
+        <waitForPageLoad stepKey="waitAfterEmergencySelect"/>
+        <see userInput="Emergency Delivery" stepKey="seeEmergencyDeliveryLabel"/>
+        <see userInput="$250.00" stepKey="seeEmergencyDeliveryFee"/>
+
+        <!-- Steps 15-16 repeated via Aramark Vanity URL: identical outcome -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}aramark/" stepKey="goToVanityUrl"/>
+        <waitForPageLoad stepKey="waitVanityUrlLoad"/>
+        <see userInput="Create New Customer Account" stepKey="seeCreateAccountHeadingVanity"/>
+        <see userInput="Aramark" stepKey="seeAramarkBrandingVanity"/>
+
+        <fillField selector="input[name='firstname']" userInput="AramarkQAVanity" stepKey="fillFirstNameVanity"/>
+        <fillField selector="input[name='lastname']" userInput="OnboardTestVanity" stepKey="fillLastNameVanity"/>
+        <fillField selector="input[name='email']" userInput="arama25.qa.vanity@yopamil.com" stepKey="fillEmailVanity"/>
+        <fillField selector="input[name='city']" userInput="New York" stepKey="fillCityVanity"/>
+        <selectOption selector="select[name='region_id']" userInput="New York" stepKey="selectStateNYVanity"/>
+        <fillField selector="input[name='location_number']" userInput="" stepKey="leaveLocationNumberBlankVanity"/>
+        <fillField selector="input[name='co2_tanks_initial_order']" userInput="" stepKey="leaveCo2TanksBlankVanity"/>
+        <fillField selector="input[name='password']" userInput="AramarkQA123!" stepKey="fillPasswordVanity"/>
+        <fillField selector="input[name='password_confirmation']" userInput="AramarkQA123!" stepKey="fillPasswordConfirmVanity"/>
+
+        <click selector="button[title='Create an Account']" stepKey="clickCreateAccountVanity"/>
+        <waitForPageLoad stepKey="waitForAccountCreatedVanity"/>
+        <see userInput="Thank you for registering" stepKey="seeThankYouMessageVanity"/>
+        <dontSee userInput="New York State" stepKey="dontSeeFullStateNameVanity"/>
+        <see userInput="NY" stepKey="seeStateCodeNYVanity"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckoutVanity"/>
+        <waitForPageLoad stepKey="waitCheckoutLoadVanity"/>
+        <see userInput="$32.56" stepKey="seeStandardDeliveryFeeVanity"/>
+        <click selector="input[value='emergency_delivery']" stepKey="selectEmergencyDeliveryVanity"/>
+        <waitForPageLoad stepKey="waitAfterEmergencySelectVanity"/>
+        <see userInput="$250.00" stepKey="seeEmergencyDeliveryFeeVanity"/>
+    </test>
+</tests>

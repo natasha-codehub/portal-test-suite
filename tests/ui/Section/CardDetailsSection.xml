@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="CardDetailsSection">
+        <element name="cardContainer" type="block" selector="#card-container"/>
+        <element name="cardNumberField" type="input" selector="#card-number"/>
+        <element name="cardExpiryField" type="input" selector=".add-new-payment-method #card-expiry"/>
+    </section>
+</sections>

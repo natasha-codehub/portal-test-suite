@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="OpenOrderByIdActionGroup">
+        <annotations>
+            <description>Best-effort: Navigates the storefront customer to the 'View Order' page for a given order id (standard Magento customer/sales/order/view route) and waits for the order page to load. Not grounded in the supplied Venture7\NavOrderEntry admin templates; verify against live storefront DOM.</description>
+        </annotations>
+        <arguments>
+            <argument name="orderId" type="string" defaultValue="1"/>
+        </arguments>
+        <amOnPage url="{{StorefrontCustomerOrderViewPage.url(orderId)}}" stepKey="navigateToOrderViewPage"/>
+        <waitForPageLoad stepKey="waitForOrderPageLoad"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderInformationTitle}}" userInput="Order #" stepKey="seeOrderViewPageLoaded"/>
+    </actionGroup>
+</actionGroups>

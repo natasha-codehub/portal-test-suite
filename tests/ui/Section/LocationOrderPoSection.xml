@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="LocationOrderPoSection">
+        <!-- TODO: grounded:false - no Location Order/PO template supplied; best-effort id based on Venture7 field-naming convention (e.g. po_number) -->
+        <element name="poNumberField" type="input" selector="#po_number"/>
+        <!-- TODO: grounded:false - best-effort label[for] following the label/input pairing pattern used throughout Venture7 forms -->
+        <element name="poFieldLabel" type="text" selector="label[for='po_number']"/>
+        <!-- grounded:false but based on the real 'mage-error' jquery.validate convention confirmed in aramark_review.phtml/avendra_review.phtml (div.mage-error[generated], id={field}-error) -->
+        <element name="poErrorMessage" type="text" selector="#po_number-error"/>
+        <!-- TODO: grounded:false - no submit/place-order button markup supplied; best-effort primary action button selector -->
+        <element name="submitOrderButton" type="button" selector="button.action.submit.order"/>
+    </section>
+</sections>

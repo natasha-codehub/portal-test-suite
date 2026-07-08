@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyUserTabLoadPerformanceTest">
+        <annotations>
+            <features value="Users"/>
+            <stories value="My User tab performance"/>
+            <title value="My User tab loads within 4.9 seconds"/>
+            <description value="REC-0289 / TI-0289 (decision=no_observation): Verifies that after logging in as an onboarded customer, the storefront 'My User' (company/accounts/users) tab fully loads within 4.9 seconds on Magento 2.4.6-p9. No cited OBS ids (matched_observations empty)."/>
+            <severity value="MINOR"/>
+            <group value="users"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoggedInHome"/>
+            <seeElement selector=".logged-in" stepKey="seeLoggedInIndicator"/>
+        </before>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutComplete"/>
+        </after>
+
+        <!-- Navigate to the 'My Users' company tab and let the browser record full navigation timing -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}company/accounts/users/" stepKey="goToMyUsersTab"/>
+        <waitForPageLoad time="10" stepKey="waitForMyUsersTabLoad"/>
+        <seeElement selector="body" stepKey="seeMyUsersPageBody"/>
+
+        <!-- Grab full page load duration in ms from the Navigation Timing API -->
+        <executeJS function="return (window.performance &amp;&amp; performance.timing) ? (performance.timing.loadEventEnd - performance.timing.navigationStart) : -1;" stepKey="grabMyUsersLoadTimeMs"/>
+
+        <!-- Sanity check that timing API actually returned a valid, positive measurement -->
+        <assertGreaterThan stepKey="assertLoadTimeMeasured">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">grabMyUsersLoadTimeMs</actualResult>
+        </assertGreaterThan>
+
+        <!-- Core assertion: full page load must complete within 4.9 seconds (4900 ms) -->
+        <assertLessThanOrEqual stepKey="assertMyUsersLoadWithinThreshold">
+            <expectedResult type="int">4900</expectedResult>
+            <actualResult type="variable">grabMyUsersLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

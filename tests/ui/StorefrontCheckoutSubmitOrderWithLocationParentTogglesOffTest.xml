@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutSubmitOrderWithLocationParentTogglesOffTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Priority and Hierarchy Validation"/>
+            <title value="Order submits successfully when Location Required and Parent Required are off and PO Number is blank"/>
+            <description value="REC-0250 / TI-0250 (decision: no_observation). Verifies that with 'Location Required'=No and 'Parent Required'=No, an order can be placed with an empty PO number field and no validation errors block submission."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0250"/>
+            <group value="checkout"/>
+            <group value="priority_hierarchy_validation"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="CustomerEntityOne"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Add product to cart -->
+        <amOnPage url="$$createProduct.custom_attributes[url_key]$$.html" stepKey="amOnProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <!-- Go to checkout -->
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+
+        <!-- Fill shipping information (standard Luma checkout flow) -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.firstName}}" stepKey="waitForShippingForm" time="30"/>
+        <fillField selector="{{CheckoutShippingSection.firstName}}" userInput="Jane" stepKey="fillFirstName"/>
+        <fillField selector="{{CheckoutShippingSection.lastName}}" userInput="Doe" stepKey="fillLastName"/>
+        <fillField selector="{{CheckoutShippingSection.street}}" userInput="123 Test St" stepKey="fillStreet"/>
+        <fillField selector="{{CheckoutShippingSection.city}}" userInput="Austin" stepKey="fillCity"/>
+        <selectOption selector="{{CheckoutShippingSection.country}}" userInput="United States" stepKey="selectCountry"/>
+        <selectOption selector="{{CheckoutShippingSection.region}}" userInput="Texas" stepKey="selectRegion"/>
+        <fillField selector="{{CheckoutShippingSection.postcode}}" userInput="78701" stepKey="fillPostcode"/>
+        <fillField selector="{{CheckoutShippingSection.telephone}}" userInput="5125551234" stepKey="fillTelephone"/>
+
+        <!-- PO Number field, if rendered on checkout, is left intentionally blank -->
+        <dontSeeElement selector="{{CheckoutShippingSection.next}} .field.po-number .mage-error" stepKey="dontSeePoNumberError"/>
+
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNext"/>
+        <waitForPageLoad stepKey="waitForPaymentSection"/>
+
+        <!-- No validation errors for Location/Parent hierarchy fields since both toggles are off -->
+        <dontSee selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="Location is required" stepKey="dontSeeLocationRequiredError"/>
+        <dontSee selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="Parent is required" stepKey="dontSeeParentRequiredError"/>
+        <dontSee selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="PO Number is required" stepKey="dontSeePoRequiredError"/>
+
+        <!-- Place the order using Check/Money Order -->
+        <checkOption selector="{{CheckoutPaymentSection.paymentSectionCheckmo}}" stepKey="selectCheckMoneyOrder"/>
+        <waitForPageLoad stepKey="waitForPlaceOrderButton"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderSuccess" time="60"/>
+
+        <!-- Assert order submission completed with no validation errors -->
+        <see selector="{{CheckoutSuccessMainSection.orderNumberText}}" userInput="Thank you for your order!" stepKey="seeSuccessMessage"/>
+        <seeElement selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="seeOrderNumberElement"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumberText}}" userInput="This is a required field" stepKey="dontSeeGenericRequiredFieldError"/>
+    </test>
+</tests>

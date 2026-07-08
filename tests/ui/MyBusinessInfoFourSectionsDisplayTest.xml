@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyBusinessInfoFourSectionsDisplayTest">
+        <annotations>
+            <features value="Profile"/>
+            <stories value="My Business Info page rendering"/>
+            <title value="My Business Info page renders exactly four sections with correct data for a non-HPSI Primary customer"/>
+            <description value="REC-0157 / TI-0157 (decision=no_observation, no cited OBS ids): Verifies the My Business Info page renders exactly four sections, each populated with correct business information and without layout/data errors, for a non-HPSI Primary customer account (expected to pass per test data hints)."/>
+            <severity value="CRITICAL"/>
+            <group value="profile"/>
+            <group value="my_business_info"/>
+            <group value="smoke"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+        </before>
+
+        <!-- Navigate to the My Business Info page for the logged-in Primary customer -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/business/info" stepKey="goToMyBusinessInfoPage"/>
+        <waitForPageLoad stepKey="waitForBusinessInfoPageLoad"/>
+
+        <!-- Assert the page did not error out (no 404 / exception page) -->
+        <dontSee selector="body" userInput="404 Not Found" stepKey="assertNoNotFoundError"/>
+        <dontSee selector="body" userInput="There has been an error processing your request" stepKey="assertNoServerError"/>
+
+        <!-- Assert exactly four section headings are present -->
+        <seeElement selector="{{MyBusinessInfoSection.sectionHeading('Company Information')}}" stepKey="seeCompanyInfoSection"/>
+        <seeElement selector="{{MyBusinessInfoSection.sectionHeading('Billing Information')}}" stepKey="seeBillingInfoSection"/>
+        <seeElement selector="{{MyBusinessInfoSection.sectionHeading('Shipping Information')}}" stepKey="seeShippingInfoSection"/>
+        <seeElement selector="{{MyBusinessInfoSection.sectionHeading('Account Contacts')}}" stepKey="seeAccountContactsSection"/>
+
+        <executeJS function="return document.querySelectorAll('.my-business-info-section, [data-section=\'business-info\']').length;" stepKey="countRenderedSections"/>
+        <assertEquals stepKey="assertExactlyFourSections">
+            <expectedResult type="int">4</expectedResult>
+            <actualResult type="variable">countRenderedSections</actualResult>
+        </assertEquals>
+
+        <!-- Assert each section has populated (non-empty) field values, not just empty labels -->
+        <dontSeeElement selector="{{MyBusinessInfoSection.sectionEmptyValue('Company Information')}}" stepKey="dontSeeEmptyCompanyValue"/>
+        <dontSeeElement selector="{{MyBusinessInfoSection.sectionEmptyValue('Billing Information')}}" stepKey="dontSeeEmptyBillingValue"/>
+        <dontSeeElement selector="{{MyBusinessInfoSection.sectionEmptyValue('Shipping Information')}}" stepKey="dontSeeEmptyShippingValue"/>
+        <dontSeeElement selector="{{MyBusinessInfoSection.sectionEmptyValue('Account Contacts')}}" stepKey="dontSeeEmptyContactsValue"/>
+
+        <!-- Assert no visible layout error markers (broken template placeholders) -->
+        <dontSee selector="{{MyBusinessInfoSection.root}}" userInput="{{" stepKey="assertNoUnrenderedTemplateTokens"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

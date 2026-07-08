@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontProductTabLoadsWithinThreeSecondsTest">
+        <annotations>
+            <features value="Product"/>
+            <stories value="Product listing page load performance"/>
+            <title value="Product listing page fully renders within 3 seconds of clicking the Product tab"/>
+            <description value="REC-0275 / TI-0275 (decision: no_observation, no cited OBS ids - no matching log evidence for page-load timing). Verifies that navigating to the Product listing page via the Product tab completes rendering within a 3 second threshold, measured via the browser Navigation Timing API."/>
+            <severity value="MAJOR"/>
+            <group value="product"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomePage"/>
+            <waitForPageLoad stepKey="waitForHomePageLoad"/>
+        </before>
+
+        <!-- Click the Product tab in the main storefront navigation -->
+        <click selector="{{StorefrontHeaderSection.navLinkByName('Product')}}" stepKey="clickProductTab"/>
+        <waitForPageLoad time="30" stepKey="waitForProductListingPageLoad"/>
+
+        <!-- Confirm we actually landed on the Product listing page -->
+        <seeInCurrentUrl url="product" stepKey="seeProductInUrl"/>
+
+        <!-- Measure full page render time using the browser's Navigation Timing API -->
+        <executeJS function="return (function() {
+            var t = window.performance &amp;&amp; window.performance.timing ? window.performance.timing : null;
+            if (!t) { return -1; }
+            var start = t.navigationStart || t.fetchStart;
+            var end = t.loadEventEnd &gt; 0 ? t.loadEventEnd : (t.responseEnd || start);
+            return end - start;
+        })();" stepKey="grabProductPageLoadTimeMs"/>
+
+        <!-- Fail fast if the timing API was unavailable -->
+        <assertGreaterThanOrEqual stepKey="assertTimingApiAvailable">
+            <actualResult type="variable">grabProductPageLoadTimeMs</actualResult>
+            <expectedResult type="int">0</expectedResult>
+        </assertGreaterThanOrEqual>
+
+        <!-- Core assertion: full render time must be <= 3000 ms (3 seconds) -->
+        <assertLessThanOrEqual stepKey="assertProductPageLoadsWithinThreeSeconds">
+            <actualResult type="variable">grabProductPageLoadTimeMs</actualResult>
+            <expectedResult type="int">3000</expectedResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

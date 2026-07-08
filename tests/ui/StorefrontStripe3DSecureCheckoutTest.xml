@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripe3DSecureCheckoutTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe 3D Secure Payment Flow"/>
+            <title value="3D Secure authentication challenge completes and order is placed with Stripe as payment method"/>
+            <description value="REC-0179 / TI-0179 (decision: no_observation): Verifies that a checkout using Stripe 3DS2 test card 4000 0025 0000 3155 triggers the 3D Secure authentication modal, that completing the simulated authentication authorises payment, places the order, and renders an order confirmation showing Stripe as the payment method. No cited OBS ids matched this intent; test asserts the reconciled expected behavior directly against the rendered storefront flow."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="3ds"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+            <see userInput="My Account" stepKey="seeLoggedInDashboard"/>
+        </before>
+        <!-- Add a product to the cart and proceed to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartPage"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+        <click selector="#top-cart-btn-checkout" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad time="30" stepKey="waitForCheckoutPage"/>
+
+        <!-- Shipping step: use whichever address is already saved / autofilled for the logged-in customer -->
+        <waitForElementVisible selector=".shipping-address-item.selected-item, #checkout-step-shipping" timeout="30" stepKey="waitForShippingStep"/>
+        <waitForElementVisible selector="button.button.action.continue.primary" timeout="30" stepKey="waitForShippingContinueButton"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickShippingContinue"/>
+        <waitForPageLoad time="30" stepKey="waitForPaymentStep"/>
+
+        <!-- Payment step: select Stripe payment method -->
+        <waitForElementVisible selector="#checkout-step-payment" timeout="30" stepKey="waitForPaymentSection"/>
+        <waitForElementVisible selector="input[value='stripe_payments']" timeout="30" stepKey="waitForStripeRadio"/>
+        <click selector="input[value='stripe_payments']" stepKey="selectStripePaymentMethod"/>
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" timeout="30" stepKey="waitForStripeCardFrame"/>
+
+        <!-- Enter the Stripe 3DS2 test card inside the Stripe iframe -->
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToStripeCardFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4000002500003155" stepKey="fillStripeCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1234" stepKey="fillStripeExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillStripeCvc"/>
+        <fillField selector="input[name='postal']" userInput="90210" stepKey="fillStripePostal"/>
+        <switchToIFrame stepKey="switchBackFromStripeCardFrame"/>
+
+        <!-- Place the order, which should trigger the 3D Secure challenge -->
+        <waitForElementVisible selector="button.checkout.action.primary" timeout="30" stepKey="waitForPlaceOrderButton"/>
+        <click selector="button.checkout.action.primary" stepKey="clickPlaceOrder"/>
+
+        <!-- 3D Secure authentication modal/redirect must appear -->
+        <waitForElementVisible selector="iframe[name*='stripe-challenge-frame'], iframe[src*='hooks.stripe.com/3ds2']" timeout="30" stepKey="waitFor3dsChallengeFrame"/>
+        <switchToIFrame selector="iframe[name*='stripe-challenge-frame'], iframe[src*='hooks.stripe.com/3ds2']" stepKey="switchTo3dsChallengeFrame"/>
+
+        <!-- Complete the simulated 3D Secure authentication challenge -->
+        <waitForElementVisible selector="#test-source-authorize-3ds, button#test-source-authorize-3ds" timeout="30" stepKey="waitFor3dsCompleteButton"/>
+        <click selector="#test-source-authorize-3ds" stepKey="clickComplete3dsAuthentication"/>
+        <switchToIFrame stepKey="switchBackFrom3dsChallengeFrame"/>
+
+        <!-- Order confirmation must be displayed after authorisation -->
+        <waitForPageLoad time="60" stepKey="waitForOrderSuccessPage"/>
+        <waitForElementVisible selector=".checkout-success" timeout="60" stepKey="waitForSuccessBlock"/>
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeOrderSuccessMessage"/>
+        <grabTextFrom selector=".checkout-success p:nth-of-type(1) span" stepKey="grabOrderNumberText"/>
+        <assertNotEmpty stepKey="assertOrderNumberNotEmpty">
+            <actualResult type="variable">grabOrderNumberText</actualResult>
+        </assertNotEmpty>
+
+        <!-- Confirm the payment method recorded on the order is Stripe -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryPage"/>
+        <click selector=".my-orders table.table-order-items tbody tr:nth-of-type(1) a.action.view" stepKey="clickViewLatestOrder"/>
+        <waitForPageLoad stepKey="waitForOrderViewPage"/>
+        <see selector=".order-details-items, .box-order-billing-method" userInput="Stripe" stepKey="seeStripeAsPaymentMethodOnOrder"/>
+    </test>
+</tests>

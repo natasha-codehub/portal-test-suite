@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingTabsRenderCorrectlyTest">
+        <annotations>
+            <stories value="Onboarding"/>
+            <title value="All onboarding tabs render correctly including service options, card details, and signature step"/>
+            <description value="REC-0002 / TI-0002 (decision=no_observation): verifies every onboarding tab is accessible and renders without errors, the service options page shows all service choices, the card details section loads fully, and the Add to Account > Signature sub-step shows a functional signature form with all required fields."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_DEFAULT_CUSTOMER"/>
+            </actionGroup>
+        </before>
+
+        <!-- Step 1: Land on onboarding flow -->
+        <amOnPage url="businessaccount/onboarding/index" stepKey="goToOnboarding"/>
+        <waitForPageLoad stepKey="waitForOnboardingLoad"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorOnLoad"/>
+        <seeElement selector="{{OnboardingTabsSection.tabList}}" stepKey="seeTabList"/>
+
+        <!-- Step 2: Company Info tab renders -->
+        <click selector="{{OnboardingTabsSection.tabByName('Company Info')}}" stepKey="clickCompanyInfoTab"/>
+        <waitForPageLoad stepKey="waitCompanyInfoLoad"/>
+        <seeElement selector="{{OnboardingTabsSection.activePanel}}" stepKey="seeCompanyInfoPanel"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorCompanyInfo"/>
+
+        <!-- Step 3: Service Options tab - special focus -->
+        <click selector="{{OnboardingTabsSection.tabByName('Service Options')}}" stepKey="clickServiceOptionsTab"/>
+        <waitForPageLoad stepKey="waitServiceOptionsLoad"/>
+        <seeElement selector="{{ServiceOptionsSection.optionsContainer}}" stepKey="seeServiceOptionsContainer"/>
+        <seeElement selector="{{ServiceOptionsSection.optionItem}}" stepKey="seeAtLeastOneServiceOption"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorServiceOptions"/>
+
+        <!-- Step 4: Card Details tab -->
+        <click selector="{{OnboardingTabsSection.tabByName('Card Details')}}" stepKey="clickCardDetailsTab"/>
+        <waitForPageLoad stepKey="waitCardDetailsLoad"/>
+        <seeElement selector="{{CardDetailsSection.cardContainer}}" stepKey="seeCardDetailsContainer"/>
+        <seeElement selector="{{CardDetailsSection.cardNumberField}}" stepKey="seeCardNumberField"/>
+        <seeElement selector="{{CardDetailsSection.cardExpiryField}}" stepKey="seeCardExpiryField"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorCardDetails"/>
+
+        <!-- Step 5: Add to Account > Signature sub-step -->
+        <click selector="{{OnboardingTabsSection.tabByName('Add to Account')}}" stepKey="clickAddToAccountTab"/>
+        <waitForPageLoad stepKey="waitAddToAccountLoad"/>
+        <click selector="{{AddToAccountSection.signatureSubStep}}" stepKey="clickSignatureSubStep"/>
+        <waitForPageLoad stepKey="waitSignatureLoad"/>
+        <seeElement selector="{{SignatureFormSection.formContainer}}" stepKey="seeSignatureFormContainer"/>
+        <seeElement selector="{{SignatureFormSection.signaturePad}}" stepKey="seeSignaturePad"/>
+        <seeElement selector="{{SignatureFormSection.nameField}}" stepKey="seeSignatureNameField"/>
+        <seeElement selector="{{SignatureFormSection.submitButton}}" stepKey="seeSignatureSubmitButton"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorSignature"/>
+
+        <!-- Step 6: Remaining onboarding forms render fields/labels/controls -->
+        <click selector="{{OnboardingTabsSection.tabByName('Review')}}" stepKey="clickReviewTab"/>
+        <waitForPageLoad stepKey="waitReviewLoad"/>
+        <seeElement selector="{{OnboardingTabsSection.activePanel}}" stepKey="seeReviewPanel"/>
+        <dontSeeElement selector="{{OnboardingErrorSection.errorBanner}}" stepKey="assertNoErrorReview"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

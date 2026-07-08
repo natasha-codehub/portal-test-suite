@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="FacilitiesSectionSection">
+        <element name="container" type="block" selector=".facilities-section"/>
+        <element name="featureBlock" type="block" selector=".facilities-section .feature-block"/>
+        <element name="featureBlockMessage" type="text" selector=".facilities-section .feature-block .feature-block-message"/>
+    </section>
+</sections>

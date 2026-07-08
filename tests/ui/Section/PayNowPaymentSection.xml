@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="PayNowPaymentSection">
+        <element name="cardNumber" type="input" selector="#stripe-payments-card-number"/>
+        <element name="cardExpiry" type="input" selector="#stripe-payments-card-expiry"/>
+        <element name="cardCvv" type="input" selector="#stripe-payments-card-cvc"/>
+        <element name="submitPaymentButton" type="button" selector="#payment_form_stripe_payments_payment button[type='submit']"/>
+    </section>
+</sections>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingMyBusinessInfoPageLoadsTest">
+        <annotations>
+            <stories value="Onboarding - My Business Info"/>
+            <title value="My Business Info page renders correctly with navigation intact"/>
+            <description value="REC-0021 / TI-0021 / decision=no_observation. Verifies the My Business Info page within the Onboarding module loads without errors, displays business information fields, and section navigation works. No cited OBS ids apply (matched_observations=[])."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <actionGroup ref="StorefrontCustomerLoginActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="Customer" value="_ENV"/>
+            </actionGroup>
+        </before>
+
+        <!-- Land on the customer account dashboard first -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorOnDashboard"/>
+
+        <!-- Navigate via the account nav to the My Business Info section -->
+        <see userInput="My Business Info" selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" stepKey="seeMyBusinessInfoLinkInNav"/>
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLinkByName('My Business Info')}}" stepKey="clickMyBusinessInfoLink"/>
+        <waitForPageLoad stepKey="waitForBusinessInfoPageLoad"/>
+
+        <!-- Page renders without an error banner or exception page -->
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorOnBusinessInfoPage"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeExceptionText"/>
+        <dontSee userInput="404" selector="{{StorefrontPageBreadcrumbsSection.breadcrumbs}}" stepKey="dontSee404InBreadcrumbs"/>
+
+        <!-- Company business information fields are displayed -->
+        <seeElement selector="{{StorefrontCustomerBusinessInfoSection.companyNameField}}" stepKey="seeCompanyNameField"/>
+        <seeElement selector="{{StorefrontCustomerBusinessInfoSection.addressField}}" stepKey="seeAddressField"/>
+        <seeElement selector="{{StorefrontCustomerBusinessInfoSection.contactDetailsField}}" stepKey="seeContactDetailsField"/>
+
+        <!-- Navigation between Onboarding module sections still functions (no broken links) -->
+        <seeElement selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" stepKey="seeSidebarStillPresent"/>
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLinkByName('Account Information')}}" stepKey="clickAccountInformationLink"/>
+        <waitForPageLoad stepKey="waitForAccountInfoLoad"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorAfterNavigatingAway"/>
+        <seeElement selector="{{StorefrontCustomerSidebarSection.sidebarLinkByName('My Business Info')}}" stepKey="seeMyBusinessInfoLinkStillReachable"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutPrimaryUser"/>
+        </after>
+    </test>
+</tests>

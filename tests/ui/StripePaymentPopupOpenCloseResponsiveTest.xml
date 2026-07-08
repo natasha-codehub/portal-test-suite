@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripePaymentPopupOpenCloseResponsiveTest">
+        <annotations>
+            <stories value="Stripe Payment Popup"/>
+            <title value="Stripe payment popup opens, closes cleanly, and renders responsively without JS errors"/>
+            <description value="Verifies (REC-0176 / TI-0176, decision=no_observation) that the Stripe payment popup opens at the payment step, closes on close-button click, stays intact across desktop/tablet/mobile viewports, and throws no JavaScript errors."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+
+        <before>
+            <!-- Attach a global JS error collector before any page interaction -->
+            <executeJS function="window.__mftfJsErrors = []; window.onerror = function(msg, src, line, col, err){ window.__mftfJsErrors.push(msg); return false; };" stepKey="attachJsErrorCollector"/>
+
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goToHome"/>
+            <waitForPageLoad stepKey="waitHome"/>
+
+            <!-- Add a simple product to cart so checkout can reach the payment step -->
+            <amOnPage url="catalogsearch/result/?q=test" stepKey="goToSearch"/>
+            <waitForPageLoad stepKey="waitSearch"/>
+            <click selector="{{StorefrontCategoryMainWidget.productLink}}" stepKey="clickFirstProduct"/>
+            <waitForPageLoad stepKey="waitProductPage"/>
+            <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="addProductToCart"/>
+            <waitForPageLoad stepKey="waitAddToCart"/>
+        </before>
+
+        <!-- Go to checkout and reach the payment step -->
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad"/>
+        <waitForElementVisible selector="li.checkout-shipping-method" stepKey="waitShippingStep"/>
+        <waitForElementVisible selector="button.button.action.continue.primary" stepKey="waitContinueBtn"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForPageLoad stepKey="waitPaymentStepLoad"/>
+
+        <!-- ASSERT 1: Stripe popup opens correctly at the payment step -->
+        <waitForElementVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal, iframe[name^='__privateStripeFrame']" time="30" stepKey="waitStripeModalVisible"/>
+        <seeElement selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="assertStripeModalOpen"/>
+
+        <!-- ASSERT 2: Popup closes cleanly on close-button click -->
+        <click selector="div[data-role='stripe-modal'] .modal-header .action-close, .stripe-payments-modal .action-close" stepKey="clickCloseStripeModal"/>
+        <waitForElementNotVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" time="15" stepKey="waitStripeModalClosed"/>
+        <dontSeeElement selector="div[data-role='stripe-modal']:not(.hidden), .stripe-payments-modal:not(.hidden)" stepKey="assertStripeModalClosed"/>
+
+        <!-- Reopen popup to test responsiveness -->
+        <click selector="button.action.checkout, [data-bind*='afterRender: setPaymentIcons'], .payment-method[data-method='stripe_payments'] .action.action-additional" stepKey="reopenStripeModalTrigger"/>
+        <waitForElementVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" time="30" stepKey="waitReopenedModal"/>
+
+        <!-- ASSERT 3: Desktop viewport - modal renders without layout break -->
+        <resizeWindow width="1440" height="900" stepKey="resizeDesktop"/>
+        <waitForElementVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="waitDesktopModalVisible"/>
+        <seeElement selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="assertDesktopModalVisible"/>
+
+        <!-- ASSERT 4: Tablet viewport - modal renders without layout break -->
+        <resizeWindow width="768" height="1024" stepKey="resizeTablet"/>
+        <waitForElementVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="waitTabletModalVisible"/>
+        <seeElement selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="assertTabletModalVisible"/>
+
+        <!-- ASSERT 5: Mobile viewport - modal renders without layout break -->
+        <resizeWindow width="375" height="667" stepKey="resizeMobile"/>
+        <waitForElementVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="waitMobileModalVisible"/>
+        <seeElement selector="div[data-role='stripe-modal'], .stripe-payments-modal" stepKey="assertMobileModalVisible"/>
+
+        <!-- Close modal again to leave clean state -->
+        <click selector="div[data-role='stripe-modal'] .modal-header .action-close, .stripe-payments-modal .action-close" stepKey="finalCloseStripeModal"/>
+        <waitForElementNotVisible selector="div[data-role='stripe-modal'], .stripe-payments-modal" time="15" stepKey="waitFinalModalClosed"/>
+
+        <!-- Restore default viewport -->
+        <resizeWindow width="1440" height="900" stepKey="restoreDesktopViewport"/>
+
+        <!-- ASSERT 6: No JavaScript errors were thrown throughout the whole open/close/responsive flow -->
+        <executeJS function="return window.__mftfJsErrors.length;" stepKey="getJsErrorCount"/>
+        <assertEquals stepKey="assertNoJsErrors">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">getJsErrorCount</actualResult>
+        </assertEquals>
+    </test>
+</tests>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyWalletTabLoadsWithinPerformanceBudgetTest">
+        <annotations>
+            <stories value="My Business Info - My Wallet"/>
+            <title value="My Wallet tab redirects/renders within 4.2s and shows saved card with Add CTA"/>
+            <description value="REC-0295 / TI-0295 / decision=no_observation. No cited observations directly evidence this behavior (all wallet OBS entries concern Stripe transaction failures, not page load timing). This test asserts the reconciled expected behavior directly: the My Wallet tab fully redirects and renders within a 4.2 second budget, and the rendered page displays at least one saved card with associated actions and an 'Add' CTA button."/>
+            <severity value="MAJOR"/>
+            <group value="wallet"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to My Business Info section as the entry point for the wallet tab -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Capture start time before triggering navigation to My Wallet tab -->
+        <executeJS function="window.__mwStart = Date.now();" stepKey="captureStartTime"/>
+
+        <!-- Click into My Business Info -> My Wallet tab -->
+        <click selector="{{StorefrontCustomerSidebarSection.myBusinessInfoLink}}" stepKey="clickMyBusinessInfo"/>
+        <waitForPageLoad stepKey="waitForBusinessInfoLoad"/>
+        <click selector="{{StorefrontCustomerSidebarSection.myWalletTab}}" stepKey="clickMyWalletTab"/>
+        <waitForPageLoad stepKey="waitForWalletTabLoad" time="10"/>
+
+        <!-- Confirm the URL fully redirected to the wallet route -->
+        <seeInCurrentUrl url="{{StorefrontCustomerWalletPage.url}}" stepKey="seeWalletUrl"/>
+
+        <!-- Assert the elapsed load/redirect time is within the 4.2 second performance budget -->
+        <executeJS function="return Date.now() - window.__mwStart;" stepKey="grabElapsedMs"/>
+        <assertLessThanOrEqual stepKey="assertWithinBudget">
+            <expectedResult type="int">4200</expectedResult>
+            <actualResult type="variable">grabElapsedMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <!-- Assert at least one saved card is displayed with its associated actions -->
+        <seeElement selector="{{StorefrontCustomerWalletSection.savedCardRow}}" stepKey="seeSavedCard"/>
+        <seeElement selector="{{StorefrontCustomerWalletSection.cardActionsMenu}}" stepKey="seeCardActions"/>
+
+        <!-- Assert the 'Add' CTA button is visible on the My Wallet page -->
+        <seeElement selector="{{StorefrontCustomerWalletSection.addCardButton}}" stepKey="seeAddCta"/>
+        <see selector="{{StorefrontCustomerWalletSection.addCardButton}}" userInput="Add" stepKey="seeAddCtaLabel"/>
+    </test>
+</tests>

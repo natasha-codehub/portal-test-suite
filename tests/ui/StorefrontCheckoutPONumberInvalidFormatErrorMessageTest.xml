@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPONumberInvalidFormatErrorMessageTest">
+        <annotations>
+            <stories value="Error Message and Feedback Validation"/>
+            <title value="Invalid PO number displays two-sentence error separated by line break"/>
+            <description value="REC-0251 / TI-0251 (decision=no_observation): Entering a PO number that does not match the required format must render an error message with two sentences separated by a single line break, not a single merged block of text, exactly as specified in the UI design spec. No production log observations were matched to this behavior; assertion is on rendered storefront markup only."/>
+            <severity value="MAJOR"/>
+            <group value="checkout"/>
+            <group value="po_number_validation"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="goToCheckoutBefore"/>
+            <waitForPageLoad stepKey="waitForCheckoutLoadBefore"/>
+        </before>
+
+        <!-- Enter an invalid PO number that does not match required format/criteria -->
+        <waitForElementVisible selector="#po_number" stepKey="waitForPoField"/>
+        <fillField selector="#po_number" userInput="##INVALID_PO_FORMAT!!" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Submit the form containing the PO number -->
+        <click selector="#po-number-submit" stepKey="submitPoNumber"/>
+
+        <!-- Wait for the error message container to render -->
+        <waitForElementVisible selector="#po_number-error" stepKey="waitForPoError"/>
+
+        <!-- Assert the error message renders as two sentences joined by a single line break, not a single merged block -->
+        <seeElement selector="#po_number-error br" stepKey="seeLineBreakSeparator"/>
+        <dontSeeElement selector="#po_number-error.merged-error-block" stepKey="dontSeeMergedErrorBlock"/>
+
+        <executeJS function="return document.querySelector('#po_number-error').innerHTML.split('&lt;br&gt;').length;" stepKey="grabErrorSegmentCount"/>
+        <assertEquals stepKey="assertExactlyTwoSentenceSegments">
+            <expectedResult type="int">2</expectedResult>
+            <actualResult type="variable">grabErrorSegmentCount</actualResult>
+        </assertEquals>
+
+        <executeJS function="var parts = document.querySelector('#po_number-error').innerText.split('\n').filter(function(s){ return s.trim().length > 0; }); return parts.length;" stepKey="grabVisibleLineCount"/>
+        <assertEquals stepKey="assertExactlyTwoVisibleLines">
+            <expectedResult type="int">2</expectedResult>
+            <actualResult type="variable">grabVisibleLineCount</actualResult>
+        </assertEquals>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart" stepKey="returnToCartAfter"/>
+        </after>
+    </test>
+</tests>

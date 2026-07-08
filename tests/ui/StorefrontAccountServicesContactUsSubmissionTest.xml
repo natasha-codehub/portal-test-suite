@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountServicesContactUsSubmissionTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Contact Us Salesforce Case Creation"/>
+            <title value="Submitting the Account Services Contact Us form creates a downstream record and confirms on-screen"/>
+            <description value="REC-0334 / TI-0334 (decision=no_observation): no log signal or resolvable controller exists for the Contact Us to Salesforce Case flow, so this test asserts the observable storefront outcome - a success confirmation reflecting the submitted Location, subject and message values - after form submission."/>
+            <severity value="CRITICAL"/>
+            <group value="account_services"/>
+            <group value="salesforce"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Navigate to the Account Services section of the portal -->
+        <click selector="//a[contains(text(), 'Account Services') or contains(@href, 'account-services') or contains(@href, 'accountservice')]" stepKey="clickAccountServicesNav"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+
+        <!-- Navigate to the Contact Us request form under Account Services -->
+        <click selector="//a[contains(text(), 'Contact Us') or contains(@href, 'contact-us') or contains(@href, 'contactus')]" stepKey="clickContactUsLink"/>
+        <waitForPageLoad stepKey="waitForContactUsForm"/>
+        <seeElement selector="form[id*='contact'], form[id*='contactus']" stepKey="seeContactUsForm"/>
+
+        <!-- Fill the Contact Us form fields for the linked Location account (Beverage Select) -->
+        <fillField selector="input[name='name'], input[name='fullname']" userInput="Beverage Select Test Contact" stepKey="fillName"/>
+        <fillField selector="input[name='email']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail2"/>
+        <fillField selector="input[name='telephone']" userInput="5551234567" stepKey="fillTelephone"/>
+        <fillField selector="input[name='subject'], input[name='location_name']" userInput="Beverage Select" stepKey="fillLocationOrSubject"/>
+        <fillField selector="textarea[name='comment'], textarea[name='message']" userInput="Portal Contact Us Submission automated test message for Beverage Select location - full field content must not be truncated by the downstream record." stepKey="fillMessage"/>
+
+        <!-- Submit the request -->
+        <click selector="button[type='submit']" stepKey="clickSubmit"/>
+        <waitForPageLoad stepKey="waitForSubmitConfirmation"/>
+
+        <!-- Assert the observable outcome: a success confirmation is shown, no error, and submitted data is reflected -->
+        <dontSeeElement selector=".message-error, .messages .error" stepKey="dontSeeErrorMessage"/>
+        <seeElement selector=".message-success, .messages .success" stepKey="seeSuccessMessage"/>
+        <see selector=".message-success, .messages .success" userInput="thank" stepKey="seeThankYouText"/>
+        <see selector="body" userInput="Beverage Select" stepKey="seeLocationNameReflected"/>
+    </test>
+</tests>

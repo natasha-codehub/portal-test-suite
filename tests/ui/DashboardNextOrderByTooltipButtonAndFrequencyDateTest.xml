@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="DashboardNextOrderByTooltipButtonAndFrequencyDateTest">
+        <annotations>
+            <stories value="Dashboard Next Order Date"/>
+            <title value="Dashboard 'Next Order by' tooltip, button redirect, and frequency date recalculation"/>
+            <description value="REC-0113 / TI-0113 (decision: no_observation): Validates the info-icon tooltip text, the 'Start My Next Order' redirect to the All Products page, the pre-order '(Order today)' label, and the post-order/post-invoice date-plus-frequency recalculation on the location Dashboard. No cited OBS entries apply (matched_observations empty)."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="orders"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInComplete"/>
+        </before>
+
+        <!-- Navigate to the location-level Dashboard -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Assert the 'Next Order by:' block and info icon are present -->
+        <seeElement selector="{{StorefrontDashboardNextOrderSection.nextOrderByLabel}}" stepKey="seeNextOrderByLabel"/>
+        <seeElement selector="{{StorefrontDashboardNextOrderSection.infoIcon}}" stepKey="seeInfoIcon"/>
+
+        <!-- Hover the info icon and assert the exact tooltip text -->
+        <moveMouseOver selector="{{StorefrontDashboardNextOrderSection.infoIcon}}" stepKey="hoverInfoIcon"/>
+        <waitForElementVisible selector="{{StorefrontDashboardNextOrderSection.tooltip}}" stepKey="waitForTooltip"/>
+        <see selector="{{StorefrontDashboardNextOrderSection.tooltip}}" userInput="Based on your order history &amp; BIB usage, we recommend ordering by the date below. Accuracy increases over time!" stepKey="seeExactTooltipText"/>
+
+        <!-- Before any order: label shows '(Order today)' -->
+        <see selector="{{StorefrontDashboardNextOrderSection.nextOrderByValue}}" userInput="(Order today)" stepKey="seePreOrderLabel"/>
+
+        <!-- 'Start My Next Order' redirects to the All Products page -->
+        <click selector="{{StorefrontDashboardNextOrderSection.startNextOrderButton}}" stepKey="clickStartNextOrder"/>
+        <waitForPageLoad stepKey="waitForAllProductsLoad"/>
+        <seeInCurrentUrl url="{{StorefrontAllProductsPage.url}}" stepKey="seeRedirectedToAllProducts"/>
+        <seeElement selector="{{StorefrontAllProductsPageSection.pageTitle}}" stepKey="seeAllProductsTitle"/>
+
+        <!-- Place an order for the location user (using existing catalog item on the All Products page) -->
+        <click selector="{{StorefrontAllProductsPageSection.firstProductAddToCartButton}}" stepKey="addFirstProductToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart"/>
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="placeOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderPlaced"/>
+        <seeElement selector="{{CheckoutSuccessMainSection.success}}" stepKey="seeOrderSuccess"/>
+
+        <!-- Return to Dashboard after invoice generation and assert the date recalculated away from the pre-order label -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="returnToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardReload"/>
+        <dontSee selector="{{StorefrontDashboardNextOrderSection.nextOrderByValue}}" userInput="(Order today)" stepKey="dontSeePreOrderLabelAfterOrder"/>
+        <grabTextFrom selector="{{StorefrontDashboardNextOrderSection.nextOrderByValue}}" stepKey="grabRecalculatedNextOrderByText"/>
+        <assertRegExp expected="/^[A-Z][a-z]{2} \d{1,2} \(\d+ days?\)$/" actual="$grabRecalculatedNextOrderByText" stepKey="assertNextOrderByFormat"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

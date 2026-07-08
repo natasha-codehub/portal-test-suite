@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontNeedHelpAccountDetailsPageLoadTimeTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Need Help - Account Details page performance"/>
+            <title value="Need Help -> Account Details page loads within 6.6 seconds for co2 user"/>
+            <description value="REC-0306 / TI-0306 (decision: no_observation, no cited OBS ids -- reconciled behavior asserted directly): Verify that after logging in as a co2 user and navigating Account Services -> Need Help -> Account Details, the page fully renders without error and loads within 6.6 seconds under Magento 2.4.6-p9."/>
+            <severity value="MAJOR"/>
+            <group value="account_services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+        </before>
+
+        <!-- Log in as co2 (onboarded) customer using primary test credentials -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickLogin"/>
+        <waitForPageLoad stepKey="waitForAccountDashboard"/>
+        <dontSeeElement selector="//*[contains(@class,'message-error')]" stepKey="dontSeeLoginError"/>
+
+        <!-- Navigate to Account Services -->
+        <click selector="//a[contains(text(),'Account Services')]" stepKey="clickAccountServices"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+        <dontSeeElement selector="//*[contains(@class,'message-error')]" stepKey="dontSeeAccountServicesError"/>
+
+        <!-- Navigate to Need Help -->
+        <click selector="//a[contains(text(),'Need Help')]" stepKey="clickNeedHelp"/>
+        <waitForPageLoad stepKey="waitForNeedHelpPage"/>
+        <dontSeeElement selector="//*[contains(@class,'message-error')]" stepKey="dontSeeNeedHelpError"/>
+
+        <!-- Navigate to Account Details within Need Help, this is the timed page -->
+        <click selector="//a[contains(text(),'Account Details')]" stepKey="clickAccountDetails"/>
+        <waitForPageLoad stepKey="waitForAccountDetailsPage" time="10"/>
+
+        <!-- Assert page rendered fully: expected heading visible, no error/exception surfaced -->
+        <seeElement selector="//*[contains(text(),'Account Details')]" stepKey="seeAccountDetailsHeading"/>
+        <dontSee userInput="exception" stepKey="dontSeeExceptionText"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeMagentoErrorText"/>
+        <dontSeeElement selector="//*[contains(@class,'message-error')]" stepKey="dontSeeAccountDetailsError"/>
+
+        <!-- Measure full page load time via browser Navigation Timing API -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="getPageLoadTimeMs"/>
+
+        <!-- Assert full load completed within the 6.6s (6600ms) benchmark -->
+        <assertLessThanOrEqual stepKey="assertLoadTimeWithinBenchmark">
+            <actualResult type="variable">getPageLoadTimeMs</actualResult>
+            <expectedResult type="string">6600</expectedResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

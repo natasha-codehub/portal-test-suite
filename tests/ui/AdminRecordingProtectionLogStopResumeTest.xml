@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminRecordingProtectionLogStopResumeTest">
+        <annotations>
+            <stories value="BP Insights Recording Protection"/>
+            <title value="STOP and RESUME entries are captured in BP Admin Recording Protection Log for sensitive CC field interaction"/>
+            <description value="REC-0264 / TI-0264 (decision: no_observation, no matching production observations found for this BP Admin feature). Verifies that entering and exiting the Stripe CC field during checkout produces a STOP entry ('Sensitive field detected – recording stopped (screen/voice)') and a RESUME entry ('Sensitive field cleared – recording resumed') in BP Admin -> BP Insights -> Recording Protection Log, retrievable by the test user's email."/>
+            <severity value="MAJOR"/>
+            <group value="admin"/>
+            <group value="bp_insights"/>
+        </annotations>
+
+        <before>
+            <!-- Storefront: log in as the primary test customer -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToStorefrontLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+        </before>
+
+        <!-- Navigate to checkout where the Stripe CC entry field is presented -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Open the Add Credit Card / Stripe payment method section -->
+        <conditionalClick selector="#payment_form_stripe_payments" dependentSelector="#payment_form_stripe_payments" visible="false" stepKey="openStripePaymentMethod"/>
+        <waitForElementVisible selector="#stripe-payments-cc-number" time="30" stepKey="waitForStripeCcField"/>
+
+        <!-- Enter the sensitive CC field: this must trigger STOP recording server-side -->
+        <click selector="#stripe-payments-cc-number" stepKey="clickIntoCcField"/>
+        <wait time="2" stepKey="waitAfterEnteringCcField"/>
+
+        <!-- Exit the sensitive CC field: this must trigger RESUME recording server-side -->
+        <click selector="#checkout-step-shipping" stepKey="clickOutsideCcField"/>
+        <wait time="2" stepKey="waitAfterExitingCcField"/>
+
+        <!-- Log out of storefront -->
+        <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutStorefrontCustomer"/>
+
+        <!-- Admin: log in -->
+        <amOnPage url="{{AdminLoginPage.url}}" stepKey="goToAdminLogin"/>
+        <waitForPageLoad stepKey="waitForAdminLoginPage"/>
+        <fillField selector="{{AdminLoginFormSection.username}}" userInput="{{_ENV.MAGENTO_ADMIN_USERNAME}}" stepKey="fillAdminUsername"/>
+        <fillField selector="{{AdminLoginFormSection.password}}" userInput="{{_ENV.MAGENTO_ADMIN_PASSWORD}}" stepKey="fillAdminPassword"/>
+        <click selector="{{AdminLoginFormSection.signIn}}" stepKey="clickAdminSignIn"/>
+        <waitForPageLoad stepKey="waitForAdminDashboard"/>
+
+        <!-- Navigate to BP Admin -> BP Insights -> Recording Protection Log -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/bp_insights/recordingprotectionlog/index" stepKey="goToRecordingProtectionLog"/>
+        <waitForPageLoad stepKey="waitForLogGridLoad"/>
+        <see userInput="Recording Protection Log" stepKey="seeLogGridTitle"/>
+
+        <!-- Filter the grid by the test user's email to retrieve entries for this session -->
+        <conditionalClick selector="button[data-action='grid-filter-expand']" dependentSelector="button[data-action='grid-filter-expand']" visible="true" stepKey="expandGridFilters"/>
+        <waitForElementVisible selector="input[name='user_email']" time="15" stepKey="waitForEmailFilter"/>
+        <fillField selector="input[name='user_email']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailFilter"/>
+        <click selector="button[data-action='grid-filter-apply']" stepKey="applyEmailFilter"/>
+        <waitForPageLoad stepKey="waitForFilteredGrid"/>
+
+        <!-- Assert the STOP entry for the sensitive-field detection is present -->
+        <see selector="{{AdminDataGridTableSection.grid}}" userInput="STOP" stepKey="seeStopAction"/>
+        <see selector="{{AdminDataGridTableSection.grid}}" userInput="Sensitive field detected – recording stopped (screen/voice)" stepKey="seeStopDescription"/>
+
+        <!-- Assert the RESUME entry for the sensitive-field clearing is present -->
+        <see selector="{{AdminDataGridTableSection.grid}}" userInput="RESUME" stepKey="seeResumeAction"/>
+        <see selector="{{AdminDataGridTableSection.grid}}" userInput="Sensitive field cleared – recording resumed" stepKey="seeResumeDescription"/>
+
+        <!-- Confirm both entries are attributable to the test user's email in the grid -->
+        <see selector="{{AdminDataGridTableSection.grid}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="seeUserEmailInGrid"/>
+
+        <after>
+            <amOnPage url="{{AdminLogoutPage.url}}" stepKey="logoutAdmin"/>
+        </after>
+    </test>
+</tests>

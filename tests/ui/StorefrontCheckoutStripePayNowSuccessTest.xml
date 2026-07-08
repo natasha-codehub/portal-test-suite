@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutStripePayNowSuccessTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment - Pay Now"/>
+            <title value="Clicking Pay Now on Stripe payment step completes payment and redirects to order success page"/>
+            <description value="rec_id=REC-0047 intent_id=TI-0047 decision=agree obs=OBS-0006,OBS-0007. Verifies that clicking Pay Now on the Stripe Payment Element (StripeIntegration/Payments/Model/PaymentElement.php checkout flow) with a valid test card submits payment to Stripe, completes the transaction, and redirects the logged-in customer to the order confirmation page with no error message shown. OBS-0006/OBS-0007 CardExceptions are expected declines for unsupported/insufficient-funds test cards and do not indicate a Pay Now defect on the happy path."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=+" stepKey="goToAllProducts"/>
+            <waitForPageLoad stepKey="waitForProductList"/>
+            <waitForElementVisible selector=".product-item-link" stepKey="waitForFirstProductLink"/>
+            <click selector=".product-item-link" stepKey="clickFirstProduct"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <waitForElementVisible selector="#product-addtocart-button" stepKey="waitForAddToCartButton"/>
+            <click selector="#product-addtocart-button" stepKey="clickAddToCart"/>
+            <waitForElementNotVisible selector="div.loading-mask" stepKey="waitForAddToCartLoad" time="60"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Go to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="60"/>
+
+        <!-- Shipping step: continue with saved/default address and shipping method -->
+        <waitForElementVisible selector="button[data-role='opc-continue']" stepKey="waitForShippingContinue" time="60"/>
+        <click selector="button[data-role='opc-continue']" stepKey="clickShippingContinue"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="60"/>
+
+        <!-- Payment step: select Stripe payment method -->
+        <waitForElementVisible selector="input[value='stripe_payments']" stepKey="waitForStripeRadio" time="60"/>
+        <click selector="input[value='stripe_payments']" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeElementLoad" time="30"/>
+
+        <!-- Fill Stripe Payment Element (unified iframe) with a valid Stripe test card -->
+        <waitForElementVisible selector="#stripe-payment-element iframe" stepKey="waitForStripeIframe" time="30"/>
+        <switchToIFrame selector="#stripe-payment-element iframe" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='number']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='expiry']" userInput="12/30" stepKey="fillCardExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCardCvc"/>
+        <switchToIFrame stepKey="switchBackToMainFrame"/>
+
+        <!-- Click Pay Now / Place Order -->
+        <waitForElementVisible selector="button.action.primary.checkout" stepKey="waitForPayNowButton" time="30"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPayNowButton"/>
+
+        <!-- Assert successful redirect to order confirmation page -->
+        <waitForPageLoad stepKey="waitForOrderSuccessPage" time="90"/>
+        <seeInCurrentUrl url="checkout/onepage/success" stepKey="assertSuccessUrl"/>
+        <waitForElementVisible selector=".checkout-success" stepKey="waitForSuccessBlock" time="30"/>
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="assertThankYouMessage"/>
+        <dontSeeElement selector=".message-error" stepKey="assertNoErrorMessage"/>
+    </test>
+</tests>

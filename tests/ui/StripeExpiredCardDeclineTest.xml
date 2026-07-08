@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripeExpiredCardDeclineTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment Decline Handling"/>
+            <title value="Expired card triggers decline error and blocks order placement"/>
+            <description value="REC-0174 / TI-0174 (decision=agree, OBS-0033): Stripe test card 4000 0000 0000 0069 must be declined with 'Your card has expired.' shown on the payment step, no order placed, and shopper remains able to correct card details."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="email" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+                <argument name="password" value="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontClearCheckoutCartActionGroup" stepKey="clearCart"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/view/id/$$createProduct.id$$" stepKey="amOnProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="#product-addtocart-button" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Shipping step: proceed with default/first available method -->
+        <waitForElementVisible selector="tr.row td.col-method input[type='radio']" stepKey="waitForShippingMethod"/>
+        <click selector="tr.row td.col-method input[type='radio']" stepKey="selectShippingMethod"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Select Stripe payment method -->
+        <waitForElementVisible selector="#stripe_payments" stepKey="waitForStripeRadio"/>
+        <click selector="#stripe_payments" stepKey="selectStripePayment"/>
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" stepKey="waitForStripeIframe"/>
+
+        <!-- Enter expired-card decline test card inside Stripe's secure iframe -->
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame'][src*='card']" stepKey="switchToStripeCardFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4000000000000069" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchBackToMainFrame"/>
+
+        <click selector="button.checkout.payment.method.submit.action.primary" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForDeclineResponse"/>
+
+        <!-- Assert the decline message is shown to the user -->
+        <waitForElementVisible selector=".message-error, .message.error" stepKey="waitForErrorMessage"/>
+        <see selector=".message-error, .message.error" userInput="Your card has expired." stepKey="seeExpiredCardError"/>
+
+        <!-- Assert the shopper remains on the payment step and no order was placed -->
+        <seeElement selector="#stripe_payments" stepKey="seePaymentMethodStillVisible"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.successTitle}}" userInput="Thank you for your order" stepKey="dontSeeOrderSuccess"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+    </test>
+</tests>

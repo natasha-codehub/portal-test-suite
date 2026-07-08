@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminNavOrderEntryLogReprocessButtonTest">
+        <annotations>
+            <features value="NAV Integration"/>
+            <stories value="NAV ORDER ENTRY Log Reprocess"/>
+            <title value="Reprocess button on NAV ORDER ENTRY log re-triggers submission and updates status without duplication"/>
+            <description value="REC-0033 / TI-0033 (decision=no_observation, no cited OBS ids). Verifies the Reprocess button on an eligible NAV ORDER ENTRY log record is visible and enabled, that clicking it re-triggers the order entry submission and transitions the log status from Failed/Error to Processed/Success, and that no duplicate log row is created for the same reference."/>
+            <severity value="CRITICAL"/>
+            <group value="nav-integration"/>
+            <group value="admin"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!-- Navigate to the NAV ORDER ENTRY log admin grid -->
+        <amOnPage url="admin/navorderentry/orderentrylog/index" stepKey="goToNavOrderEntryLogGrid"/>
+        <waitForPageLoad stepKey="waitForGridLoad"/>
+
+        <!-- Capture the reference/log id and initial status of the first eligible (Failed) row -->
+        <grabTextFrom selector="{{AdminNavOrderEntryLogGridSection.firstRowReference}}" stepKey="grabLogReference"/>
+        <grabTextFrom selector="{{AdminNavOrderEntryLogGridSection.firstRowStatus}}" stepKey="grabInitialStatus"/>
+
+        <!-- Assert the initial state is Failed/Error before reprocessing -->
+        <assertRegExp stepKey="assertInitialStatusIsFailedOrError">
+            <expectedResult type="string">/Failed|Error/i</expectedResult>
+            <actualResult type="variable">grabInitialStatus</actualResult>
+        </assertRegExp>
+
+        <!-- Assert the Reprocess button is visible and enabled on that row -->
+        <seeElement selector="{{AdminNavOrderEntryLogGridSection.firstRowReprocessButton}}" stepKey="seeReprocessButtonVisible"/>
+        <assertElementNotContainsAttribute stepKey="assertReprocessButtonEnabled">
+            <expectedResult type="string">disabled</expectedResult>
+            <actualResult type="string">{{AdminNavOrderEntryLogGridSection.firstRowReprocessButton}}</actualResult>
+        </assertElementNotContainsAttribute>
+
+        <!-- Click Reprocess and confirm any modal if present -->
+        <click selector="{{AdminNavOrderEntryLogGridSection.firstRowReprocessButton}}" stepKey="clickReprocess"/>
+        <waitForPageLoad stepKey="waitForReprocessAction"/>
+
+        <!-- Assert a success message is shown confirming re-submission to NAV -->
+        <see selector="{{AdminMessagesSection.success}}" userInput="reprocessed" stepKey="seeReprocessSuccessMessage"/>
+
+        <!-- Reload the grid and verify the same log reference now shows Processed/Success -->
+        <amOnPage url="admin/navorderentry/orderentrylog/index" stepKey="reloadGridAfterReprocess"/>
+        <waitForPageLoad stepKey="waitForGridReload"/>
+        <grabTextFrom selector="{{AdminNavOrderEntryLogGridSection.rowStatusByReference(grabLogReference)}}" stepKey="grabUpdatedStatus"/>
+        <assertRegExp stepKey="assertStatusUpdatedToProcessedOrSuccess">
+            <expectedResult type="string">/Processed|Success/i</expectedResult>
+            <actualResult type="variable">grabUpdatedStatus</actualResult>
+        </assertRegExp>
+
+        <!-- Assert no duplicate row was created for the same reference after reprocessing -->
+        <executeJS function="return document.querySelectorAll('[data-log-reference=&quot;' + '{{grabLogReference}}' + '&quot;]').length;" stepKey="countRowsForReference"/>
+        <assertEquals stepKey="assertNoDuplicateRowCreated">
+            <expectedResult type="int">1</expectedResult>
+            <actualResult type="variable">countRowsForReference</actualResult>
+        </assertEquals>
+    </test>
+</tests>

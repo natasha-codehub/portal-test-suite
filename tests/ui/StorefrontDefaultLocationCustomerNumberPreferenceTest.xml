@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDefaultLocationCustomerNumberPreferenceTest">
+        <annotations>
+            <features value="Location"/>
+            <stories value="BEV-2939 Default Location Rule"/>
+            <title value="Default location auto-selection prefers locations with a Customer Number and respects bound payment method"/>
+            <description value="rec_id=REC-0206 intent_id=TI-0206 decision=agree OBS-0040 OBS-0043 OBS-0044. Verifies that on login the system auto-selects a default location among those with a C# (never one without), that the bound payment method is respected, and that a location gains default-eligibility once a C# is assigned to it."/>
+            <severity value="CRITICAL"/>
+            <group value="location"/>
+            <group value="regression"/>
+        </annotations>
+
+        <!-- Step 1: Login as the multi-location customer -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickLoginButton"/>
+        <waitForPageLoad stepKey="waitAfterFirstLogin"/>
+
+        <!-- Step 2: Land on the location order/index page served by Venture7\LocationAccount\Controller\Order\Index -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}location/order/index" stepKey="goToLocationOrderPageFirst"/>
+        <waitForPageLoad stepKey="waitForLocationOrderPageFirst"/>
+
+        <!-- Step 3: Default location must never be the C#-less Location C -->
+        <dontSee selector=".location-selector .default-location" userInput="Location C" stepKey="assertDefaultNotLocationCFirstLogin"/>
+
+        <!-- Step 4: Default location must be one flagged as having a Customer Number -->
+        <seeElement selector=".location-selector .default-location.has-customer-number" stepKey="assertDefaultHasCustomerNumberFirstLogin"/>
+
+        <!-- Step 5: The payment method bound to the auto-selected default location must be rendered (not empty / not N-A) -->
+        <seeElement selector=".location-selector .default-location .payment-method-display" stepKey="assertPaymentMethodVisibleFirstLogin"/>
+        <dontSee selector=".location-selector .default-location .payment-method-display" userInput="N/A" stepKey="assertPaymentMethodNotNAFirstLogin"/>
+        <dontSee selector=".location-selector .default-location .payment-method-display" userInput="No Payment Method" stepKey="assertPaymentMethodNotEmptyFirstLogin"/>
+
+        <!-- Step 6: As the company location manager, open Location C's edit form and assign a Customer Number -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}location/order/index" stepKey="reloadLocationPageForEdit"/>
+        <waitForPageLoad stepKey="waitForReloadLocationPageForEdit"/>
+        <click selector="//div[contains(@class,'location-list-item')][.//span[text()='Location C']]//a[contains(@class,'edit-location')]" stepKey="clickEditLocationC"/>
+        <waitForPageLoad stepKey="waitForLocationCEditForm"/>
+        <fillField selector="#customer_number" userInput="CUST-990033" stepKey="fillCustomerNumberForLocationC"/>
+        <click selector="button.save-location" stepKey="clickSaveLocationC"/>
+        <waitForPageLoad stepKey="waitForSaveLocationC"/>
+        <see selector=".messages" userInput="success" stepKey="assertLocationCSaveSuccess"/>
+
+        <!-- Step 7: Log out and log back in to trigger the BEV-2939 default-location convergence again -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterAssigningCNumber"/>
+        <waitForPageLoad stepKey="waitForLogout"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPageSecond"/>
+        <waitForPageLoad stepKey="waitForLoginPageSecond"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmailSecond"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPasswordSecond"/>
+        <click selector="#send2" stepKey="clickLoginButtonSecond"/>
+        <waitForPageLoad stepKey="waitAfterSecondLogin"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}location/order/index" stepKey="goToLocationOrderPageSecond"/>
+        <waitForPageLoad stepKey="waitForLocationOrderPageSecond"/>
+
+        <!-- Step 8: Location C is now eligible - it must appear in the switchable location list -->
+        <seeElement selector="//div[contains(@class,'location-list-item')][.//span[text()='Location C']]" stepKey="assertLocationCNowListed"/>
+        <dontSee selector="//div[contains(@class,'location-list-item')][.//span[text()='Location C']]" userInput="no-customer-number" stepKey="assertLocationCNoLongerFlaggedMissingCNumber"/>
+
+        <!-- Step 9: Whichever location is now default, its payment method must still be correctly rendered -->
+        <seeElement selector=".location-selector .default-location .payment-method-display" stepKey="assertPaymentMethodVisibleSecondLogin"/>
+        <dontSee selector=".location-selector .default-location .payment-method-display" userInput="N/A" stepKey="assertPaymentMethodNotNASecondLogin"/>
+        <dontSee selector=".location-selector .default-location .payment-method-display" userInput="No Payment Method" stepKey="assertPaymentMethodNotEmptySecondLogin"/>
+        <seeElement selector=".location-selector .default-location.has-customer-number" stepKey="assertDefaultStillHasCustomerNumberSecondLogin"/>
+    </test>
+</tests>

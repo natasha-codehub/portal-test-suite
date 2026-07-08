@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontViewAllOrdersPageLoadPerformanceTest">
+        <annotations>
+            <features value="Orders"/>
+            <stories value="View all orders page"/>
+            <title value="View all orders page loads within 0.5s and renders orders with functional Reorder action"/>
+            <description value="REC-0285 / TI-0285 (decision=no_observation, no cited OBS ids): Verify that clicking 'View all orders' from the customer dashboard Recent Orders section loads the full order history page, renders order records without errors, shows a functional Reorder action, and completes navigation-to-load within 500ms."/>
+            <severity value="MAJOR"/>
+            <group value="orders"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <!-- Log in as the onboarded customer defined in the test environment -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Confirm dashboard's Recent Orders section is present before navigating away -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+        <seeElement selector="{{StorefrontCustomerOrdersOverviewSection.recentOrdersBlock}}" stepKey="seeRecentOrdersBlock"/>
+
+        <!-- Click 'View all orders' to trigger the full page load being measured -->
+        <click selector="{{StorefrontCustomerOrdersOverviewSection.viewAllOrdersLink}}" stepKey="clickViewAllOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersHistoryPage"/>
+
+        <!-- Assert the page rendered correctly: URL, grid, and at least one order row -->
+        <seeInCurrentUrl url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="seeOrdersHistoryUrl"/>
+        <seeElement selector="{{StorefrontCustomerOrdersHistorySection.ordersTable}}" stepKey="seeOrdersTable"/>
+        <seeElement selector="{{StorefrontCustomerOrdersHistorySection.orderRow('1')}}" stepKey="seeAtLeastOneOrderRow"/>
+        <dontSeeElement selector="{{StorefrontCustomerOrdersHistorySection.errorMessage}}" stepKey="dontSeeErrorMessage"/>
+
+        <!-- Assert the Reorder action is visible and functional (not disabled) for the first order row -->
+        <seeElement selector="{{StorefrontCustomerOrdersHistorySection.reorderButton('1')}}" stepKey="seeReorderButton"/>
+        <dontSeeElementInDOM selector="{{StorefrontCustomerOrdersHistorySection.reorderButtonDisabled('1')}}" stepKey="dontSeeReorderDisabled"/>
+        <click selector="{{StorefrontCustomerOrdersHistorySection.reorderButton('1')}}" stepKey="clickReorder"/>
+        <waitForPageLoad stepKey="waitForReorderRedirect"/>
+        <seeInCurrentUrl url="{{StorefrontCheckoutCartPage.url}}" stepKey="seeCartPageAfterReorder"/>
+
+        <!-- Navigate back and re-measure the order history page navigation timing via browser Performance API -->
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="reloadOrdersHistoryPageForTiming"/>
+        <waitForPageLoad stepKey="waitForOrdersHistoryReload"/>
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="grabPageLoadTimeMs"/>
+        <assertLessThanOrEqual stepKey="assertPageLoadUnder500ms">
+            <expectedResult type="int">500</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

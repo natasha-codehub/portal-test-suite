@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDashboardWidgetGracefulFailureTest">
+        <annotations>
+            <features value="Dashboard"/>
+            <stories value="Broken dashboard widget graceful failure"/>
+            <title value="Admin Dashboard widget fails silently and gracefully when its data binding is broken"/>
+            <description value="REC-0123 / TI-0123 (decision=no_observation, no cited OBS ids): Verifies that when a dashboard widget's data access/bindings are broken, the Admin Dashboard still renders (no white screen, no unhandled exception surfaced to the UI) and the rest of the dashboard remains functional."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0123"/>
+            <group value="admin"/>
+            <group value="dashboard"/>
+        </annotations>
+
+        <before>
+            <!-- Baseline: confirm we can log in and the dashboard is reachable before asserting graceful-degradation behavior -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!--
+            Precondition per TI-0123 test_data_hints: a specific widget's DB access/data bindings
+            have already been severed out-of-band (via sandboxed DB/config manipulation) by the
+            test operator before this scenario runs, per the intent's stated preconditions.
+            This test asserts the OBSERVABLE outcome in the rendered UI: no white screen, no
+            unhandled exception text, and the dashboard shell (menu, other widgets) still works.
+        -->
+
+        <amOnPage url="{{AdminDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Page must return a real rendered dashboard, not a blank/white screen -->
+        <seeElement selector="{{AdminMenuSection.dashboard}}" stepKey="seeDashboardMenuActive"/>
+        <seeElement selector="#page-title-heading" stepKey="seeDashboardHeading"/>
+        <see selector="#page-title-heading" userInput="Dashboard" stepKey="seeDashboardTitleText"/>
+
+        <!-- No unhandled exception / fatal error should ever be surfaced to the rendered page -->
+        <dontSeeInPageSource html="Fatal error" stepKey="dontSeeFatalError"/>
+        <dontSeeInPageSource html="Uncaught Error" stepKey="dontSeeUncaughtError"/>
+        <dontSeeInPageSource html="Uncaught Exception" stepKey="dontSeeUncaughtException"/>
+        <dontSeeInPageSource html="There has been an error processing your request" stepKey="dontSeeErrorProcessing"/>
+        <dontSeeInPageSource html="Exception #0" stepKey="dontSeeExceptionMarker"/>
+        <dontSeeInPageSource html="SQLSTATE" stepKey="dontSeeSqlError"/>
+
+        <!-- The rest of the dashboard shell (unrelated widgets/nav) must remain functional, proving
+             the broken widget failed in isolation rather than crashing the whole page -->
+        <seeElement selector="{{AdminMenuSection.stores}}" stepKey="seeStoresMenuStillWorks"/>
+        <seeElement selector="{{AdminMenuSection.catalog}}" stepKey="seeCatalogMenuStillWorks"/>
+
+        <!-- The broken widget region itself: it must show a graceful empty/placeholder state
+             (not throw), so its dashboard-diagrams/grid container should still be present in the
+             DOM even if empty of data -->
+        <seeElement selector="{{AdminDashboardSection.diagramsTab}}" stepKey="seeDiagramsTabPresent"/>
+        <dontSeeElement selector=".message-error.error.message" stepKey="dontSeeAdminErrorMessageBlock"/>
+    </test>
+</tests>

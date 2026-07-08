@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AddSimpleProductToCartActionGroup">
+        <annotations>
+            <description>Navigates to a simple product's storefront page, sets quantity, clicks Add to Cart, and asserts the success message. NOTE: selectors are best-effort (standard Luma markup) — no real portal PDP/minicart template was provided for grounding; verify against live DOM.</description>
+        </annotations>
+        <arguments>
+            <argument name="product" type="entity" defaultValue="_defaultProduct"/>
+            <argument name="qty" type="string" defaultValue="1"/>
+        </arguments>
+        <!-- BEST-EFFORT (grounded:false): no product-view template supplied; standard Magento_Catalog storefront route -->
+        <amOnPage url="{{StorefrontProductPage.url(product.custom_attributes[url_key])}}" stepKey="navigateToProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+        <!-- BEST-EFFORT (grounded:false): standard Luma qty input id, not present in provided source -->
+        <fillField selector="#qty" userInput="{{qty}}" stepKey="fillProductQty"/>
+        <!-- BEST-EFFORT (grounded:false): standard Luma Add to Cart button id, not present in provided source -->
+        <click selector="#product-addtocart-button" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCartResponse"/>
+        <!-- BEST-EFFORT (grounded:false): standard Luma success message class, not present in provided source -->
+        <see selector=".message-success" userInput="You added {{product.name}} to your shopping cart." stepKey="seeSuccessMessage"/>
+    </actionGroup>
+</actionGroups>

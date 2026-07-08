@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontOrderSummaryPageLoadWithinThresholdTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Order Summary Page Performance"/>
+            <title value="Order Summary page loads within 11.6s of navigation from Shopping Cart"/>
+            <description value="REC-0278 / TI-0278 (decision: no_observation, no cited OBS). Verifies that the Order Summary block on the checkout page fully renders within 11.6 seconds of navigating from the Shopping Cart page, with no timeout or rendering error."/>
+            <severity value="MINOR"/>
+            <group value="checkout"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <magentoCLI command="config:set {{StorefrontCustomerLoginPageConfig.path}} 1" stepKey="skipConfigNoop" skipIf="true"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_DEFAULT_CUSTOMER"/>
+            </actionGroup>
+            <!-- Add a product to the cart using the real EspriGas OSC add-to-cart route so a non-empty cart precondition is satisfied -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}mageplaza/osc/add/index?id=2011" stepKey="addProductViaOscAddController"/>
+            <waitForPageLoad stepKey="waitAfterAddToCart"/>
+        </before>
+
+        <!-- Step 1: land on the Shopping Cart page -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart" stepKey="goToCartPage"/>
+        <waitForPageLoad stepKey="waitForCartPageLoad"/>
+        <seeElement selector="{{CheckoutCartSummarySection.proceedToCheckoutButton}}" stepKey="seeProceedToCheckoutButton"/>
+
+        <!-- Step 2: capture start timestamp immediately before navigating to checkout -->
+        <executeJS function="return window.performance.now();" stepKey="grabStartTime"/>
+
+        <!-- Step 3: navigate from Shopping Cart to Order Summary (checkout) page -->
+        <click selector="{{CheckoutCartSummarySection.proceedToCheckoutButton}}" stepKey="clickProceedToCheckout"/>
+
+        <!-- Upper-bound wait; if the Order Summary block has not rendered by 15s this step times out, failing the test -->
+        <waitForElementVisible selector=".opc-block-summary" time="15" stepKey="waitForOrderSummaryBlock"/>
+        <waitForPageLoad stepKey="waitForFullCheckoutPageLoad"/>
+
+        <!-- Step 4: capture end timestamp and compute elapsed duration in milliseconds -->
+        <executeJS function="return window.performance.now() - {$grabStartTime};" stepKey="grabElapsedMs"/>
+
+        <!-- Assert the reconciled behavior: full navigation-to-render must complete within 11.6s (11600ms) -->
+        <assertLessThanOrEqual stepKey="assertLoadWithinThreshold">
+            <expectedResult type="string">11600</expectedResult>
+            <actualResult type="variable">grabElapsedMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <!-- Step 5: no rendering/timeout errors on the Order Summary page -->
+        <seeElement selector=".opc-block-summary" stepKey="seeOrderSummaryBlockRendered"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeGenericErrorMessage"/>
+        <dontSee userInput="Something went wrong" stepKey="dontSeeGenericFailureText"/>
+        <dontSee userInput="timeout" stepKey="dontSeeTimeoutText"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart" stepKey="returnToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanupPageLoad"/>
+            <actionGroup ref="StorefrontClearCartActionGroup" stepKey="clearCartAfterTest"/>
+            <actionGroup ref="LogoutOfStorefrontAccountActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

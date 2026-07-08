@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="OnboardingErrorSection">
+        <!-- BEST-EFFORT: no explicit error-banner markup found in aramark_form_poc.phtml (#json_onboarding_form) source.
+             Falls back to the generic Magento '#message' container / '.message-error' pattern seen in the legacy
+             aramark_form.phtml and avendra_form.phtml templates (<div id="message"></div>) plus standard
+             '.mage-error[generated]' validation-error styling shared across these onboarding forms.
+             TODO: verify against live DOM / Venture7_BusinessAccount/js/jsonTabsRenderer.js output. -->
+        <element name="errorBanner" type="text" selector="#message .message-error, #message.error, .mage-error[generated]" grounded="false"/>
+    </section>
+</sections>

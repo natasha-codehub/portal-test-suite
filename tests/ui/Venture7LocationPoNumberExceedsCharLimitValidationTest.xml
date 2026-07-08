@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="Venture7LocationPoNumberExceedsCharLimitValidationTest">
+        <annotations>
+            <features value="Location PO Format Validation"/>
+            <stories value="PO Format Validation - Location Level"/>
+            <title value="Inline error blocks submission when location PO number exceeds 30 characters"/>
+            <description value="REC-0241 / TI-0241 (decision=no_observation, no cited OBS ids): Entering a PO number of 31+ characters at the location level must show the inline error 'PO cannot exceed 30 characters.' and block form/order submission until corrected."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0241"/>
+            <group value="location"/>
+            <group value="po_validation"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to the location-level order / PO entry page served by Venture7\LocationAccount\Controller\Order\Index -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}location/order/index/" stepKey="amOnLocationOrderPage"/>
+        <waitForPageLoad stepKey="waitForOrderPageLoad"/>
+
+        <!-- Confirm the PO field is present before proceeding -->
+        <seeElement selector="{{LocationOrderPoSection.poNumberField}}" stepKey="seePoFieldPresent"/>
+
+        <!-- Enter a PO number exceeding the 30-character Salesforce limit (31 alphanumeric chars) -->
+        <fillField selector="{{LocationOrderPoSection.poNumberField}}" userInput="ABCDEFGHIJKLMNOPQRSTUVWXYZABCDE" stepKey="fillOversizedPoNumber"/>
+
+        <!-- Trigger inline validation by moving focus away from the field -->
+        <click selector="{{LocationOrderPoSection.poFieldLabel}}" stepKey="blurPoField"/>
+        <waitForPageLoad stepKey="waitForInlineValidation"/>
+
+        <!-- Assert the exact inline error message is shown -->
+        <seeElement selector="{{LocationOrderPoSection.poErrorMessage}}" stepKey="seePoErrorElement"/>
+        <see selector="{{LocationOrderPoSection.poErrorMessage}}" userInput="PO cannot exceed 30 characters." stepKey="seePoErrorText"/>
+
+        <!-- Attempt to submit the order/form and assert submission is blocked -->
+        <click selector="{{LocationOrderPoSection.submitOrderButton}}" stepKey="clickSubmitOrder"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt"/>
+
+        <!-- Still on the same order/PO entry page, error still visible, submission was not accepted -->
+        <seeInCurrentUrl url="{{_ENV.MAGENTO_BASE_URL}}location/order/index/" stepKey="seeStillOnOrderPage"/>
+        <seeElement selector="{{LocationOrderPoSection.poErrorMessage}}" stepKey="seePoErrorStillVisible"/>
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeOrderSuccess"/>
+
+        <!-- Correct the PO to 30 characters or fewer and confirm the error clears -->
+        <fillField selector="{{LocationOrderPoSection.poNumberField}}" userInput="ABCDEFGHIJKLMNOPQRSTUVWXYZABCD" stepKey="fillValidPoNumber"/>
+        <click selector="{{LocationOrderPoSection.poFieldLabel}}" stepKey="blurPoFieldAfterFix"/>
+        <waitForPageLoad stepKey="waitForRevalidation"/>
+        <dontSeeElement selector="{{LocationOrderPoSection.poErrorMessage}}" stepKey="dontSeePoErrorAfterFix"/>
+    </test>
+</tests>

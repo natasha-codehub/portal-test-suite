@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingSecondTabRendersCorrectlyTest">
+        <annotations>
+            <stories value="Onboarding Registration Wizard"/>
+            <title value="Second tab of onboarding form renders correctly with expected fields"/>
+            <description value="REC-0072 / TI-0072 / decision=no_observation. No cited OBS entries apply (OBS-0001 is unrelated CustomerRegistry email-lookup behavior). Verifies the second tab of the multi-tab onboarding/company registration wizard renders its expected fields, allows data entry, and shows no layout or validation errors on load, per venture7_onboarding_draft multi-step form design."/>
+            <severity value="MAJOR"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding" stepKey="navToOnboarding"/>
+            <waitForPageLoad stepKey="waitForOnboardingLoad"/>
+        </before>
+
+        <!-- First tab must be present/accessible before advancing to second tab, per intent preconditions -->
+        <seeElement selector="{{OnboardingWizardSection.tabNav(1)}}" stepKey="seeFirstTab"/>
+        <seeElement selector="{{OnboardingWizardSection.tabNav(2)}}" stepKey="seeSecondTabNavItem"/>
+
+        <!-- Advance to the second tab of the wizard -->
+        <click selector="{{OnboardingWizardSection.tabNav(2)}}" stepKey="clickSecondTab"/>
+        <waitForPageLoad stepKey="waitForSecondTabLoad"/>
+
+        <!-- Second tab panel is visible -->
+        <seeElement selector="{{OnboardingWizardSection.activeTabPanel(2)}}" stepKey="seeSecondTabPanelVisible"/>
+
+        <!-- Expected fields on the second tab (business details / contact info / shipping address) are present and enabled -->
+        <seeElement selector="{{OnboardingWizardSection.fieldByName('company_name')}}" stepKey="seeCompanyNameField"/>
+        <seeElement selector="{{OnboardingWizardSection.fieldByName('contact_phone')}}" stepKey="seeContactPhoneField"/>
+        <seeElement selector="{{OnboardingWizardSection.fieldByName('shipping_address')}}" stepKey="seeShippingAddressField"/>
+
+        <!-- Fields accept data entry -->
+        <fillField selector="{{OnboardingWizardSection.fieldByName('company_name')}}" userInput="Acme Test Co" stepKey="fillCompanyName"/>
+        <fillField selector="{{OnboardingWizardSection.fieldByName('contact_phone')}}" userInput="5551234567" stepKey="fillContactPhone"/>
+        <seeInField selector="{{OnboardingWizardSection.fieldByName('company_name')}}" userInput="Acme Test Co" stepKey="assertCompanyNameEntered"/>
+        <seeInField selector="{{OnboardingWizardSection.fieldByName('contact_phone')}}" userInput="5551234567" stepKey="assertContactPhoneEntered"/>
+
+        <!-- No layout or validation errors should appear on load -->
+        <dontSeeElement selector="{{OnboardingWizardSection.validationErrorMessage}}" stepKey="dontSeeValidationError"/>
+        <dontSeeElement selector="{{OnboardingWizardSection.layoutErrorBanner}}" stepKey="dontSeeLayoutError"/>
+        <dontSee userInput="An error occurred" stepKey="dontSeeGenericError"/>
+    </test>
+</tests>

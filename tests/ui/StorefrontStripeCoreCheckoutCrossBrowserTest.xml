@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeCoreCheckoutCrossBrowserTest">
+        <annotations>
+            <stories value="Stripe-Core Checkout Cross-Browser Compatibility"/>
+            <title value="Stripe-Core payment flow completes successfully on the configured desktop browser"/>
+            <description value="REC-0193 / TI-0193 (decision=no_observation): verifies that the Stripe-Core checkout payment flow renders and completes without errors. This test is intended to be executed against Chrome, Firefox, Safari, and Edge via the MFTF/Selenium browser configuration (.env BROWSER capability) to confirm identical, defect-free behavior across all four desktop browsers."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="cross_browser"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+            <see selector="body" userInput="My Account" stepKey="seeLoggedInIndicator"/>
+        </before>
+        <!-- Add a product to cart via storefront search so no hardcoded/volatile SKU is required -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=a" stepKey="goToSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <waitForElementVisible selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="waitForFirstAddToCart"/>
+        <click selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="clickAddFirstProductToCart"/>
+        <waitForElementVisible selector=".message-success" stepKey="waitForAddToCartSuccessMessage"/>
+        <see selector=".message-success" userInput="You added" stepKey="seeAddToCartSuccessMessage"/>
+
+        <!-- Proceed to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckoutPage"/>
+        <waitForPageLoad time="30" stepKey="waitForCheckoutLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeCheckoutRenderError"/>
+
+        <!-- Shipping step: assume address is prefilled for the approved-company test account, proceed to shipping method -->
+        <waitForElementVisible selector="button.button.action.continue.primary" stepKey="waitForShippingContinueButton"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeePaymentStepRenderError"/>
+
+        <!-- Select Stripe-Core payment method -->
+        <waitForElementVisible selector="[data-value='stripe_payments'] input[type='radio']" stepKey="waitForStripeRadio"/>
+        <click selector="[data-value='stripe_payments'] input[type='radio']" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFormLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeStripeFormRenderError"/>
+
+        <!-- Enter Stripe test card details inside the Stripe iframe -->
+        <waitForElementVisible selector="#stripe-payments-cc-number iframe" stepKey="waitForCardNumberFrame"/>
+        <switchToIFrame selector="#stripe-payments-cc-number iframe" stepKey="switchToCardNumberFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <switchToIFrame stepKey="switchBackFromCardNumberFrame"/>
+
+        <waitForElementVisible selector="#stripe-payments-cc-expiry iframe" stepKey="waitForCardExpiryFrame"/>
+        <switchToIFrame selector="#stripe-payments-cc-expiry iframe" stepKey="switchToCardExpiryFrame"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillCardExpiry"/>
+        <switchToIFrame stepKey="switchBackFromCardExpiryFrame"/>
+
+        <waitForElementVisible selector="#stripe-payments-cc-cvc iframe" stepKey="waitForCardCvcFrame"/>
+        <switchToIFrame selector="#stripe-payments-cc-cvc iframe" stepKey="switchToCardCvcFrame"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCardCvc"/>
+        <switchToIFrame stepKey="switchBackFromCardCvcFrame"/>
+
+        <!-- Place order -->
+        <waitForElementVisible selector="button.action.primary.checkout" stepKey="waitForPlaceOrderButton"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrderButton"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderPlacement"/>
+
+        <!-- Assert successful, error-free completion: identical outcome expected regardless of executing browser -->
+        <dontSeeElement selector=".message-error" stepKey="dontSeeOrderErrorMessage"/>
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeOrderSuccessMessage"/>
+        <seeElement selector=".checkout-success .order-number, .checkout-success p a" stepKey="seeOrderNumberElement"/>
+    </test>
+</tests>

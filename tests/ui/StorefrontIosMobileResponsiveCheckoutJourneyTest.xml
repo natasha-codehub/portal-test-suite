@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontIosMobileResponsiveCheckoutJourneyTest">
+        <annotations>
+            <features value="Mobile Compatibility"/>
+            <stories value="iOS 16+ Responsiveness"/>
+            <title value="Touch elements and layout are responsive on iOS 16+ (iPhone 12+) viewport across browse, cart, and checkout"/>
+            <description value="REC-0311 / TI-0311 (decision: no_observation, no cited OBS ids - no server-side signal exists for client-side mobile rendering). Verifies that on an iPhone 12/13-class viewport (390x844), navigation, product add-to-cart, mini-cart, and checkout form controls all remain visible and operable via tap, with no unreachable tap targets."/>
+            <severity value="MAJOR"/>
+            <testCaseId value="REC-0311"/>
+            <group value="mobile"/>
+            <group value="compatibility"/>
+        </annotations>
+
+        <before>
+            <!-- Simulate iPhone 12/13 viewport as called out in test_data_hints -->
+            <resizeWindow x="390" y="844" stepKey="resizeToIphone12Viewport"/>
+        </before>
+
+        <after>
+            <resizeWindow x="1280" y="1024" stepKey="restoreDesktopViewport"/>
+        </after>
+
+        <!-- Step 1: Homepage renders and the mobile navigation toggle (hamburger menu) is a reachable tap target -->
+        <amOnPage url="/" stepKey="goToHomepage"/>
+        <waitForPageLoad stepKey="waitForHomepageLoad"/>
+        <seeElement selector="{{StorefrontHeaderSection.navToggle}}" stepKey="seeNavToggleVisible"/>
+        <click selector="{{StorefrontHeaderSection.navToggle}}" stepKey="tapNavToggle"/>
+        <waitForPageLoad stepKey="waitAfterNavToggleTap"/>
+        <seeElement selector="{{StorefrontHeaderSection.navigation}}" stepKey="seeNavigationMenuAfterTap"/>
+        <click selector="{{StorefrontHeaderSection.navToggle}}" stepKey="tapNavToggleAgainToClose"/>
+
+        <!-- Step 2: Search box is a reachable, fillable touch input -->
+        <seeElement selector="{{StorefrontHeaderSection.searchIcon}}" stepKey="seeSearchIconVisible"/>
+        <click selector="{{StorefrontHeaderSection.searchIcon}}" stepKey="tapSearchIcon"/>
+        <waitForElementVisible selector="{{StorefrontHeaderSection.searchInput}}" stepKey="waitForSearchInputVisible"/>
+        <fillField selector="{{StorefrontHeaderSection.searchInput}}" userInput="gas" stepKey="fillSearchInputByTap"/>
+        <click selector="{{StorefrontHeaderSection.searchButton}}" stepKey="tapSearchButton"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+
+        <!-- Step 3: Product grid item is reachable and its add-to-cart control is not obscured/overflowed -->
+        <waitForElementVisible selector="{{StorefrontCategoryMainSection.productLink('0')}}" stepKey="waitForFirstProductLink"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink('0')}}" stepKey="tapFirstProductLink"/>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+
+        <!-- Step 4: Product page add-to-cart button is visible and tappable (not overlapped/cut off) -->
+        <seeElement selector="{{StorefrontProductInfoMainSection.qty}}" stepKey="seeQtyFieldVisible"/>
+        <seeElement selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="seeAddToCartButtonVisible"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="tapAddToCartButton"/>
+        <waitForElementVisible selector="{{StorefrontMessagesSection.success}}" stepKey="waitForAddToCartSuccessMessage"/>
+        <see selector="{{StorefrontMessagesSection.success}}" userInput="You added" stepKey="seeAddToCartSuccessText"/>
+
+        <!-- Step 5: Mini-cart toggle is reachable and the checkout CTA inside it is tappable, no overflow hiding it -->
+        <click selector="{{StorefrontMinicartSection.showCart}}" stepKey="tapMinicartToggle"/>
+        <waitForElementVisible selector="{{StorefrontMinicartSection.checkoutButton}}" stepKey="waitForMinicartCheckoutButtonVisible"/>
+        <seeElement selector="{{StorefrontMinicartSection.checkoutButton}}" stepKey="seeMinicartCheckoutButtonVisible"/>
+        <click selector="{{StorefrontMinicartSection.checkoutButton}}" stepKey="tapProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPageLoad"/>
+
+        <!-- Step 6: Checkout page shipping form fields are all visible/fillable at this viewport, none overlapping or clipped -->
+        <seeElement selector="{{CheckoutShippingSection.shippingAddText}}" stepKey="seeShippingAddressSectionVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.email}}" stepKey="seeEmailFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.firstName}}" stepKey="seeFirstNameFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.lastName}}" stepKey="seeLastNameFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.street}}" stepKey="seeStreetFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.city}}" stepKey="seeCityFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.postcode}}" stepKey="seePostcodeFieldVisible"/>
+        <seeElement selector="{{CheckoutShippingSection.telephone}}" stepKey="seePhoneFieldVisible"/>
+
+        <!-- Confirm each form field is independently fillable by tap (not overlapped by a sibling element) -->
+        <fillField selector="{{CheckoutShippingSection.firstName}}" userInput="Natasha" stepKey="fillFirstNameByTap"/>
+        <fillField selector="{{CheckoutShippingSection.lastName}}" userInput="Agarwal" stepKey="fillLastNameByTap"/>
+        <fillField selector="{{CheckoutShippingSection.street}}" userInput="123 EspriGas Way" stepKey="fillStreetByTap"/>
+        <fillField selector="{{CheckoutShippingSection.city}}" userInput="Springfield" stepKey="fillCityByTap"/>
+        <fillField selector="{{CheckoutShippingSection.postcode}}" userInput="90210" stepKey="fillPostcodeByTap"/>
+        <fillField selector="{{CheckoutShippingSection.telephone}}" userInput="5551234567" stepKey="fillPhoneByTap"/>
+
+        <grabValueFrom selector="{{CheckoutShippingSection.firstName}}" stepKey="grabFirstNameValueAfterTapFill"/>
+        <assertEquals stepKey="assertFirstNameFieldAcceptedTapInput">
+            <expectedResult type="string">Natasha</expectedResult>
+            <actualResult type="variable">grabFirstNameValueAfterTapFill</actualResult>
+        </assertEquals>
+
+        <!-- The 'Next'/place order region of the checkout must remain visible (not pushed off-screen / overlapped) at this viewport -->
+        <scrollTo selector="{{CheckoutShippingSection.next}}" stepKey="scrollToNextButton"/>
+        <seeElement selector="{{CheckoutShippingSection.next}}" stepKey="seeNextButtonReachableAndVisible"/>
+    </test>
+</tests>

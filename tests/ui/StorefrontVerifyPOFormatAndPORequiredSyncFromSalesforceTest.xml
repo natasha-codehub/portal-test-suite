@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontVerifyPOFormatAndPORequiredSyncFromSalesforceTest">
+        <annotations>
+            <stories value="Salesforce to Portal Sync"/>
+            <title value="PO Format and PO Required for Content sync from Salesforce reflects correctly on Portal account and location"/>
+            <description value="REC-0235 / TI-0235 / decision=no_observation / no cited OBS ids. Verifies that after PO Format and PO Required for Content are updated in Salesforce for a parent account and its linked location, the Portal (storefront company account and location pages) reflects the new values exactly with no stale values retained."/>
+            <severity value="CRITICAL"/>
+            <group value="salesforce"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryPortalUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+                <argument name="email" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+                <argument name="password" value="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}"/>
+            </actionGroup>
+        </before>
+
+        <!-- Navigate to the Company (parent account) profile page in the Portal -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}company/accounts/edit" stepKey="goToCompanyAccountPage"/>
+        <waitForPageLoad stepKey="waitForCompanyPageLoad"/>
+
+        <!-- Assert new synced values are present for the parent account -->
+        <see selector="{{StorefrontCompanyAccountSection.poFormatValue}}" userInput="NEW-PO-FORMAT-001" stepKey="seeNewPoFormatOnAccount"/>
+        <see selector="{{StorefrontCompanyAccountSection.poRequiredValue}}" userInput="Yes" stepKey="seeNewPoRequiredOnAccount"/>
+
+        <!-- Assert no stale prior values remain on the parent account -->
+        <dontSee selector="{{StorefrontCompanyAccountSection.poFormatValue}}" userInput="OLD-PO-FORMAT-000" stepKey="dontSeeOldPoFormatOnAccount"/>
+        <dontSee selector="{{StorefrontCompanyAccountSection.poRequiredValue}}" userInput="No" stepKey="dontSeeOldPoRequiredOnAccount"/>
+
+        <!-- Navigate to Company Structure to open the linked location -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}company/structure/index" stepKey="goToCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForStructurePageLoad"/>
+        <click selector="{{StorefrontCompanyStructureSection.firstLocationLink}}" stepKey="clickLinkedLocation"/>
+        <waitForPageLoad stepKey="waitForLocationPageLoad"/>
+
+        <!-- Assert new synced values are present for the location -->
+        <see selector="{{StorefrontCompanyLocationSection.poFormatValue}}" userInput="NEW-PO-FORMAT-001" stepKey="seeNewPoFormatOnLocation"/>
+        <see selector="{{StorefrontCompanyLocationSection.poRequiredValue}}" userInput="Yes" stepKey="seeNewPoRequiredOnLocation"/>
+
+        <!-- Assert no stale prior values remain on the location -->
+        <dontSee selector="{{StorefrontCompanyLocationSection.poFormatValue}}" userInput="OLD-PO-FORMAT-000" stepKey="dontSeeOldPoFormatOnLocation"/>
+        <dontSee selector="{{StorefrontCompanyLocationSection.poRequiredValue}}" userInput="No" stepKey="dontSeeOldPoRequiredOnLocation"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutPortalUser"/>
+        </after>
+    </test>
+</tests>

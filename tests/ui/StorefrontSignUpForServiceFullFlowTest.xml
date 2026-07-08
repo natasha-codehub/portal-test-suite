@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontSignUpForServiceFullFlowTest">
+        <annotations>
+            <stories value="Sign Up for Service"/>
+            <title value="Verify Complete Sign-Up for Service Flow (UI, Validations &amp; Navigation)"/>
+            <description value="REC-0078 / TI-0078 (decision=no_observation, no cited OBS ids): Validates the 'Sign Up for Service' CTA visibility/navigation, all client-side form validation messages, duplicate email handling, double-click submit prevention, and successful registration with required-only and required+optional fields on the EspriGas New Service Sign-Up page."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="signup"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHome"/>
+            <waitForPageLoad stepKey="waitForHome"/>
+        </before>
+
+        <!-- CTA visibility under 'Are you a new customer?' and navigation -->
+        <see selector="{{StorefrontHomeSignUpSectionPlaceholder}}" userInput="Are you a new customer?" stepKey="seeNewCustomerHeading" after="waitForHome"/>
+        <seeElement selector="a.sign-up-for-service-cta, a[title='Sign Up for Service']" stepKey="seeSignUpCta" after="seeNewCustomerHeading"/>
+        <click selector="a.sign-up-for-service-cta, a[title='Sign Up for Service']" stepKey="clickSignUpCta" after="seeSignUpCta"/>
+        <waitForPageLoad stepKey="waitForSignUpPage" after="clickSignUpCta"/>
+        <seeInCurrentUrl url="signup-for-service" stepKey="seeOnSignUpPage" after="waitForSignUpPage"/>
+
+        <!-- Empty form submission: all mandatory fields show required message -->
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitEmpty" after="seeOnSignUpPage"/>
+        <waitForElementVisible selector="#email-error" stepKey="waitEmailError" after="clickSubmitEmpty"/>
+        <see selector="#email-error" userInput="This field is required" stepKey="seeEmailRequired" after="waitEmailError"/>
+        <see selector="#password-error" userInput="This field is required" stepKey="seePasswordRequired" after="seeEmailRequired"/>
+        <see selector="#password_confirmation-error" userInput="This field is required" stepKey="seeConfirmRequired" after="seePasswordRequired"/>
+        <see selector="#national_affiliate-error" userInput="This field is required" stepKey="seeAffiliateRequired" after="seeConfirmRequired"/>
+        <see selector="#zip_code-error" userInput="This field is required" stepKey="seeZipRequired" after="seeAffiliateRequired"/>
+
+        <!-- Invalid email format -->
+        <fillField selector="#email" userInput="testuser" stepKey="fillInvalidEmail" after="seeZipRequired"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitInvalidEmail" after="fillInvalidEmail"/>
+        <waitForElementVisible selector="#email-error" stepKey="waitInvalidEmailError" after="clickSubmitInvalidEmail"/>
+        <see selector="#email-error" userInput="Please enter a valid email address (Ex: johndoe@domain.com)" stepKey="seeInvalidEmailMsg" after="waitInvalidEmailError"/>
+
+        <!-- National Affiliate left blank -->
+        <fillField selector="#email" userInput="valid.signup.test@espriportal.com" stepKey="fillValidEmailForAffiliateCheck" after="seeInvalidEmailMsg"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitNoAffiliate" after="fillValidEmailForAffiliateCheck"/>
+        <waitForElementVisible selector="#national_affiliate-error" stepKey="waitAffiliateError" after="clickSubmitNoAffiliate"/>
+        <see selector="#national_affiliate-error" userInput="Please select a National Affiliate" stepKey="seeAffiliateMsg" after="waitAffiliateError"/>
+
+        <!-- Mismatched passwords -->
+        <fillField selector="#password" userInput="Password1!" stepKey="fillPasswordMismatch" after="seeAffiliateMsg"/>
+        <fillField selector="#password_confirmation" userInput="Password2!" stepKey="fillConfirmMismatch" after="fillPasswordMismatch"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitMismatch" after="fillConfirmMismatch"/>
+        <waitForElementVisible selector="#password_confirmation-error" stepKey="waitMismatchError" after="clickSubmitMismatch"/>
+        <see selector="#password_confirmation-error" userInput="Passwords do not match" stepKey="seeMismatchMsg" after="waitMismatchError"/>
+
+        <!-- Weak password -->
+        <fillField selector="#password" userInput="weak" stepKey="fillWeakPassword" after="seeMismatchMsg"/>
+        <fillField selector="#password_confirmation" userInput="weak" stepKey="fillWeakConfirm" after="fillWeakPassword"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitWeak" after="fillWeakConfirm"/>
+        <waitForElementVisible selector="#password-error" stepKey="waitWeakError" after="clickSubmitWeak"/>
+        <dontSee selector="#password-error" userInput="This field is required" stepKey="seeWeakIsComplexityMsg" after="waitWeakError"/>
+
+        <!-- Zip: alphabetic -->
+        <fillField selector="#zip_code" userInput="abcde" stepKey="fillAlphaZip" after="seeWeakIsComplexityMsg"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitAlphaZip" after="fillAlphaZip"/>
+        <waitForElementVisible selector="#zip_code-error" stepKey="waitAlphaZipError" after="clickSubmitAlphaZip"/>
+        <see selector="#zip_code-error" userInput="Please enter a valid number" stepKey="seeAlphaZipMsg" after="waitAlphaZipError"/>
+
+        <!-- Zip: under 5 digits -->
+        <fillField selector="#zip_code" userInput="1234" stepKey="fillShortZip" after="seeAlphaZipMsg"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitShortZip" after="fillShortZip"/>
+        <waitForElementVisible selector="#zip_code-error" stepKey="waitShortZipError" after="clickSubmitShortZip"/>
+        <see selector="#zip_code-error" userInput="Please enter at least 5 symbols" stepKey="seeShortZipMsg" after="waitShortZipError"/>
+
+        <!-- Zip: over 5 digits -->
+        <fillField selector="#zip_code" userInput="123456" stepKey="fillLongZip" after="seeShortZipMsg"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitLongZip" after="fillLongZip"/>
+        <waitForElementVisible selector="#zip_code-error" stepKey="waitLongZipError" after="clickSubmitLongZip"/>
+        <see selector="#zip_code-error" userInput="Please enter no more than 5 symbols" stepKey="seeLongZipMsg" after="waitLongZipError"/>
+
+        <!-- Duplicate email -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillDuplicateEmail" after="seeLongZipMsg"/>
+        <fillField selector="#password" userInput="ValidPass123!" stepKey="fillDuplicatePassword" after="fillDuplicateEmail"/>
+        <fillField selector="#password_confirmation" userInput="ValidPass123!" stepKey="fillDuplicateConfirm" after="fillDuplicatePassword"/>
+        <selectOption selector="#national_affiliate" userInput="1" stepKey="selectAffiliateDuplicate" after="fillDuplicateConfirm"/>
+        <fillField selector="#zip_code" userInput="30301" stepKey="fillValidZipDuplicate" after="selectAffiliateDuplicate"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitDuplicate" after="fillValidZipDuplicate"/>
+        <waitForElementVisible selector="#email-error" stepKey="waitDuplicateError" after="clickSubmitDuplicate"/>
+        <see selector="#email-error" userInput="Email already exists" stepKey="seeDuplicateMsg" after="waitDuplicateError"/>
+
+        <!-- Double-click prevention: button disables after first click -->
+        <fillField selector="#email" userInput="double.click.signup.test@espriportal.com" stepKey="fillEmailDoubleClick" after="seeDuplicateMsg"/>
+        <fillField selector="#password" userInput="ValidPass123!" stepKey="fillPasswordDoubleClick" after="fillEmailDoubleClick"/>
+        <fillField selector="#password_confirmation" userInput="ValidPass123!" stepKey="fillConfirmDoubleClick" after="fillPasswordDoubleClick"/>
+        <selectOption selector="#national_affiliate" userInput="1" stepKey="selectAffiliateDoubleClick" after="fillConfirmDoubleClick"/>
+        <fillField selector="#zip_code" userInput="30301" stepKey="fillZipDoubleClick" after="selectAffiliateDoubleClick"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="firstClickCreateAccount" after="fillZipDoubleClick"/>
+        <seeElementInDOM selector="button[title='Create an Account'][disabled], #create-account-button[disabled]" stepKey="seeButtonDisabledAfterFirstClick" after="firstClickCreateAccount"/>
+        <waitForPageLoad stepKey="waitAfterDoubleClickSubmit" after="seeButtonDisabledAfterFirstClick"/>
+
+        <!-- Successful registration path: required-only fields -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}signup-for-service" stepKey="returnToSignUpForRequiredOnly" after="waitAfterDoubleClickSubmit"/>
+        <waitForPageLoad stepKey="waitReturnRequiredOnly" after="returnToSignUpForRequiredOnly"/>
+        <fillField selector="#email" userInput="required.only.signup.test@espriportal.com" stepKey="fillEmailRequiredOnly" after="waitReturnRequiredOnly"/>
+        <fillField selector="#password" userInput="ValidPass123!" stepKey="fillPasswordRequiredOnly" after="fillEmailRequiredOnly"/>
+        <fillField selector="#password_confirmation" userInput="ValidPass123!" stepKey="fillConfirmRequiredOnly" after="fillPasswordRequiredOnly"/>
+        <selectOption selector="#national_affiliate" userInput="1" stepKey="selectAffiliateRequiredOnly" after="fillConfirmRequiredOnly"/>
+        <fillField selector="#zip_code" userInput="30301" stepKey="fillZipRequiredOnly" after="selectAffiliateRequiredOnly"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitRequiredOnly" after="fillZipRequiredOnly"/>
+        <waitForPageLoad stepKey="waitAfterRequiredOnlySubmit" after="clickSubmitRequiredOnly"/>
+        <dontSeeInCurrentUrl url="signup-for-service" stepKey="seeRedirectedAwayRequiredOnly" after="waitAfterRequiredOnlySubmit"/>
+
+        <!-- Successful registration path: required + optional (Coke Customer Number) fields -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}signup-for-service" stepKey="returnToSignUpForOptional" after="seeRedirectedAwayRequiredOnly"/>
+        <waitForPageLoad stepKey="waitReturnOptional" after="returnToSignUpForOptional"/>
+        <fillField selector="#email" userInput="with.optional.signup.test@espriportal.com" stepKey="fillEmailOptional" after="waitReturnOptional"/>
+        <fillField selector="#password" userInput="ValidPass123!" stepKey="fillPasswordOptional" after="fillEmailOptional"/>
+        <fillField selector="#password_confirmation" userInput="ValidPass123!" stepKey="fillConfirmOptional" after="fillPasswordOptional"/>
+        <selectOption selector="#national_affiliate" userInput="1" stepKey="selectAffiliateOptional" after="fillConfirmOptional"/>
+        <fillField selector="#zip_code" userInput="30301" stepKey="fillZipOptional" after="selectAffiliateOptional"/>
+        <fillField selector="#coke_customer_number" userInput="CCN123456" stepKey="fillCokeCustomerNumber" after="fillZipOptional"/>
+        <click selector="button[title='Create an Account'], #create-account-button" stepKey="clickSubmitOptional" after="fillCokeCustomerNumber"/>
+        <waitForPageLoad stepKey="waitAfterOptionalSubmit" after="clickSubmitOptional"/>
+        <dontSeeInCurrentUrl url="signup-for-service" stepKey="seeRedirectedAwayOptional" after="waitAfterOptionalSubmit"/>
+    </test>
+</tests>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="WalletCardEditBlackoutTest">
+        <annotations>
+            <features value="Wallet"/>
+            <stories value="Blackout While Editing a Saved Card From My Wallet"/>
+            <title value="Sensitive card fields remain blacked out for recording tools while the edit form is open"/>
+            <description value="Verifies that opening Edit on a saved card in My Wallet applies a recording-blackout marker to the sensitive fields (Card Number, Expiration, CVV) for the entire duration the form is open, and that the marker is removed only after Save or Close, per REC-0268/TI-0268 (decision: no_observation, no server-side evidence expected for this client-only privacy control)."/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="compliance"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to My Wallet -->
+        <amOnPage url="{{StorefrontCustomerVaultCardsPage.url}}" stepKey="amOnMyWalletPage"/>
+        <waitForPageLoad stepKey="waitForWalletLoad"/>
+        <seeElement selector="{{StorefrontCustomerVaultCardsSection.savedCardRow}}" stepKey="seeSavedCard"/>
+
+        <!-- Before opening edit, the sensitive fields container/blackout overlay must not be present -->
+        <dontSeeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="dontSeeBlackoutBeforeEdit"/>
+
+        <!-- Click Edit on the saved card -->
+        <click selector="{{StorefrontCustomerVaultCardsSection.editCardButton}}" stepKey="clickEditCard"/>
+        <waitForElementVisible selector="{{StorefrontWalletCardEditSection.editForm}}" stepKey="waitForEditFormVisible"/>
+
+        <!-- Blackout marker must be present as soon as the sensitive fields render -->
+        <seeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="seeBlackoutOnOpen"/>
+
+        <!-- Interact with each sensitive field; blackout marker must remain present throughout -->
+        <fillField selector="{{StorefrontWalletCardEditSection.cardNumberField}}" userInput="4111111111111111" stepKey="fillCardNumber"/>
+        <seeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="seeBlackoutAfterCardNumber"/>
+
+        <fillField selector="{{StorefrontWalletCardEditSection.expirationField}}" userInput="12/28" stepKey="fillExpiration"/>
+        <seeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="seeBlackoutAfterExpiration"/>
+
+        <fillField selector="{{StorefrontWalletCardEditSection.cvvField}}" userInput="123" stepKey="fillCvv"/>
+        <seeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="seeBlackoutAfterCvv"/>
+
+        <!-- No plaintext card data should ever be exposed outside the masked/blacked-out container -->
+        <dontSee selector="{{StorefrontWalletCardEditSection.editForm}}" userInput="4111111111111111" stepKey="dontSeePlainCardNumberOutsideMask"/>
+
+        <!-- Close the edit form without saving; blackout must still have been active up to this point, then lift -->
+        <click selector="{{StorefrontWalletCardEditSection.closeButton}}" stepKey="clickCloseEditForm"/>
+        <waitForElementNotVisible selector="{{StorefrontWalletCardEditSection.editForm}}" stepKey="waitForEditFormHidden"/>
+
+        <!-- Blackout marker is lifted only now that the form is closed -->
+        <dontSeeElement selector="{{StorefrontWalletCardEditSection.sensitiveFieldsBlackoutActive}}" stepKey="dontSeeBlackoutAfterClose"/>
+    </test>
+</tests>

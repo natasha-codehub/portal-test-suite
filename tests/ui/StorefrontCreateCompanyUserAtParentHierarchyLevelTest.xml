@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0035
+  intent_id: TI-0035
+  decision: no_observation
+  cited_obs: none
+  Covers: TI-0035 - create a new user at the parent level of the company hierarchy,
+  then verify the user's placement, visibility, and inherited role on the storefront portal.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCreateCompanyUserAtParentHierarchyLevelTest">
+        <annotations>
+            <stories value="Company Hierarchy"/>
+            <title value="New user created at parent level appears correctly positioned in company hierarchy tree"/>
+            <description value="REC-0035/TI-0035 (decision: no_observation, no cited OBS): Creating a new user at the parent (root) level of an existing company hierarchy must place that user directly under the company root node in the Company Structure tree on the storefront portal, with the parent-level role/permissions correctly inherited and reflected."/>
+            <severity value="CRITICAL"/>
+            <group value="company_hierarchy"/>
+            <group value="users"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterSignIn"/>
+        </before>
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitAfterLogout"/>
+        </after>
+
+        <!-- Navigate to the storefront Company Structure page (hierarchy tree) -->
+        <amOnPage url="company/structure/index" stepKey="amOnCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForStructurePage"/>
+        <seeElement selector="{{StorefrontCompanyStructureSection.structureTree}}" stepKey="seeStructureTree"/>
+
+        <!-- Capture the root/parent (company) node label to later prove the new user is placed directly under it -->
+        <grabTextFrom selector="{{StorefrontCompanyStructureSection.rootNodeLabel}}" stepKey="grabRootNodeLabel"/>
+
+        <!-- Trigger 'Add New User' from the root node so the new user is created at the parent level -->
+        <moveMouseOver selector="{{StorefrontCompanyStructureSection.rootNode}}" stepKey="hoverRootNode"/>
+        <click selector="{{StorefrontCompanyStructureSection.rootNodeAddUserAction}}" stepKey="clickAddUserOnRootNode"/>
+        <waitForElementVisible selector="{{StorefrontCompanyUserFormSection.formContainer}}" stepKey="waitForNewUserForm"/>
+
+        <!-- Fill in the new user's details -->
+        <fillField selector="{{StorefrontCompanyUserFormSection.firstNameField}}" userInput="HierarchyParent" stepKey="fillFirstName"/>
+        <fillField selector="{{StorefrontCompanyUserFormSection.lastNameField}}" userInput="TestUser" stepKey="fillLastName"/>
+        <fillField selector="{{StorefrontCompanyUserFormSection.emailField}}" userInput="hierarchy.parent.testuser@espri-gas-test.invalid" stepKey="fillNewUserEmail"/>
+        <selectOption selector="{{StorefrontCompanyUserFormSection.jobTitleRoleSelect}}" userInput="Administrator" stepKey="selectParentLevelRole"/>
+        <click selector="{{StorefrontCompanyUserFormSection.saveButton}}" stepKey="clickSaveNewUser"/>
+        <waitForPageLoad stepKey="waitAfterSaveUser"/>
+
+        <!-- The portal must confirm the user was created without error -->
+        <see selector="{{StorefrontMessagesSection.success}}" userInput="You saved the user." stepKey="seeUserSavedSuccess"/>
+
+        <!-- Return to / stay on the Company Structure page and verify placement -->
+        <amOnPage url="company/structure/index" stepKey="returnToStructurePage"/>
+        <waitForPageLoad stepKey="waitForStructurePageReload"/>
+
+        <!-- Assert the new user's node is rendered as a DIRECT child of the root/parent node (correct hierarchy placement) -->
+        <seeElement selector="{{StorefrontCompanyStructureSection.directChildOfRootByName('HierarchyParent TestUser')}}" stepKey="seeUserAsDirectRootChild"/>
+
+        <!-- Assert the new user does NOT appear misplaced under any child/team sub-node -->
+        <dontSeeElement selector="{{StorefrontCompanyStructureSection.nestedUnderChildNodeByName('HierarchyParent TestUser')}}" stepKey="dontSeeUserUnderChildTeam"/>
+
+        <!-- Open the new user's node and confirm the inherited role/job title matches the parent-level role assigned -->
+        <click selector="{{StorefrontCompanyStructureSection.nodeByName('HierarchyParent TestUser')}}" stepKey="clickNewUserNode"/>
+        <waitForPageLoad stepKey="waitForUserDetailPanel"/>
+        <grabTextFrom selector="{{StorefrontCompanyStructureSection.selectedUserRoleLabel}}" stepKey="grabAssignedRoleLabel"/>
+        <assertEquals stepKey="assertRoleInheritedCorrectly">
+            <expectedResult type="string">Administrator</expectedResult>
+            <actualResult type="variable">grabAssignedRoleLabel</actualResult>
+        </assertEquals>
+    </test>
+</tests>

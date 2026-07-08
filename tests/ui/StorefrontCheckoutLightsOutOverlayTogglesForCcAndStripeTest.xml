@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutLightsOutOverlayTogglesForCcAndStripeTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Lights-Out Privacy Overlay"/>
+            <title value="Lights-out blackout overlay activates and deactivates for Credit Card and Stripe payment sections"/>
+            <description value="REC-0263 / TI-0263 (decision=no_observation, no matched OBS). Verifies that entering the Credit Card or Stripe sensitive payment input section on checkout activates the lights-out blackout overlay, and exiting that section deactivates it, for both payment methods."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="lights_out"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$customer$$"/>
+            </actionGroup>
+        </before>
+
+        <!-- Add product to cart and go to checkout -->
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="amOnProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="{{StorefrontProductActionSection.addToCart}}" stepKey="clickAddToCart"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForAddToCart"/>
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Proceed through shipping step to reach payment step -->
+        <waitForElementVisible selector="#checkout-shipping-method-load" stepKey="waitForShippingMethods" time="60"/>
+        <waitForElementVisible selector="button.checkout-shipping-method-load .action.continue.primary" stepKey="waitForContinueButton" time="30"/>
+        <click selector="button.checkout-shipping-method-load .action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForPaymentStepLoad"/>
+        <waitForElementVisible selector="#checkout-payment-method-load" stepKey="waitForPaymentMethodList" time="60"/>
+
+        <!-- Ensure the lights-out overlay is not present before any sensitive section is entered -->
+        <dontSeeElement selector="#lights-out-overlay.active" stepKey="assertNoOverlayInitially"/>
+
+        <!-- Enter Credit Card payment section -->
+        <waitForElementVisible selector="input[name='payment[method]'][value='ccsave']" stepKey="waitForCcRadio" time="30"/>
+        <click selector="input[name='payment[method]'][value='ccsave']" stepKey="selectCcPaymentMethod"/>
+        <waitForElementVisible selector="#payment_form_ccsave" stepKey="waitForCcForm" time="30"/>
+        <click selector="#payment_form_ccsave input[name='payment[cc_number]']" stepKey="focusCcNumberField"/>
+
+        <!-- Assert blackout overlay activates for CC sensitive fields -->
+        <waitForElementVisible selector="#lights-out-overlay.active" stepKey="assertOverlayActiveForCc" time="15"/>
+        <dontSeeElement selector="#payment_form_ccsave input[name='payment[cc_number]']:not(.lights-out-masked)" stepKey="assertCcNumberFieldMaskedDuringBlackout"/>
+
+        <!-- Exit CC sensitive section -->
+        <click selector="body" stepKey="clickAwayFromCcFields"/>
+        <click selector="#checkout-payment-method-load" stepKey="clickPaymentContainerToBlur"/>
+        <waitForElementNotVisible selector="#lights-out-overlay.active" stepKey="assertOverlayDeactivatesAfterCc" time="15"/>
+
+        <!-- Switch to Stripe payment method -->
+        <waitForElementVisible selector="input[name='payment[method]'][value='stripe_payments']" stepKey="waitForStripeRadio" time="30"/>
+        <click selector="input[name='payment[method]'][value='stripe_payments']" stepKey="selectStripePaymentMethod"/>
+        <waitForElementVisible selector="#stripe-payments-form" stepKey="waitForStripeForm" time="30"/>
+        <click selector="#stripe-payments-form .stripe-card-number-element" stepKey="focusStripeCardField"/>
+
+        <!-- Assert blackout overlay activates for Stripe sensitive fields -->
+        <waitForElementVisible selector="#lights-out-overlay.active" stepKey="assertOverlayActiveForStripe" time="15"/>
+
+        <!-- Exit Stripe sensitive section -->
+        <click selector="body" stepKey="clickAwayFromStripeFields"/>
+        <click selector="#checkout-payment-method-load" stepKey="clickPaymentContainerToBlurStripe"/>
+        <waitForElementNotVisible selector="#lights-out-overlay.active" stepKey="assertOverlayDeactivatesAfterStripe" time="15"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+        </after>
+    </test>
+</tests>

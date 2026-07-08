@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PrintOrderPageLoadPerformanceTest">
+        <annotations>
+            <features value="Orders"/>
+            <stories value="Print Order Performance"/>
+            <title value="Print Order page loads within 2.1 seconds"/>
+            <description value="REC-0288 / TI-0288 (decision=no_observation): Verifies that clicking the Print Order hyperlink from the Order Summary page results in a print page whose navigation load time is &lt;= 2100ms on Magento 2.4.6-p9."/>
+            <severity value="MINOR"/>
+            <group value="orders"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="/customer/account/login/" stepKey="amOnCustomerLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+        </before>
+
+        <!-- Navigate to My Orders -->
+        <amOnPage url="/sales/order/history/" stepKey="amOnOrderHistoryPage"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryPage"/>
+        <seeElement selector="#my-orders-table" stepKey="seeOrdersTable"/>
+
+        <!-- Open the first order's Order Summary -->
+        <click selector="#my-orders-table tbody tr:first-child .action.view" stepKey="clickViewFirstOrder"/>
+        <waitForPageLoad stepKey="waitForOrderSummaryPage"/>
+        <seeElement selector="a.action.print" stepKey="seePrintOrderLink"/>
+
+        <!-- Grab the Print Order hyperlink target instead of relying on a new-tab context -->
+        <grabAttributeFrom selector="a.action.print" userInput="href" stepKey="grabPrintUrl"/>
+
+        <!-- Navigate directly to the print page and measure its own navigation timing -->
+        <amOnUrl url="{$grabPrintUrl}" stepKey="amOnPrintOrderPage"/>
+        <waitForPageLoad stepKey="waitForPrintOrderPage"/>
+        <seeElement selector="body" stepKey="seePrintOrderBodyRendered"/>
+
+        <executeJS function="return window.performance.timing.loadEventEnd - window.performance.timing.navigationStart;" stepKey="grabLoadTime"/>
+
+        <assertLessThanOrEqual stepKey="assertPrintOrderLoadTimeUnder2100ms">
+            <actualResult type="variable">grabLoadTime</actualResult>
+            <expectedResult type="const">2100</expectedResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnPage url="/customer/account/logout/" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMiniCartAddRemoveUpdateQuantityTest">
+        <annotations>
+            <stories value="Mini Cart Validation"/>
+            <title value="Mini cart reflects add, remove, and quantity update in real time and matches full cart"/>
+            <description value="REC-0042 / TI-0042 (decision: no_observation, no cited OBS ids). Verifies mini cart displays eligible products, removes items immediately with recalculated totals, updates quantity in real time, and stays consistent with the full cart page during the Stripe checkout flow."/>
+            <severity value="CRITICAL"/>
+            <group value="cart"/>
+            <group value="mini_cart"/>
+            <group value="stripe_flow"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProductOne"/>
+            <createData entity="SimpleProduct2" stepKey="createProductTwo">
+                <field key="sku">mini-cart-product-two</field>
+                <field key="name">Mini Cart Product Two</field>
+            </createData>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="{{CustomerEntityOne}}"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProductOne" stepKey="deleteProductOne"/>
+            <deleteData createDataKey="createProductTwo" stepKey="deleteProductTwo"/>
+            <actionGroup ref="StorefrontClearMiniCartActionGroup" stepKey="clearMiniCart"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Add first eligible product to mini cart via storefront product page -->
+        <amOnPage url="$$createProductOne.sku$$.html" stepKey="amOnProductOnePage"/>
+        <waitForPageLoad stepKey="waitForProductOnePage"/>
+        <click selector="{{StorefrontProductPageSection.AddToCart}}" stepKey="addProductOneToCart"/>
+        <waitForElementVisible selector="{{StorefrontMinicartSection.SuccessMsg}}" stepKey="waitForSuccessMsgOne"/>
+        <waitForElementVisible selector="{{StorefrontMinicartSection.CartIcon}}" stepKey="waitForCartIconOne"/>
+        <see selector="{{StorefrontMinicartSection.CartIcon}}" userInput="1" stepKey="seeCountOneAfterFirstAdd"/>
+
+        <!-- Add second eligible product to mini cart -->
+        <amOnPage url="$$createProductTwo.sku$$.html" stepKey="amOnProductTwoPage"/>
+        <waitForPageLoad stepKey="waitForProductTwoPage"/>
+        <click selector="{{StorefrontProductPageSection.AddToCart}}" stepKey="addProductTwoToCart"/>
+        <waitForElementVisible selector="{{StorefrontMinicartSection.SuccessMsg}}" stepKey="waitForSuccessMsgTwo"/>
+        <see selector="{{StorefrontMinicartSection.CartIcon}}" userInput="2" stepKey="seeCountTwoAfterSecondAdd"/>
+
+        <!-- Open mini cart and confirm both eligible products are listed -->
+        <click selector="{{StorefrontMinicartSection.MiniCartIconLink}}" stepKey="openMiniCartAfterAdds"/>
+        <waitForElementVisible selector="{{StorefrontMinicartSection.CloseMinicart}}" stepKey="waitForMiniCartOpenAfterAdds"/>
+        <see selector="{{StorefrontMinicartSection.ProductLinkByName('$$createProductOne.name$$')}}" userInput="$$createProductOne.name$$" stepKey="seeProductOneInMiniCart"/>
+        <see selector="{{StorefrontMinicartSection.ProductLinkByName('$$createProductTwo.name$$')}}" userInput="$$createProductTwo.name$$" stepKey="seeProductTwoInMiniCart"/>
+        <grabTextContent selector="{{StorefrontMinicartSection.SubtotalPrice}}" stepKey="grabSubtotalBeforeRemove"/>
+
+        <!-- Remove one item and verify immediate recalculation -->
+        <click selector="{{StorefrontMinicartSection.ProductRemoveByName('$$createProductTwo.name$$')}}" stepKey="removeProductTwo"/>
+        <waitForElementNotVisible selector="{{StorefrontMinicartSection.ProductLinkByName('$$createProductTwo.name$$')}}" stepKey="waitForProductTwoRemoved"/>
+        <dontSee selector="{{StorefrontMinicartSection.ProductLinkByName('$$createProductTwo.name$$')}}" userInput="$$createProductTwo.name$$" stepKey="dontSeeProductTwoAfterRemove"/>
+        <see selector="{{StorefrontMinicartSection.CartIcon}}" userInput="1" stepKey="seeCountOneAfterRemove"/>
+        <grabTextContent selector="{{StorefrontMinicartSection.SubtotalPrice}}" stepKey="grabSubtotalAfterRemove"/>
+        <assertNotEquals stepKey="assertSubtotalChangedAfterRemove">
+            <actualResult type="variable">grabSubtotalAfterRemove</actualResult>
+            <expectedResult type="variable">grabSubtotalBeforeRemove</expectedResult>
+        </assertNotEquals>
+
+        <!-- Update quantity of remaining item and verify real-time recalculation -->
+        <fillField selector="{{StorefrontMinicartSection.ProductQuantityByName('$$createProductOne.name$$')}}" userInput="3" stepKey="updateProductOneQuantity"/>
+        <click selector="{{StorefrontMinicartSection.UpdateCartQtyByName('$$createProductOne.name$$')}}" stepKey="clickUpdateQty"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForQtyUpdateMask"/>
+        <see selector="{{StorefrontMinicartSection.CartIcon}}" userInput="3" stepKey="seeCountThreeAfterQtyUpdate"/>
+        <grabTextContent selector="{{StorefrontMinicartSection.SubtotalPrice}}" stepKey="grabSubtotalAfterQtyUpdate"/>
+        <assertNotEquals stepKey="assertSubtotalChangedAfterQtyUpdate">
+            <actualResult type="variable">grabSubtotalAfterQtyUpdate</actualResult>
+            <expectedResult type="variable">grabSubtotalAfterRemove</expectedResult>
+        </assertNotEquals>
+
+        <!-- Verify full cart page matches mini cart state -->
+        <amOnPage url="{{StorefrontCartPage.url}}" stepKey="goToFullCartPage"/>
+        <waitForPageLoad stepKey="waitForFullCartPageLoad"/>
+        <see selector="{{StorefrontCartProductSection.ProductQuantityByRowNum('1')}}" userInput="3" stepKey="seeQtyOnFullCartPage"/>
+        <dontSee selector="{{StorefrontCartProductSection.ProductLinkByName('$$createProductTwo.name$$')}}" userInput="$$createProductTwo.name$$" stepKey="dontSeeRemovedProductOnFullCartPage"/>
+        <grabTextContent selector="{{StorefrontCartPageSection.CartSubtotal}}" stepKey="grabFullCartSubtotal"/>
+        <assertEquals stepKey="assertMiniCartMatchesFullCartSubtotal">
+            <actualResult type="variable">grabFullCartSubtotal</actualResult>
+            <expectedResult type="variable">grabSubtotalAfterQtyUpdate</expectedResult>
+        </assertEquals>
+    </test>
+</tests>

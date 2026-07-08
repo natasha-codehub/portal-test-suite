@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPageHttpsSecureTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Checkout Security"/>
+            <title value="Checkout page is served over HTTPS with a secure connection and no mixed content"/>
+            <description value="REC-0178/TI-0178 (decision=no_observation, no cited OBS ids): verifies the checkout page URL scheme is https, and the rendered page source contains no insecure (http://) resource references that would trigger mixed-content browser warnings."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="security"/>
+        </annotations>
+
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+        </after>
+
+        <!-- Navigate to the product page and add it to the cart so checkout is reachable -->
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="amOnProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="{{StorefrontProductActionSection.addToCart}}" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart" time="30"/>
+
+        <!-- Navigate to checkout -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage" time="30"/>
+
+        <!-- Assert the checkout URL scheme is https:// -->
+        <seeInCurrentUrl url="https://" stepKey="seeHttpsInUrl"/>
+        <grabFromCurrentUrl stepKey="grabCheckoutUrl"/>
+        <assertRegExp stepKey="assertHttpsScheme">
+            <actualResult type="variable">grabCheckoutUrl</actualResult>
+            <expectedResult type="string">/^https:\/\//</expectedResult>
+        </assertRegExp>
+
+        <!-- Assert no mixed-content (insecure http://) resource references are rendered on the checkout page -->
+        <dontSeeInSource userInput="src=&quot;http://" stepKey="dontSeeInsecureSrc"/>
+        <dontSeeInSource userInput="href=&quot;http://" stepKey="dontSeeInsecureHref"/>
+        <dontSeeInSource userInput="http://schema.org" stepKey="dontSeeInsecureSchemaRef"/>
+    </test>
+</tests>

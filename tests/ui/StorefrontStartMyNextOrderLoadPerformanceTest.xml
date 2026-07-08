@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStartMyNextOrderLoadPerformanceTest">
+        <annotations>
+            <stories value="Dashboard - Start My Next Order"/>
+            <title value="Start My Next Order CTA loads and becomes interactive within 3.5 seconds"/>
+            <description value="REC-0284 / TI-0284 (decision: no_observation, no cited OBS ids - no matching production log evidence). Verifies that clicking the 'Start My Next Order' secondary button on the customer Dashboard results in the Next Order page/workflow fully rendering and becoming interactive within a 3.5 second (3500ms) performance threshold on the EspriGas portal (Magento 2.4.6-p9)."/>
+            <severity value="MAJOR"/>
+            <group value="orders"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$customerWithNextOrder$$"/>
+            </actionGroup>
+            <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Preconditions from TI-0284: onboarded customer with a configured next order schedule, Next Order By section visible with Secondary 'Start My Next Order' button -->
+        <waitForElementVisible selector="{{StorefrontDashboardNextOrderSection.startNextOrderButton}}" time="30" stepKey="waitForCtaVisible"/>
+        <seeElement selector="{{StorefrontDashboardNextOrderSection.startNextOrderButton}}" stepKey="seeCta"/>
+
+        <!-- Mark the click start time on the window object before clicking the CTA -->
+        <executeJS function="window.__v7NextOrderStart = performance.now(); return window.__v7NextOrderStart;" stepKey="markStartTime"/>
+
+        <click selector="{{StorefrontDashboardNextOrderSection.startNextOrderButton}}" stepKey="clickStartMyNextOrder"/>
+        <waitForPageLoad time="30" stepKey="waitForNextOrderPageLoad"/>
+
+        <!-- Assert the Next Order page/workflow is fully rendered and interactive -->
+        <waitForElementVisible selector="{{StorefrontNextOrderPage.heading}}" time="10" stepKey="waitForNextOrderHeading"/>
+        <seeElement selector="{{StorefrontNextOrderPage.heading}}" stepKey="seeNextOrderHeading"/>
+        <dontSeeElement selector="{{StorefrontNextOrderPage.loadingMask}}" stepKey="assertNoLoadingMaskRemains"/>
+
+        <!-- Compute elapsed ms from click to fully-loaded state -->
+        <executeJS function="return performance.now() - window.__v7NextOrderStart;" stepKey="grabElapsedTime"/>
+
+        <assertLessThanOrEqual stepKey="assertLoadWithinThreshold">
+            <actualResult type="variable">grabElapsedTime</actualResult>
+            <expectedResult type="const">3500</expectedResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0133 | intent_id: TI-0133 | decision: no_observation | cited OBS: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontRequestNewLocationGoodsReceivingHoursValidationTest">
+        <annotations>
+            <stories value="Onboarding - Request New Location"/>
+            <title value="Goods Receiving Hours section validation on Request New Location form"/>
+            <description value="Verifies default blank state, blank-hours error, sub-4-hour-window error, valid-window error clearing, no-day-selected error, and uncheck-clears-error behavior for the Goods Receiving Hours section (REC-0133 / TI-0133)."/>
+            <severity value="CRITICAL"/>
+            <group value="location"/>
+            <group value="onboarding"/>
+        </annotations>
+
+        <!-- Login to storefront -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickLoginSubmit"/>
+        <waitForPageLoad stepKey="waitForLoginRedirect"/>
+
+        <!-- Navigate to Request New Location page (Onboarding 1st tab) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}locationaccount/order/index" stepKey="amOnRequestNewLocationPage"/>
+        <waitForPageLoad stepKey="waitForRequestNewLocationPage"/>
+        <waitForElementVisible selector=".goods-receiving-hours" stepKey="waitForHoursSection"/>
+
+        <!-- 1) Default state: all day checkboxes unchecked, all hour fields blank -->
+        <dontSeeCheckboxIsChecked selector="input[name='business_hours[monday][enabled]']" stepKey="seeMondayUnchecked"/>
+        <grabValueFrom selector="input[name='business_hours[monday][from]']" stepKey="grabMondayFromDefault"/>
+        <assertEmpty stepKey="assertMondayFromEmptyDefault" expected="" actual="$grabMondayFromDefault"/>
+        <grabValueFrom selector="input[name='business_hours[monday][to]']" stepKey="grabMondayToDefault"/>
+        <assertEmpty stepKey="assertMondayToEmptyDefault" expected="" actual="$grabMondayToDefault"/>
+
+        <!-- 2) Select a day, leave hours blank -> validation error: hours cannot be blank -->
+        <checkOption selector="input[name='business_hours[monday][enabled]']" stepKey="checkMonday"/>
+        <click selector="button.goods-receiving-hours-submit" stepKey="clickSubmitBlankHours"/>
+        <waitForElementVisible selector=".day-row-monday .mage-error" stepKey="waitBlankHoursError"/>
+        <see selector=".day-row-monday .mage-error" userInput="Hours cannot be blank" stepKey="seeBlankHoursError"/>
+
+        <!-- 3) Sub-4-hour window -> validation error: minimum 4-hour window required -->
+        <fillField selector="input[name='business_hours[monday][from]']" userInput="09:00" stepKey="fillMondayFromShort"/>
+        <fillField selector="input[name='business_hours[monday][to]']" userInput="11:00" stepKey="fillMondayToShort"/>
+        <click selector="button.goods-receiving-hours-submit" stepKey="clickSubmitShortWindow"/>
+        <waitForElementVisible selector=".day-row-monday .mage-error" stepKey="waitShortWindowError"/>
+        <see selector=".day-row-monday .mage-error" userInput="minimum 4-hour window" stepKey="seeShortWindowError"/>
+
+        <!-- 4) Valid 4+ hour window -> error clears, form allowed to submit -->
+        <fillField selector="input[name='business_hours[monday][from]']" userInput="08:00" stepKey="fillMondayFromValid"/>
+        <fillField selector="input[name='business_hours[monday][to]']" userInput="12:00" stepKey="fillMondayToValid"/>
+        <click selector="button.goods-receiving-hours-submit" stepKey="clickSubmitValidWindow"/>
+        <dontSeeElement selector=".day-row-monday .mage-error" stepKey="dontSeeErrorAfterValidWindow"/>
+
+        <!-- 5) No day selected at all -> validation error: at least one day must be selected -->
+        <uncheckOption selector="input[name='business_hours[monday][enabled]']" stepKey="uncheckMondayForNoDayScenario"/>
+        <click selector="button.goods-receiving-hours-submit" stepKey="clickSubmitNoDay"/>
+        <waitForElementVisible selector=".goods-receiving-hours .mage-error.no-day-selected" stepKey="waitNoDayError"/>
+        <see selector=".goods-receiving-hours .mage-error.no-day-selected" userInput="at least one day" stepKey="seeNoDayError"/>
+
+        <!-- 6) Uncheck a previously selected day clears its validation error -->
+        <checkOption selector="input[name='business_hours[tuesday][enabled]']" stepKey="checkTuesday"/>
+        <click selector="button.goods-receiving-hours-submit" stepKey="clickSubmitTuesdayBlank"/>
+        <waitForElementVisible selector=".day-row-tuesday .mage-error" stepKey="waitTuesdayBlankError"/>
+        <uncheckOption selector="input[name='business_hours[tuesday][enabled]']" stepKey="uncheckTuesday"/>
+        <dontSeeElement selector=".day-row-tuesday .mage-error" stepKey="dontSeeTuesdayErrorAfterUncheck"/>
+    </test>
+</tests>

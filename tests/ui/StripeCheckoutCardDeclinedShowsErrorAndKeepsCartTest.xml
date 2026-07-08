@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripeCheckoutCardDeclinedShowsErrorAndKeepsCartTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe payment decline handling"/>
+            <title value="Declined Stripe card shows user-facing error, order is not created, cart remains intact"/>
+            <description value="REC-0182 / TI-0182 (decision=agree, OBS-0006, OBS-0007, OBS-0013, OBS-0017, OBS-0020, OBS-0021, OBS-0022, OBS-0033, OBS-0034, OBS-0038): Submits checkout with Stripe test card 4000000000000002 which triggers a CardException in StripeIntegration/Payments/Model/PaymentElement.php; asserts the portal surfaces a clear decline message, does not confirm/create an order, and preserves the cart contents so the customer can retry."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+
+            <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+                <argument name="product" value="$$createProduct$$"/>
+            </actionGroup>
+        </before>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Proceed through shipping step with default/valid data already on file for the customer -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForShippingNext"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextOnShipping"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad"/>
+
+        <!-- Select the Stripe payment method radio button -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentMethodRadio('stripe_payments')}}" stepKey="waitForStripeRadio"/>
+        <click selector="{{CheckoutPaymentSection.paymentMethodRadio('stripe_payments')}}" stepKey="selectStripePaymentMethod"/>
+        <waitForElementVisible selector="#stripe-payment-element iframe" stepKey="waitForStripeCardIframe"/>
+
+        <!-- Enter the Stripe generic-decline test card into the Stripe Elements iframe -->
+        <switchToIFrame selector="#stripe-payment-element iframe" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='number']" userInput="4000000000000002" stepKey="fillDeclinedCardNumber"/>
+        <fillField selector="input[name='expiry']" userInput="1230" stepKey="fillCardExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCardCvc"/>
+        <fillField selector="input[name='postalCode']" userInput="90210" stepKey="fillCardPostalCode"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+
+        <!-- Attempt to place the order -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="waitForPlaceOrderButton"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="30" stepKey="waitForDeclineResponse"/>
+
+        <!-- Assert the user-facing decline message is shown (matches OBS-0013 wording) -->
+        <see selector="{{CheckoutPaymentSection.messageError}}" userInput="Your card was declined." stepKey="seeCardDeclinedMessage"/>
+
+        <!-- Assert the order was NOT created / confirmed -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Thank you for your order" stepKey="dontSeeThankYouMessage"/>
+
+        <!-- Assert the customer remains on the payment step and can retry -->
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="seePlaceOrderButtonStillPresent"/>
+
+        <!-- Assert the cart still contains the product (never purchased / not emptied) -->
+        <amOnPage url="{{StorefrontCartPage.url}}" stepKey="goToCartAfterDecline"/>
+        <waitForPageLoad stepKey="waitForCartPageLoad"/>
+        <see selector="{{StorefrontCheckoutCartProductSection.ProductNameByRowNum('1')}}" userInput="$$createProduct.name$$" stepKey="seeProductStillInCart"/>
+
+        <after>
+            <actionGroup ref="StorefrontClearCheckoutCartActionGroup" stepKey="clearCartAfterTest"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

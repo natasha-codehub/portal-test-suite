@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyUsersAddNewUserTabPerformanceTest">
+        <annotations>
+            <features value="Users"/>
+            <stories value="My Users page - Add a New User tab"/>
+            <title value="Add a New User tab renders and becomes interactive within 0.8s"/>
+            <description value="REC-0293 / TI-0293 (decision=no_observation): verifies that on the My Users page, clicking the 'Add a New User' action tab renders its form and becomes interactive within 800ms, confirming no performance regression after the Magento 2.4.6-p9 upgrade. No production log observations matched this behavior (users feature area / My Users page), so this test asserts the reconciled expected behavior directly against the rendered UI."/>
+            <severity value="MINOR"/>
+            <group value="users"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForCustomerAccountLoad"/>
+        </before>
+
+        <!-- Navigate to My Users page via the account navigation -->
+        <click selector="//a[contains(normalize-space(text()), 'My Users')]" stepKey="clickMyUsersNavLink"/>
+        <waitForPageLoad stepKey="waitForMyUsersPageLoad"/>
+        <seeElement selector="//a[contains(normalize-space(text()), 'Add a New User')] | //button[contains(normalize-space(text()), 'Add a New User')]" stepKey="seeAddNewUserTabControl"/>
+
+        <!-- Capture start time immediately before triggering the tab render -->
+        <executeJS function="return window.performance.now();" stepKey="grabStartTime"/>
+
+        <click selector="//a[contains(normalize-space(text()), 'Add a New User')] | //button[contains(normalize-space(text()), 'Add a New User')]" stepKey="clickAddNewUserTab"/>
+
+        <!-- Wait for the tab's form content to become visible/interactive -->
+        <waitForElementVisible selector="//form[.//label[contains(normalize-space(text()), 'First Name')] or contains(@id,'add-user') or contains(@class,'add-user')]" time="5" stepKey="waitForAddUserFormVisible"/>
+        <seeElement selector="//form[.//label[contains(normalize-space(text()), 'First Name')] or contains(@id,'add-user') or contains(@class,'add-user')]" stepKey="seeAddUserFormRendered"/>
+
+        <!-- Capture end time right after the form is confirmed visible/interactive -->
+        <executeJS function="return window.performance.now();" stepKey="grabEndTime"/>
+
+        <!-- Compute elapsed render/interactivity time in milliseconds -->
+        <executeJS function="return {$grabEndTime} - {$grabStartTime};" stepKey="grabElapsedMs"/>
+
+        <assertLessThanOrEqual stepKey="assertRenderWithinThreshold">
+            <expectedResult type="int">800</expectedResult>
+            <actualResult type="variable">grabElapsedMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

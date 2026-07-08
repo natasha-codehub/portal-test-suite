@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0161 | intent_id: TI-0161 | decision: no_observation | cited OBS: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyOrdersPageLoadAndAccessScopeTest">
+        <annotations>
+            <stories value="My Orders"/>
+            <title value="My Orders page loads and displays orders by user access scope"/>
+            <description value="REC-0161/TI-0161: Verifies My Orders page loads without errors for a logged-in portal user (Primary or Sub-user), and shows either the order history grid scoped to the user's access level or the empty-state message 'You haven't placed any orders yet' when no orders exist."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="my_orders"/>
+            <group value="smoke"/>
+        </annotations>
+
+        <!-- Log in as the configured primary portal test user -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickLogin"/>
+        <waitForPageLoad stepKey="waitForLoginRedirect"/>
+
+        <!-- Sanity check: login succeeded (no error message on account page) -->
+        <dontSeeElement selector=".message-error" stepKey="dontSeeLoginError"/>
+
+        <!-- Navigate to the storefront My Orders page -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="amOnMyOrdersPage"/>
+        <waitForPageLoad stepKey="waitForMyOrdersPage"/>
+
+        <!-- Assert page loaded successfully without errors -->
+        <dontSeeElement selector=".message-error" stepKey="dontSeeOrdersPageError"/>
+        <dontSee userInput="Fatal error" stepKey="dontSeeFatalError"/>
+        <dontSee userInput="exception occurred" stepKey="dontSeeExceptionText"/>
+        <seeElement selector=".page-title" stepKey="seePageTitle"/>
+        <see selector=".page-title" userInput="Orders" stepKey="seeOrdersTitleText"/>
+
+        <!-- Determine whether the order grid or the empty-state message is rendered -->
+        <executeJS function="return document.querySelector('.table-order-items, .order-products-toolbar') !== null;" stepKey="checkOrderGridPresent"/>
+
+        <conditionalClick selector="body" dependentSelector="body" visible="true" stepKey="noopConditionalPlaceholder"/>
+
+        <!-- Case A: orders exist for this user's access scope -> grid is rendered with at least one row -->
+        <if stepKey="ifOrderGridPresent">
+            <condition>{$checkOrderGridPresent}</condition>
+            <then>
+                <seeElement selector=".table-order-items tbody tr" stepKey="seeAtLeastOneOrderRow"/>
+            </then>
+            <else>
+                <!-- Case B: no orders for this user's scope -> exact empty-state message must be shown -->
+                <see userInput="You haven't placed any orders yet" stepKey="seeEmptyStateMessage"/>
+            </else>
+        </if>
+    </test>
+</tests>

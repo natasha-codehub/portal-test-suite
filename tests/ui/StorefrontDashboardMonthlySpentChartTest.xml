@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardMonthlySpentChartTest">
+        <annotations>
+            <stories value="Customer Dashboard"/>
+            <title value="Monthly Spent widget renders a graphical chart when order history exists"/>
+            <description value="REC-0119 / TI-0119 (decision: no_observation): Verifies that the Dashboard Monthly Spent section shows a graphical chart for an onboarded customer with order history, per the reconciled expected behavior. No cited OBS ids (matched_observations is empty)."/>
+            <severity value="MAJOR"/>
+            <group value="account-services"/>
+            <group value="dashboard"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForAccountAfterLogin"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <see selector="{{StorefrontCustomerDashboardMainSection.sectionHeader}}" userInput="My Dashboard" stepKey="seeDashboardHeader"/>
+
+        <!-- Locate the Monthly Spent section by its visible heading text -->
+        <waitForElementVisible selector="//*[contains(translate(text(),'MONTHLYSPENT','monthlyspent'),'monthly spent')]" stepKey="waitForMonthlySpentHeading" time="30"/>
+        <seeElement selector="//*[contains(translate(text(),'MONTHLYSPENT','monthlyspent'),'monthly spent')]" stepKey="seeMonthlySpentHeading"/>
+
+        <!-- The graphical chart is rendered as either a canvas or an svg element within/near that heading's containing block -->
+        <executeJS function="return (function(){ var xp=&quot;//*[contains(translate(text(),'MONTHLYSPENT','monthlyspent'),'monthly spent')]&quot;; var node=document.evaluate(xp, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue; if(!node){return 'no-heading';} var container=node.closest('div,section') || node.parentElement; var hasChart = container ? (container.querySelector('canvas,svg') !== null) : false; return hasChart ? 'chart-present' : 'chart-absent'; })();" stepKey="detectChartElement"/>
+        <assertEquals stepKey="assertChartRendered">
+            <expectedResult type="string">chart-present</expectedResult>
+            <actualResult type="variable">detectChartElement</actualResult>
+        </assertEquals>
+    </test>
+</tests>

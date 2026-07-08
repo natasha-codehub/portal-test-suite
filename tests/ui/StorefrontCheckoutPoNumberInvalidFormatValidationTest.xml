@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPoNumberInvalidFormatValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Number Field Validation"/>
+            <title value="PO number with special characters violating ###-XXX format shows validation error and blocks submission"/>
+            <description value="REC-0257 / TI-0257 (decision=no_observation, no cited OBS ids). Verifies that a PO number containing special characters (123-$%&amp;) that does not match the required ###-XXX format triggers a visible validation error message and the checkout form cannot be submitted until a valid PO number is provided."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0257"/>
+            <group value="checkout"/>
+            <group value="boundary_negative"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the approved primary test user so the PO entry step is reachable during checkout -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+
+            <!-- Navigate directly to checkout where the PO number field is presented -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="amOnCheckoutPage"/>
+            <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        </before>
+
+        <!-- Enter a PO number containing special characters that violate the required ###-XXX format -->
+        <fillField selector="input[name='po_number']" userInput="123-$%&amp;" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Move focus away / attempt to proceed to trigger validation -->
+        <click selector="body" stepKey="clickAwayToTriggerBlur"/>
+        <waitForPageLoad stepKey="waitAfterBlur"/>
+
+        <!-- A validation error message indicating the required ###-XXX format must be visible -->
+        <seeElement selector="input[name='po_number'].mage-error, input[name='po_number'][aria-invalid='true']" stepKey="seeFieldMarkedInvalid"/>
+        <see selector=".field-error, .mage-error, [data-bind*='po_number'] .error" userInput="###-XXX" stepKey="seeFormatValidationMessage"/>
+
+        <!-- Attempt to submit / place order and confirm the form does not proceed past checkout -->
+        <click selector="button.action.checkout, button.action.primary.checkout" stepKey="attemptPlaceOrder"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt"/>
+
+        <!-- Still on checkout, order was not placed -->
+        <seeCurrentUrlEquals url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="assertStillOnCheckout"/>
+        <dontSee selector=".page-title" userInput="Thank you for your order" stepKey="assertOrderNotPlaced"/>
+        <seeElement selector="input[name='po_number'].mage-error, input[name='po_number'][aria-invalid='true']" stepKey="assertFieldStillInvalidAfterSubmitAttempt"/>
+    </test>
+</tests>

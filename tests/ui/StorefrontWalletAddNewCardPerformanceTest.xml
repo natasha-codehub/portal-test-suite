@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontWalletAddNewCardPerformanceTest">
+        <annotations>
+            <features value="Wallet"/>
+            <stories value="Add new card performance"/>
+            <title value="Adding a new card in My Wallet completes within 1.7 seconds"/>
+            <description value="REC-0296 / TI-0296 (decision=no_observation, no matched OBS): Verifies that from clicking the 'Add' CTA on the My Wallet page to the new card being displayed in the wallet list, the elapsed time is &lt;= 1700ms and no lag/timeout indicator is shown."/>
+            <severity value="MINOR"/>
+            <testCaseId value="REC-0296"/>
+            <group value="wallet"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountLoginFormSubmit}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInComplete"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Preconditions: user is on My Wallet page, at least one existing card is already displayed -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}wallet" stepKey="goToWalletPage"/>
+        <waitForPageLoad stepKey="waitForWalletPage"/>
+        <waitForElementVisible selector="//button[contains(normalize-space(.), 'Add')]" time="10" stepKey="waitForAddCta"/>
+        <seeElement selector=".wallet-card-list .wallet-card, .payment-methods-list .payment-method-item" stepKey="seeExistingCard"/>
+
+        <!-- Record start timestamp immediately before initiating the add-card action -->
+        <executeJS function="return Date.now();" stepKey="grabStartTime"/>
+
+        <!-- Trigger the Add new card flow -->
+        <click selector="//button[contains(normalize-space(.), 'Add')]" stepKey="clickAddCard"/>
+        <waitForPageLoad stepKey="waitForAddCardModal"/>
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" time="10" stepKey="waitForCardIframe"/>
+
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToCardFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpDate"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+
+        <click selector="//button[contains(normalize-space(.), 'Save') or contains(normalize-space(.), 'Add card')]" stepKey="submitAddCard"/>
+
+        <!-- Wait for the new card to appear in the wallet list, then record end timestamp -->
+        <waitForElementVisible selector=".wallet-card-list .wallet-card:last-child, .payment-methods-list .payment-method-item:last-child" time="5" stepKey="waitForNewCardVisible"/>
+        <executeJS function="return Date.now();" stepKey="grabEndTime"/>
+
+        <!-- No error/timeout indicator should be shown -->
+        <dontSeeElement selector=".message-error, .field-error, .loading-mask" stepKey="dontSeeErrorOrTimeout"/>
+
+        <!-- Compute elapsed milliseconds and assert against the 1.7s threshold -->
+        <executeJS function="return {$grabEndTime} - {$grabStartTime};" stepKey="computeElapsedMs"/>
+        <assertLessThanOrEqual stepKey="assertWithinThreshold">
+            <expectedResult type="int">1700</expectedResult>
+            <actualResult type="variable">computeElapsedMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

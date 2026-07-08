@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyBusinessInfoTabPerformanceTest">
+        <annotations>
+            <stories value="My Business Info Tab"/>
+            <title value="My Business Info tab redirects and loads within 4.1 seconds with three populated sections"/>
+            <description value="REC-0294 / TI-0294 (decision=no_observation, no matched OBS ids): Verifies that after login, navigating to the 'My Business Info' tab redirects/loads within 4.1s (per Navigation Timing API) and that the tab displays business information across exactly three distinct sections."/>
+            <severity value="MINOR"/>
+            <group value="profile"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+            <seeElement selector=".page-title" stepKey="seeAccountDashboardLoaded"/>
+        </before>
+
+        <!-- Navigate to the My Business Info tab and let the Navigation Timing API record the load -->
+        <amOnPage url="company/accountinformation" stepKey="navigateToMyBusinessInfoTab"/>
+        <waitForPageLoad stepKey="waitForMyBusinessInfoTabLoad"/>
+
+        <!-- Assert redirect/load time via the browser Navigation Timing API (in milliseconds) -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="grabLoadDurationMs"/>
+        <assertLessThanOrEqual stepKey="assertLoadDurationWithinThreshold">
+            <actualResult type="variable">grabLoadDurationMs</actualResult>
+            <expectedResult type="int">4100</expectedResult>
+        </assertLessThanOrEqual>
+
+        <!-- Assert the tab heading is present -->
+        <see selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" userInput="Business" stepKey="seeBusinessInfoNavHighlighted"/>
+
+        <!-- Assert exactly three distinct, populated business-info sections are rendered -->
+        <executeJS function="return document.querySelectorAll('.block.business-info, .business-info-section, [data-section=\'business-info\']').length;" stepKey="grabSectionCount"/>
+        <assertEquals stepKey="assertThreeSectionsPresent">
+            <actualResult type="variable">grabSectionCount</actualResult>
+            <expectedResult type="int">3</expectedResult>
+        </assertEquals>
+
+        <executeJS function="return Array.from(document.querySelectorAll('.block.business-info, .business-info-section, [data-section=\'business-info\']')).every(function(el){ return el.textContent.trim().length > 0; });" stepKey="grabSectionsPopulated"/>
+        <assertEquals stepKey="assertAllThreeSectionsHaveContent">
+            <actualResult type="variable">grabSectionsPopulated</actualResult>
+            <expectedResult type="boolean">true</expectedResult>
+        </assertEquals>
+
+        <after>
+            <amOnPage url="customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

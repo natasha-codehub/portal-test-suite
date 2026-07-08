@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminResetTermsClearsAccountAcceptanceTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Reset Terms"/>
+            <title value="Admin Reset Terms clears account acceptance and forces re-acceptance on storefront"/>
+            <description value="REC-0066 / TI-0066 (decision=no_observation, no cited OBS ids - no matching production log evidence found). Verifies that triggering the 'Reset Terms' action for a company account clears its Terms &amp; Conditions / payment terms acceptance state in the admin panel and that the storefront user is required to re-accept terms on the next relevant interaction (checkout)."/>
+            <severity value="MAJOR"/>
+            <group value="account-services"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAdmin"/>
+        </after>
+
+        <!-- Navigate to the company account grid and open the target company account -->
+        <amOnPage url="{{AdminCompanyGridPage.url}}" stepKey="goToCompanyGrid"/>
+        <waitForPageLoad stepKey="waitForGridLoad"/>
+        <fillField selector="input[name='fulltext']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="searchCompanyByEmail"/>
+        <click selector="button[title='Search']" stepKey="clickSearch"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <click selector="tbody tr:nth-child(1) td.col-name a" stepKey="openCompanyAccount"/>
+        <waitForPageLoad stepKey="waitForCompanyEditLoad"/>
+
+        <!-- Confirm the account currently shows Terms as accepted before reset -->
+        <see selector="{{AdminCompanyAccountTermsStatusSection.statusField}}" userInput="Accepted" stepKey="seeTermsAcceptedBeforeReset"/>
+
+        <!-- Trigger the Reset Terms action -->
+        <click selector="{{AdminCompanyAccountTermsStatusSection.resetTermsButton}}" stepKey="clickResetTerms"/>
+        <waitForElementVisible selector="{{AdminConfirmationModalSection.content}}" stepKey="waitForConfirmModal"/>
+        <click selector="{{AdminConfirmationModalSection.ok}}" stepKey="confirmResetTerms"/>
+        <waitForPageLoad stepKey="waitForResetToProcess"/>
+
+        <!-- Assert success message and cleared status reflected on the admin record -->
+        <see selector="{{AdminMessagesSection.success}}" userInput="Terms have been reset successfully." stepKey="seeResetSuccessMessage"/>
+        <see selector="{{AdminCompanyAccountTermsStatusSection.statusField}}" userInput="Not Accepted" stepKey="seeTermsClearedAfterReset"/>
+        <dontSee selector="{{AdminCompanyAccountTermsStatusSection.statusField}}" userInput="Accepted" stepKey="dontSeeOldAcceptedStatus"/>
+
+        <!-- Verify storefront: the primary user of this account must re-accept terms on next checkout -->
+        <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAnyStorefrontSession"/>
+        <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="goToStorefrontLogin"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="{{StorefrontCustomerLoginFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- The checkout agreements / terms acceptance checkbox must be present and unchecked, forcing re-acceptance -->
+        <seeElement selector="{{CheckoutAgreementsSection.agreementCheckbox}}" stepKey="seeTermsCheckboxPresentAgain"/>
+        <assertElementNotContainsAttribute stepKey="assertCheckboxUnchecked">
+            <argument name="selector" value="{{CheckoutAgreementsSection.agreementCheckbox}}"/>
+            <argument name="attribute" value="checked"/>
+            <argument name="value" value="checked"/>
+        </assertElementNotContainsAttribute>
+    </test>
+</tests>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontLoginRedirectDashboardLoadTimeTest">
+        <annotations>
+            <features value="Login"/>
+            <stories value="Dashboard performance after login redirect"/>
+            <title value="Dashboard loads within 1.5 seconds after login/Forgot Password redirect"/>
+            <description value="REC-0282 / TI-0282 (decision=no_observation, no cited OBS ids matched): after a valid-credential login redirects the user to the customer Dashboard, the page must fully load within 1.5 seconds, with no performance degradation on the landing page."/>
+            <severity value="MINOR"/>
+            <group value="login"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <!-- Submit valid credentials -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickLoginButton"/>
+
+        <!-- Wait for the redirect to the Dashboard to complete -->
+        <waitForPageLoad time="30" stepKey="waitForDashboardRedirect"/>
+        <seeInCurrentUrl url="customer/account" stepKey="assertOnDashboardUrl"/>
+        <see selector="{{StorefrontCustomerDashboardAccountInformationSection.title}}" userInput="Account Information" stepKey="assertDashboardVisible"/>
+
+        <!-- Measure Dashboard load time via the Navigation Timing API -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="grabDashboardLoadTimeMs"/>
+
+        <!-- Assert the reconciled 1.5 second (1500ms) threshold -->
+        <assertLessThanOrEqual stepKey="assertDashboardLoadsWithinThreshold">
+            <actualResult type="variable">grabDashboardLoadTimeMs</actualResult>
+            <expectedResult type="const">1500</expectedResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutPageLoad"/>
+        </after>
+    </test>
+</tests>

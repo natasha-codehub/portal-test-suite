@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingGoodsReceivingHoursValidationTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Goods Receiving Hours validation"/>
+            <title value="Onboarding 1st tab - Goods Receiving Hours validation rules"/>
+            <description value="Verifies REC-0132 / TI-0132: default blank state, blank-hours error, sub-4-hour window error, 4h+ window success, no-day-selected error, and error clearing on uncheck for the Goods Receiving Hours section on the Onboarding 1st tab."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+
+        <!-- REC-0132 / TI-0132: no cited observations (decision=no_observation) -->
+
+        <arguments>
+            <argument name="MAGENTO_BASE_URL" type="string" defaultValue="{{_ENV.MAGENTO_BASE_URL}}"/>
+        </arguments>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLogin"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickLogin"/>
+        <waitForPageLoad stepKey="waitForLoginRedirect"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/" stepKey="goToOnboarding"/>
+        <waitForPageLoad stepKey="waitForOnboardingLoad"/>
+        <waitForElementVisible selector=".onboarding-tab-1 .goods-receiving-hours" stepKey="waitForGrhSection"/>
+
+        <!-- 1) Default state on load: all day checkboxes and hour fields blank -->
+        <dontSeeCheckboxIsChecked selector=".goods-receiving-hours [data-day='monday'] input[type='checkbox']" stepKey="seeMondayUnchecked"/>
+        <seeElement selector=".goods-receiving-hours [data-day='monday'] input[name='monday_start']:not([value])" stepKey="seeMondayStartBlank"/>
+        <seeElement selector=".goods-receiving-hours [data-day='monday'] input[name='monday_end']:not([value])" stepKey="seeMondayEndBlank"/>
+
+        <!-- 2) Select a day, leave hours blank -> hours-cannot-be-blank error -->
+        <checkOption selector=".goods-receiving-hours [data-day='monday'] input[type='checkbox']" stepKey="checkMondayForBlankHours"/>
+        <click selector=".onboarding-tab-1 .action-primary[title='Continue']" stepKey="submitBlankHours"/>
+        <waitForElementVisible selector=".goods-receiving-hours [data-day='monday'] .mage-error" stepKey="waitBlankHoursError"/>
+        <see selector=".goods-receiving-hours [data-day='monday'] .mage-error" userInput="cannot be blank" stepKey="seeBlankHoursError"/>
+
+        <!-- 3) Time window under 4 hours -> minimum window error -->
+        <fillField selector=".goods-receiving-hours [data-day='monday'] input[name='monday_start']" userInput="09:00" stepKey="fillMondayStartShort"/>
+        <fillField selector=".goods-receiving-hours [data-day='monday'] input[name='monday_end']" userInput="11:00" stepKey="fillMondayEndShort"/>
+        <click selector=".onboarding-tab-1 .action-primary[title='Continue']" stepKey="submitShortWindow"/>
+        <waitForElementVisible selector=".goods-receiving-hours [data-day='monday'] .mage-error" stepKey="waitShortWindowError"/>
+        <see selector=".goods-receiving-hours [data-day='monday'] .mage-error" userInput="minimum 4-hour" stepKey="seeShortWindowError"/>
+
+        <!-- 4) Time window of 4+ hours -> submits successfully, no error -->
+        <fillField selector=".goods-receiving-hours [data-day='monday'] input[name='monday_start']" userInput="08:00" stepKey="fillMondayStartValid"/>
+        <fillField selector=".goods-receiving-hours [data-day='monday'] input[name='monday_end']" userInput="12:00" stepKey="fillMondayEndValid"/>
+        <click selector=".onboarding-tab-1 .action-primary[title='Continue']" stepKey="submitValidWindow"/>
+        <waitForPageLoad stepKey="waitForValidSubmit"/>
+        <dontSeeElement selector=".goods-receiving-hours [data-day='monday'] .mage-error" stepKey="dontSeeErrorAfterValidWindow"/>
+        <seeElement selector=".onboarding-tab-2" stepKey="seeAdvancedToNextTabOnValidSubmit"/>
+
+        <!-- Return to tab 1 to continue testing remaining scenarios -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/" stepKey="returnToOnboarding"/>
+        <waitForPageLoad stepKey="waitReturnOnboardingLoad"/>
+        <waitForElementVisible selector=".onboarding-tab-1 .goods-receiving-hours" stepKey="waitReturnGrhSection"/>
+
+        <!-- 5) Submit with no day selected -> at-least-one-day error -->
+        <dontSeeCheckboxIsChecked selector=".goods-receiving-hours [data-day='monday'] input[type='checkbox']" stepKey="confirmMondayUncheckedAfterReturn"/>
+        <click selector=".onboarding-tab-1 .action-primary[title='Continue']" stepKey="submitNoDaySelected"/>
+        <waitForElementVisible selector=".goods-receiving-hours .mage-error.form-level-error" stepKey="waitNoDaySelectedError"/>
+        <see selector=".goods-receiving-hours .mage-error.form-level-error" userInput="at least one day" stepKey="seeNoDaySelectedError"/>
+
+        <!-- 6) Uncheck a previously selected day -> associated validation error clears -->
+        <checkOption selector=".goods-receiving-hours [data-day='tuesday'] input[type='checkbox']" stepKey="checkTuesdayForClearTest"/>
+        <click selector=".onboarding-tab-1 .action-primary[title='Continue']" stepKey="submitTuesdayBlankHours"/>
+        <waitForElementVisible selector=".goods-receiving-hours [data-day='tuesday'] .mage-error" stepKey="waitTuesdayBlankHoursError"/>
+        <see selector=".goods-receiving-hours [data-day='tuesday'] .mage-error" userInput="cannot be blank" stepKey="seeTuesdayBlankHoursError"/>
+        <uncheckOption selector=".goods-receiving-hours [data-day='tuesday'] input[type='checkbox']" stepKey="uncheckTuesday"/>
+        <dontSeeElement selector=".goods-receiving-hours [data-day='tuesday'] .mage-error" stepKey="seeTuesdayErrorCleared"/>
+    </test>
+</tests>

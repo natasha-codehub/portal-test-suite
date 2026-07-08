@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontGalaxyS22ResponsiveRenderingTest">
+        <annotations>
+            <features value="Mobile"/>
+            <stories value="Android Responsiveness"/>
+            <title value="Portal pages render correctly on Galaxy S22 (Android 13) viewport"/>
+            <description value="REC-0312 / TI-0312 (decision: no_observation, no cited OBS ids). Verifies that at the Galaxy S22 (384x854) viewport, key EspriGas portal pages (home, catalog, cart, checkout entry, account) have no horizontal overflow and that navigation, add-to-cart, and account form controls are present/tappable-sized."/>
+            <severity value="MAJOR"/>
+            <group value="mobile"/>
+            <group value="responsive"/>
+        </annotations>
+        <before>
+            <!-- Galaxy S22 (Android 13) Chrome viewport: 384x854 CSS px (device pixel ratio handled by browser) -->
+            <resizeWindow width="384" height="854" stepKey="resizeToGalaxyS22"/>
+            <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomeBefore"/>
+            <waitForPageLoad stepKey="waitHomeBefore"/>
+        </before>
+
+        <!-- Home page: no horizontal overflow, nav accessible -->
+        <executeJS function="return (document.documentElement.scrollWidth &gt; document.documentElement.clientWidth) ? '1' : '0';" stepKey="grabHomeOverflow"/>
+        <assertEquals stepKey="assertHomeNoOverflow">
+            <expectedResult type="string">0</expectedResult>
+            <actualResult type="variable">grabHomeOverflow</actualResult>
+        </assertEquals>
+        <waitForElementVisible selector="nav" stepKey="seeNavHome"/>
+
+        <!-- Login as primary/sub-user to reach account & checkout flows -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLogin"/>
+        <waitForPageLoad stepKey="waitLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPass"/>
+        <click selector="#send2" stepKey="clickLogin"/>
+        <waitForPageLoad stepKey="waitAfterLogin"/>
+        <dontSeeElement selector=".message-error" stepKey="noLoginError"/>
+
+        <!-- Account dashboard: no overflow, form/nav elements present -->
+        <executeJS function="return (document.documentElement.scrollWidth &gt; document.documentElement.clientWidth) ? '1' : '0';" stepKey="grabAccountOverflow"/>
+        <assertEquals stepKey="assertAccountNoOverflow">
+            <expectedResult type="string">0</expectedResult>
+            <actualResult type="variable">grabAccountOverflow</actualResult>
+        </assertEquals>
+        <waitForElementVisible selector=".account-nav" stepKey="seeAccountNav"/>
+
+        <!-- Category / product listing page -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="goToListing"/>
+        <waitForPageLoad stepKey="waitListing"/>
+        <executeJS function="return (document.documentElement.scrollWidth &gt; document.documentElement.clientWidth) ? '1' : '0';" stepKey="grabListingOverflow"/>
+        <assertEquals stepKey="assertListingNoOverflow">
+            <expectedResult type="string">0</expectedResult>
+            <actualResult type="variable">grabListingOverflow</actualResult>
+        </assertEquals>
+        <waitForElementVisible selector=".products-grid, .products-list" stepKey="seeProductGrid"/>
+
+        <!-- Add first product to cart to exercise tap-target -->
+        <waitForElementVisible selector=".product-item .tocart" stepKey="seeAddToCartButton"/>
+        <executeJS function="var b=document.querySelector('.product-item .tocart'); return b ? (b.offsetHeight &gt;= 30 &amp;&amp; b.offsetWidth &gt;= 30 ? '1' : '0') : '0';" stepKey="grabTapTargetSize"/>
+        <assertEquals stepKey="assertTapTargetSizeOk">
+            <expectedResult type="string">1</expectedResult>
+            <actualResult type="variable">grabTapTargetSize</actualResult>
+        </assertEquals>
+        <click selector=".product-item .tocart" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitAfterAddToCart"/>
+
+        <!-- Cart page -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitCart"/>
+        <executeJS function="return (document.documentElement.scrollWidth &gt; document.documentElement.clientWidth) ? '1' : '0';" stepKey="grabCartOverflow"/>
+        <assertEquals stepKey="assertCartNoOverflow">
+            <expectedResult type="string">0</expectedResult>
+            <actualResult type="variable">grabCartOverflow</actualResult>
+        </assertEquals>
+        <waitForElementVisible selector="button[data-role='proceed-to-checkout']" stepKey="seeCheckoutButton"/>
+
+        <!-- Checkout entry -->
+        <click selector="button[data-role='proceed-to-checkout']" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckout"/>
+        <executeJS function="return (document.documentElement.scrollWidth &gt; document.documentElement.clientWidth) ? '1' : '0';" stepKey="grabCheckoutOverflow"/>
+        <assertEquals stepKey="assertCheckoutNoOverflow">
+            <expectedResult type="string">0</expectedResult>
+            <actualResult type="variable">grabCheckoutOverflow</actualResult>
+        </assertEquals>
+        <dontSeeElement selector=".message-error" stepKey="noCheckoutError"/>
+
+        <after>
+            <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

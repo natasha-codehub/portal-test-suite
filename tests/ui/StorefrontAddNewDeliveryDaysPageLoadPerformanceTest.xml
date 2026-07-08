@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAddNewDeliveryDaysPageLoadPerformanceTest">
+        <annotations>
+            <stories value="Account Services - Add a new delivery days"/>
+            <title value="Add a new delivery days page loads completely within 6.1 seconds"/>
+            <description value="REC-0303 / TI-0303 (decision: no_observation, no cited OBS ids - no matching production log signal found). Verifies that the onboarded (co2) customer's 'Add a new delivery days' page under Account Services renders its full form with no blank sections/errors and its browser-measured load time does not exceed 6.1 seconds on Magento 2.4.6-p9."/>
+            <severity value="MINOR"/>
+            <group value="account-services"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the co2 (onboarded) customer via storefront login form -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navigateToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+            <see selector="{{StorefrontCustomerSidebarSection.sidebarTab('Account Information')}}" userInput="Account Information" stepKey="seeAccountInformationTab"/>
+        </before>
+
+        <!-- Navigate into Account Services -->
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLink('Account Services')}}" stepKey="clickAccountServicesLink"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPageLoad"/>
+        <see userInput="Account Services" stepKey="seeAccountServicesHeading"/>
+
+        <!-- Open 'Add a new delivery days' page (Venture7_AccountService deliveryday_request flow) -->
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLink('Add a new delivery days')}}" stepKey="clickAddNewDeliveryDaysLink"/>
+        <waitForPageLoad time="7" stepKey="waitForDeliveryDaysPageLoad"/>
+
+        <!-- Assert the page rendered completely: heading visible, form present, no blank/error sections -->
+        <see userInput="Add a new delivery days" stepKey="seeAddNewDeliveryDaysHeading"/>
+        <seeElement selector="{{StorefrontCustomerDashboardMainSection.mainPanel}}" stepKey="seeMainPanelRendered"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeMagentoErrorPage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404"/>
+        <dontSeeJsError stepKey="dontSeeJsErrorOnDeliveryDaysPage"/>
+
+        <!-- Measure full page load time via Navigation Timing API and assert it is within the 6.1s budget -->
+        <executeJS function="return window.performance.timing.loadEventEnd - window.performance.timing.navigationStart;" stepKey="grabPageLoadTimeMs"/>
+        <assertLessThanOrEqual stepKey="assertPageLoadWithinBudget">
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+            <expectedResult type="int">6100</expectedResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutPageLoad"/>
+        </after>
+    </test>
+</tests>

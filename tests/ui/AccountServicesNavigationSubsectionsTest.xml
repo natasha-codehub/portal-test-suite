@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AccountServicesNavigationSubsectionsTest">
+        <annotations>
+            <stories value="Account Services Navigation"/>
+            <title value="Every Account Services sub-section is reachable and renders without errors"/>
+            <description value="REC-0023 / TI-0023 (decision=no_observation, no cited OBS ids - none of OBS-0004/OBS-0010 relate to this front-end navigation module). Verifies Request Account Closure, Request Service for a New Location, Request Different Delivery Days, Update My Delivery Address, and Need Help? Contact Us all load correctly from the Account Services nav with no broken links or 404s."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+
+        <!-- Open My Account dashboard and locate the Account Services navigation module -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+        <see selector="{{StorefrontCustomerSidebarNavSection.navItem('Account Services')}}" userInput="Account Services" stepKey="seeAccountServicesNav"/>
+        <click selector="{{StorefrontCustomerSidebarNavSection.navItem('Account Services')}}" stepKey="clickAccountServicesNav"/>
+        <waitForPageLoad stepKey="waitAfterAccountServicesClick"/>
+
+        <!-- Sub-section 1: Request Account Closure -->
+        <see selector="body" userInput="Request Account Closure" stepKey="seeClosureLink"/>
+        <click selector="//a[contains(normalize-space(text()), 'Request Account Closure')]" stepKey="clickClosureLink"/>
+        <waitForPageLoad stepKey="waitClosurePage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404Closure"/>
+        <dontSee userInput="Page Not Found" stepKey="dontSeePageNotFoundClosure"/>
+        <see selector="body" userInput="Account Closure" stepKey="seeClosureHeading"/>
+        <moveBack stepKey="backFromClosure1"/>
+        <waitForPageLoad stepKey="waitBackFromClosure1"/>
+
+        <!-- Sub-section 2: Request Service for a New Location -->
+        <see selector="body" userInput="Request Service for a New Location" stepKey="seeNewLocationLink"/>
+        <click selector="//a[contains(normalize-space(text()), 'Request Service for a New Location')]" stepKey="clickNewLocationLink"/>
+        <waitForPageLoad stepKey="waitNewLocationPage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404Location"/>
+        <dontSee userInput="Page Not Found" stepKey="dontSeePageNotFoundLocation"/>
+        <see selector="body" userInput="New Location" stepKey="seeNewLocationHeading"/>
+        <moveBack stepKey="backFromLocation1"/>
+        <waitForPageLoad stepKey="waitBackFromLocation1"/>
+
+        <!-- Sub-section 3: Request Different Delivery Days -->
+        <see selector="body" userInput="Request Different Delivery Days" stepKey="seeDeliveryDaysLink"/>
+        <click selector="//a[contains(normalize-space(text()), 'Request Different Delivery Days')]" stepKey="clickDeliveryDaysLink"/>
+        <waitForPageLoad stepKey="waitDeliveryDaysPage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404DeliveryDays"/>
+        <dontSee userInput="Page Not Found" stepKey="dontSeePageNotFoundDeliveryDays"/>
+        <see selector="body" userInput="Delivery Days" stepKey="seeDeliveryDaysHeading"/>
+        <moveBack stepKey="backFromDeliveryDays1"/>
+        <waitForPageLoad stepKey="waitBackFromDeliveryDays1"/>
+
+        <!-- Sub-section 4: Update My Delivery Address -->
+        <see selector="body" userInput="Update My Delivery Address" stepKey="seeUpdateAddressLink"/>
+        <click selector="//a[contains(normalize-space(text()), 'Update My Delivery Address')]" stepKey="clickUpdateAddressLink"/>
+        <waitForPageLoad stepKey="waitUpdateAddressPage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404Address"/>
+        <dontSee userInput="Page Not Found" stepKey="dontSeePageNotFoundAddress"/>
+        <see selector="body" userInput="Delivery Address" stepKey="seeUpdateAddressHeading"/>
+        <moveBack stepKey="backFromAddress1"/>
+        <waitForPageLoad stepKey="waitBackFromAddress1"/>
+
+        <!-- Sub-section 5: Need Help? Contact Us -->
+        <see selector="body" userInput="Need Help? Contact Us" stepKey="seeContactUsLink"/>
+        <click selector="//a[contains(normalize-space(text()), 'Contact Us')]" stepKey="clickContactUsLink"/>
+        <waitForPageLoad stepKey="waitContactUsPage"/>
+        <dontSee userInput="404 Not Found" stepKey="dontSee404ContactUs"/>
+        <dontSee userInput="Page Not Found" stepKey="dontSeePageNotFoundContactUs"/>
+        <see selector="body" userInput="Contact Us" stepKey="seeContactUsHeading"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

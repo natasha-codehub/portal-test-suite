@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="LocationLevelPoFormatValidPoNumberAcceptedTest">
+        <annotations>
+            <stories value="PO Format Validation - Location Level"/>
+            <title value="Valid PO number matching location-level PO format pattern is accepted on order submission"/>
+            <description value="REC-0237 / TI-0237 / decision=no_observation. Logs in as a customer linked to a location that has PO format pattern ABC-###-X configured, places an order, enters PO number ABC-123-A, and asserts the order is submitted successfully without any PO validation error."/>
+            <severity value="CRITICAL"/>
+            <group value="location"/>
+            <group value="checkout"/>
+        </annotations>
+        <before>
+            <!-- Precondition: a customer account exists, is approved, and is linked to a location that has PO format pattern ABC-###-X configured. This is provisioned out-of-band in the test environment per TI-0237 preconditions. -->
+            <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openHomePage"/>
+        </before>
+
+        <!-- Log in as the customer linked to the configured location -->
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+        <waitForPageLoad stepKey="waitForSignInPage"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForLoggedIn"/>
+        <seeElement selector="{{StorefrontCustomerSidebarSection.myAccount}}" stepKey="assertLoggedIn"/>
+
+        <!-- Add a product to cart so checkout can be reached -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="amOnSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <click selector=".product-item .product-item-link" stepKey="clickFirstProduct"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="#product-addtocart-button" stepKey="clickAddToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart"/>
+
+        <!-- Proceed to checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="60"/>
+
+        <!-- Enter PO number matching location-level PO format pattern ABC-###-X -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField" time="30"/>
+        <fillField selector="input[name='po_number']" userInput="ABC-123-A" stepKey="fillValidPoNumber"/>
+
+        <!-- Proceed through shipping/payment and place the order -->
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueShipping"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="30"/>
+        <waitForElementVisible selector="button.action.primary.checkout" stepKey="waitForPlaceOrderButton" time="30"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderPlaced" time="60"/>
+
+        <!-- Assert order was submitted successfully -->
+        <seeElement selector="//h1[contains(text(),'Thank you for your purchase')]" stepKey="assertOrderSuccess"/>
+
+        <!-- Assert no PO format validation error is present anywhere on the resulting page -->
+        <dontSeeElement selector=".message-error" stepKey="assertNoErrorMessageBox"/>
+        <dontSee userInput="PO number format" stepKey="assertNoPoFormatErrorText"/>
+        <dontSee userInput="invalid PO" stepKey="assertNoInvalidPoText"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

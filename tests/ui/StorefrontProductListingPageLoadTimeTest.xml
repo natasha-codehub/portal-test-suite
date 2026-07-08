@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontProductListingPageLoadTimeTest">
+        <annotations>
+            <features value="Product Listing"/>
+            <stories value="Compatibility and Performance"/>
+            <title value="Product listing page loads within 4 seconds of clicking the Product tab"/>
+            <description value="REC-0276/TI-0276: Verifies that navigating to the Product tab from the home page fully loads the product listing page within a 4 second threshold, with no blank screen, timeout, or delayed rendering. No matching production log observation was found for this behavior (decision=no_observation), so the reconciled expected behavior is asserted directly against the live rendered page."/>
+            <severity value="MAJOR"/>
+            <group value="performance"/>
+            <group value="product"/>
+        </annotations>
+        <before>
+            <amOnPage url="/" stepKey="goToHomePage"/>
+            <waitForPageLoad time="30" stepKey="waitForHomePageLoad"/>
+        </before>
+
+        <!-- Confirm the home page actually rendered before measuring the click-through -->
+        <dontSeeElement selector="{{'body.no-js'}}" stepKey="dontSeeNoJsBody"/>
+        <seeElement selector="nav.navigation" stepKey="seeMainNavigation"/>
+
+        <!-- Click the Product tab in the main navigation -->
+        <click selector="//nav[contains(@class,'navigation')]//a[normalize-space(text())='Products' or normalize-space(text())='Product']" stepKey="clickProductTab"/>
+        <waitForPageLoad time="30" stepKey="waitForProductListingPageLoad"/>
+
+        <!-- Assert the product listing page actually rendered: no blank screen / no error -->
+        <seeElement selector=".products.wrapper.grid.products-grid, .products-grid, .category-products" stepKey="seeProductListingGrid"/>
+        <dontSeeElement selector=".message.error" stepKey="dontSeeErrorMessage"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSee404"/>
+
+        <!-- Measure the actual browser navigation timing for the listing page that just loaded -->
+        <executeJS function="return (window.performance &amp;&amp; window.performance.timing) ? (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart) : -1;" stepKey="grabPageLoadTimeMs"/>
+
+        <!-- Sanity: timing API must have returned a real (non-negative) measurement -->
+        <assertGreaterThanOrEqual stepKey="assertTimingCaptured">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+        </assertGreaterThanOrEqual>
+
+        <!-- Core assertion: product listing page must fully load within the 4 second (4000ms) threshold -->
+        <assertLessThanOrEqual stepKey="assertLoadTimeUnderFourSeconds">
+            <expectedResult type="int">4000</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

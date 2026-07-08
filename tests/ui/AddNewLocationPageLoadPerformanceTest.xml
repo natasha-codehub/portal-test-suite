@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0302 | intent_id: TI-0302 | decision: no_observation | cited OBS: none (matched_observations=[])
+  Asserts that the 'Add a New Location' page (Venture7\LocationAccount\Controller\Order\Index) loads
+  without error/timeout within the accepted 7.6s performance threshold (bounded here with an 8s wait
+  buffer) on Magento 2.4.6-p9, reached via Account Services navigation as the co2 user.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AddNewLocationPageLoadPerformanceTest">
+        <annotations>
+            <stories value="Location Management"/>
+            <title value="Add a New Location page loads within accepted performance threshold"/>
+            <description value="REC-0302/TI-0302: Verify that after logging in as the co2 user and navigating to Account Services, the 'Add a New Location' page loads without error or timeout within the accepted 7.6s performance threshold (bounded with an 8s wait) on Magento 2.4.6-p9."/>
+            <severity value="MAJOR"/>
+            <group value="location"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad time="8" stepKey="waitForDashboardLoad"/>
+        <dontSee selector=".message-error" userInput="" stepKey="assertNoLoginError"/>
+
+        <!-- Navigate to Account Services in the nav bar -->
+        <click selector="//a[contains(., 'Account Services')]" stepKey="clickAccountServices"/>
+        <waitForPageLoad time="8" stepKey="waitForAccountServicesLoad"/>
+
+        <!-- Initiate the 'Add a New Location' flow and measure its load via a bounded wait -->
+        <click selector="//a[contains(., 'Add a New Location')]" stepKey="clickAddNewLocation"/>
+        <waitForPageLoad time="8" stepKey="waitForAddNewLocationPageLoad"/>
+
+        <!-- Assert the page rendered successfully within the bounded wait: no timeout/error/degraded response -->
+        <seeElement selector="//h1[contains(., 'Add a New Location')] | //*[contains(@class,'page-title')][contains(., 'Add a New Location')]" stepKey="assertAddNewLocationHeadingVisible"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="assertNo404"/>
+        <dontSee selector="body" userInput="Internal Server Error" stepKey="assertNo500"/>
+        <dontSeeElement selector=".message-error" stepKey="assertNoPageError"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

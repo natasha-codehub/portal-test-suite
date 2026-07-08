@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyUserTabAccessAndManagementTest">
+        <annotations>
+            <stories value="My User Tab"/>
+            <title value="Primary user can view, gate New User creation, edit, and toggle status on the My User tab"/>
+            <description value="REC-0155 / TI-0155 (decision=no_observation): Verifies My User tab visibility for an Approved-company Primary user, user listing, New User gating on a fully activated account, Edit flow field updates, and the Inactivate confirmation popup with status toggle. No production OBS clusters cited (matched_observations=[])."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="my_user_tab"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+        </before>
+
+        <!-- Step 1: Tab visibility for Approved-company Primary user -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <seeElement selector="a.my-user-tab, [data-ui-id='my-account-navigation-my-user-link']" stepKey="seeMyUserTabVisible"/>
+
+        <!-- Step 2: Open tab, verify listing shows the Primary user's details -->
+        <click selector="a.my-user-tab, [data-ui-id='my-account-navigation-my-user-link']" stepKey="clickMyUserTab"/>
+        <waitForPageLoad stepKey="waitForMyUserPageLoad"/>
+        <seeElement selector=".my-user-listing-table, #my-user-listing" stepKey="seeUserListingTable"/>
+        <see selector=".my-user-listing-table, #my-user-listing" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="seePrimaryUserInListing"/>
+
+        <!-- Step 3: New User on fully activated account opens Add User form -->
+        <click selector="button.action-new-user, #new-user-button" stepKey="clickNewUser"/>
+        <waitForPageLoad stepKey="waitForNewUserFormLoad"/>
+        <dontSee userInput="The SF Account SD is required for Add User." stepKey="dontSeeSfAccountIdError"/>
+        <dontSee userInput="Full account activation is required before you can add a user" stepKey="dontSeeActivationWarning"/>
+        <seeElement selector="form.add-user-form, #add-user-form" stepKey="seeAddUserFormOpen"/>
+        <click selector="button.action-cancel, #add-user-cancel" stepKey="cancelAddUserForm"/>
+        <waitForPageLoad stepKey="waitAfterCancelAddUser"/>
+
+        <!-- Step 4: Edit an existing sub-user's contact details -->
+        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-edit, .my-user-listing-table tr:nth-of-type(1) a.edit" stepKey="clickEditFirstSubUser"/>
+        <waitForPageLoad stepKey="waitForEditUserFormLoad"/>
+        <fillField selector="#firstname" userInput="Jordan" stepKey="fillEditFirstName"/>
+        <fillField selector="#lastname" userInput="Reyes" stepKey="fillEditLastName"/>
+        <fillField selector="#contact_phone" userInput="5125551234" stepKey="fillEditContactPhone"/>
+        <fillField selector="#contact_mobile" userInput="5125555678" stepKey="fillEditContactMobile"/>
+        <checkOption selector="#opt_in_sms" stepKey="checkOptInSms"/>
+        <click selector="button.action-save, #edit-user-save" stepKey="clickSaveEditUser"/>
+        <waitForPageLoad stepKey="waitForEditUserSaveResult"/>
+        <see selector=".messages" userInput="You saved the user" stepKey="seeEditSuccessMessage"/>
+        <see selector=".my-user-listing-table" userInput="Jordan" stepKey="seeUpdatedFirstNameInListing"/>
+        <see selector=".my-user-listing-table" userInput="Reyes" stepKey="seeUpdatedLastNameInListing"/>
+
+        <!-- Step 5: Inactivate flow with confirmation popup -->
+        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-inactivate, .my-user-listing-table tr:nth-of-type(1) a.inactivate" stepKey="clickInactivate"/>
+        <waitForElementVisible selector=".modal-popup.confirm" stepKey="waitForInactivateModal"/>
+        <see selector=".modal-popup.confirm" userInput="Are you sure you want to Inactivate this user?" stepKey="seeInactivateConfirmText"/>
+        <click selector=".modal-popup.confirm .action-accept" stepKey="confirmInactivate"/>
+        <waitForPageLoad stepKey="waitForInactivateResult"/>
+        <see selector=".my-user-listing-table tr:nth-of-type(1) .user-status" userInput="Inactive" stepKey="seeUserStatusInactive"/>
+
+        <!-- Step 6: Activate the now-inactive sub-user -->
+        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-activate, .my-user-listing-table tr:nth-of-type(1) a.activate" stepKey="clickActivate"/>
+        <waitForElementVisible selector=".modal-popup.confirm" stepKey="waitForActivateModal"/>
+        <click selector=".modal-popup.confirm .action-accept" stepKey="confirmActivate"/>
+        <waitForPageLoad stepKey="waitForActivateResult"/>
+        <see selector=".my-user-listing-table tr:nth-of-type(1) .user-status" userInput="Active" stepKey="seeUserStatusActive"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutPrimaryUser"/>
+        </after>
+    </test>
+</tests>

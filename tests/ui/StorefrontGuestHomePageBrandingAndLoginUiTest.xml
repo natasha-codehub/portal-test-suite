@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontGuestHomePageBrandingAndLoginUiTest">
+        <annotations>
+            <stories value="EspriGas Guest Home Page"/>
+            <title value="Guest home page branding, hover states, and login panel links match EspriGas spec"/>
+            <description value="REC-0074 / TI-0074 (decision=no_observation, no cited OBS ids): validates product link/cart button/bubble+molecule branding, login form field colors and hover states, forgot-password and registration links for an unauthenticated guest session on the EspriGas home page."/>
+            <severity value="MAJOR"/>
+            <group value="navigation"/>
+            <group value="branding"/>
+        </annotations>
+
+        <before>
+            <!-- Ensure a clean, unauthenticated guest session -->
+            <deleteCookie name="PHPSESSID" stepKey="deleteSessionCookie"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="amOnHomePageGuest"/>
+            <waitForPageLoad stepKey="waitForHomePageLoad"/>
+        </before>
+
+        <!-- Product link: navigates to a listing of 12 products with no prices for guests -->
+        <seeElement selector="{{StorefrontHomePageBrandingSection.productLink}}" stepKey="seeProductLink"/>
+        <click selector="{{StorefrontHomePageBrandingSection.productLink}}" stepKey="clickProductLink"/>
+        <waitForPageLoad stepKey="waitForProductListing"/>
+        <seeNumberOfElements selector="{{StorefrontProductListingSection.productItems}}" userInput="12" stepKey="seeTwelveProducts"/>
+        <dontSeeElement selector="{{StorefrontProductListingSection.productPrice}}" stepKey="dontSeePricesForGuest"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="returnToHomePage"/>
+        <waitForPageLoad stepKey="waitForHomePageReload"/>
+
+        <!-- Cart button: white text on Web Blue #0120a0 background -->
+        <seeElement selector="{{StorefrontHomePageBrandingSection.cartButton}}" stepKey="seeCartButton"/>
+        <grabCssPropertyValue selector="{{StorefrontHomePageBrandingSection.cartButton}}" property="background-color" stepKey="grabCartBg"/>
+        <assertEquals stepKey="assertCartBgWebBlue">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">grabCartBg</actualResult>
+        </assertEquals>
+        <grabCssPropertyValue selector="{{StorefrontHomePageBrandingSection.cartButton}}" property="color" stepKey="grabCartTextColor"/>
+        <assertEquals stepKey="assertCartTextWhite">
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+            <actualResult type="variable">grabCartTextColor</actualResult>
+        </assertEquals>
+
+        <!-- Bubble element: three brand colors present -->
+        <seeElement selector="{{StorefrontHomePageBrandingSection.bubbleBeverageRed}}" stepKey="seeBubbleRed"/>
+        <seeElement selector="{{StorefrontHomePageBrandingSection.bubbleMedicalTeal}}" stepKey="seeBubbleTeal"/>
+        <seeElement selector="{{StorefrontHomePageBrandingSection.bubbleIndustrialOrange}}" stepKey="seeBubbleOrange"/>
+
+        <!-- Molecule elements: at least 10px, brand-colored, randomly distributed (assert presence + min size) -->
+        <seeElement selector="{{StorefrontHomePageBrandingSection.moleculeElements}}" stepKey="seeMolecules"/>
+        <grabCssPropertyValue selector="{{StorefrontHomePageBrandingSection.moleculeElements}}" property="width" stepKey="grabMoleculeWidth"/>
+        <assertGreaterThanOrEqual stepKey="assertMoleculeMinSize">
+            <expectedResult type="const">10</expectedResult>
+            <actualResult type="variable">grabMoleculeWidth</actualResult>
+        </assertGreaterThanOrEqual>
+
+        <!-- 'Already have an Account' header in Web Blue #0120a0 -->
+        <see selector="{{StorefrontHomePageBrandingSection.alreadyHaveAccountHeader}}" userInput="Already have an Account" stepKey="seeAlreadyHaveAccountHeader"/>
+        <grabCssPropertyValue selector="{{StorefrontHomePageBrandingSection.alreadyHaveAccountHeader}}" property="color" stepKey="grabHeaderColor"/>
+        <assertEquals stepKey="assertHeaderWebBlue">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">grabHeaderColor</actualResult>
+        </assertEquals>
+
+        <!-- Click Login to reveal the login form -->
+        <click selector="{{StorefrontHomePageBrandingSection.loginTrigger}}" stepKey="clickLogin"/>
+        <waitForElementVisible selector="{{StorefrontLoginFormSection.emailField}}" stepKey="waitForLoginForm"/>
+
+        <!-- Email field: Gray #f7f7f7 background, Web Blue border on hover -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.emailField}}" property="background-color" stepKey="grabEmailBg"/>
+        <assertEquals stepKey="assertEmailBgGray">
+            <expectedResult type="string">rgb(247, 247, 247)</expectedResult>
+            <actualResult type="variable">grabEmailBg</actualResult>
+        </assertEquals>
+        <moveMouseOver selector="{{StorefrontLoginFormSection.emailField}}" stepKey="hoverEmailField"/>
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.emailField}}" property="border-color" stepKey="grabEmailHoverBorder"/>
+        <assertEquals stepKey="assertEmailHoverBorderWebBlue">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">grabEmailHoverBorder</actualResult>
+        </assertEquals>
+
+        <!-- Password field: same Gray background -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.passwordField}}" property="background-color" stepKey="grabPasswordBg"/>
+        <assertEquals stepKey="assertPasswordBgGray">
+            <expectedResult type="string">rgb(247, 247, 247)</expectedResult>
+            <actualResult type="variable">grabPasswordBg</actualResult>
+        </assertEquals>
+
+        <!-- Remember Me checkbox: pointer cursor on hover -->
+        <moveMouseOver selector="{{StorefrontLoginFormSection.rememberMeCheckbox}}" stepKey="hoverRememberMe"/>
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.rememberMeCheckbox}}" property="cursor" stepKey="grabRememberMeCursor"/>
+        <assertEquals stepKey="assertRememberMePointer">
+            <expectedResult type="string">pointer</expectedResult>
+            <actualResult type="variable">grabRememberMeCursor</actualResult>
+        </assertEquals>
+
+        <!-- Forgot Password link: Action Blue #1061FF, redirects to password-reset page -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.forgotPasswordLink}}" property="color" stepKey="grabForgotPwColor"/>
+        <assertEquals stepKey="assertForgotPwActionBlue">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">grabForgotPwColor</actualResult>
+        </assertEquals>
+        <click selector="{{StorefrontLoginFormSection.forgotPasswordLink}}" stepKey="clickForgotPassword"/>
+        <waitForPageLoad stepKey="waitForResetPage"/>
+        <seeElement selector="{{StorefrontForgotPasswordSection.emailInput}}" stepKey="seeResetEmailInput"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="returnToHomeAfterReset"/>
+        <waitForPageLoad stepKey="waitForHomeAfterReset"/>
+        <click selector="{{StorefrontHomePageBrandingSection.loginTrigger}}" stepKey="reopenLogin"/>
+        <waitForElementVisible selector="{{StorefrontLoginFormSection.loginCta}}" stepKey="waitForLoginCta"/>
+
+        <!-- Login CTA: Web Blue with white text, Action Blue on hover -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.loginCta}}" property="background-color" stepKey="grabLoginCtaBg"/>
+        <assertEquals stepKey="assertLoginCtaWebBlue">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">grabLoginCtaBg</actualResult>
+        </assertEquals>
+        <moveMouseOver selector="{{StorefrontLoginFormSection.loginCta}}" stepKey="hoverLoginCta"/>
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.loginCta}}" property="background-color" stepKey="grabLoginCtaHoverBg"/>
+        <assertEquals stepKey="assertLoginCtaHoverActionBlue">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">grabLoginCtaHoverBg</actualResult>
+        </assertEquals>
+
+        <!-- Below-form text in Charcoal #666666 -->
+        <see selector="{{StorefrontLoginFormSection.newToEspriGasText}}" userInput="New to EspriGas?" stepKey="seeNewToEspriGasText"/>
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.newToEspriGasText}}" property="color" stepKey="grabNewToEspriGasColor"/>
+        <assertEquals stepKey="assertNewToEspriGasCharcoal">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">grabNewToEspriGasColor</actualResult>
+        </assertEquals>
+        <see selector="{{StorefrontLoginFormSection.alreadyHaveAccountText}}" userInput="Already have an account?" stepKey="seeAlreadyHaveAccountText"/>
+
+        <!-- 'Start a new service' link: Action Blue, navigates to onboarding flow -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.startNewServiceLink}}" property="color" stepKey="grabStartServiceColor"/>
+        <assertEquals stepKey="assertStartServiceActionBlue">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">grabStartServiceColor</actualResult>
+        </assertEquals>
+        <click selector="{{StorefrontLoginFormSection.startNewServiceLink}}" stepKey="clickStartNewService"/>
+        <waitForPageLoad stepKey="waitForOnboardingPage"/>
+        <seeInCurrentUrl url="onboarding" stepKey="seeOnboardingUrl"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="returnToHomeAfterOnboarding"/>
+        <waitForPageLoad stepKey="waitForHomeAfterOnboarding"/>
+        <click selector="{{StorefrontHomePageBrandingSection.loginTrigger}}" stepKey="reopenLoginAgain"/>
+        <waitForElementVisible selector="{{StorefrontLoginFormSection.requestLoginLink}}" stepKey="waitForRequestLoginLink"/>
+
+        <!-- 'Request a Login' link: Action Blue, navigates to Formstack login-request page -->
+        <grabCssPropertyValue selector="{{StorefrontLoginFormSection.requestLoginLink}}" property="color" stepKey="grabRequestLoginColor"/>
+        <assertEquals stepKey="assertRequestLoginActionBlue">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">grabRequestLoginColor</actualResult>
+        </assertEquals>
+        <click selector="{{StorefrontLoginFormSection.requestLoginLink}}" stepKey="clickRequestLogin"/>
+        <waitForPageLoad stepKey="waitForFormstackPage"/>
+        <seeInCurrentUrl url="formstack.com" stepKey="seeFormstackUrl"/>
+
+        <!-- Guest browsing: no prices shown anywhere on catalog navigation -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="returnToHomeFinal"/>
+        <waitForPageLoad stepKey="waitForHomeFinal"/>
+        <dontSeeElement selector="{{StorefrontHomePageBrandingSection.anyPriceElement}}" stepKey="dontSeeAnyPriceForGuest"/>
+    </test>
+</tests>

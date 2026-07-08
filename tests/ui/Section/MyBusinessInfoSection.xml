@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="MyBusinessInfoSection">
+        <!-- BEST-EFFORT: actual My Business Info summary template not provided; using standard customer account content container as seen referenced by customer_account.xml layout -->
+        <element name="root" type="block" selector=".column.main"/>
+        <!-- BEST-EFFORT: modeled on aramark_review.phtml '.review-section' > '.review-body table.table-striped' td.td-label/td.td-text pattern; exact markup for the four summary sections not shown in source -->
+        <element name="sectionEmptyValue" type="text" selector="//div[contains(@class,'review-section')][.//h3[contains(normalize-space(.), '{{sectionName}}')]]//td[contains(@class,'td-text') and normalize-space(text())='']" parameterized="true"/>
+        <!-- BEST-EFFORT: modeled on aramark_review.phtml '.review-heading h3' pattern; exact heading markup for 'Company Information' / 'Billing Information' / 'Shipping Information' / 'Account Contacts' not shown in source -->
+        <element name="sectionHeading" type="text" selector="//div[contains(@class,'review-heading') or contains(@class,'review-section')]//h3[contains(normalize-space(.), '{{sectionName}}')]" parameterized="true"/>
+    </section>
+</sections>

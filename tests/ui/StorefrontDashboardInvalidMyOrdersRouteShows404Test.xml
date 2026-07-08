@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardInvalidMyOrdersRouteShows404Test">
+        <annotations>
+            <stories value="Dashboard Navigation"/>
+            <title value="Invalid 'My Orders' dashboard route shows fallback 404 page"/>
+            <description value="REC-0124 / TI-0124 (decision=no_observation, no cited OBS ids): When the 'My Orders' dashboard link is configured with (or a user navigates directly to) an invalid/non-existent route, the portal must render a graceful 404/fallback page instead of a blank screen, JS crash, or unhandled exception."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="navigation"/>
+            <group value="smoke"/>
+        </annotations>
+        <before>
+            <!-- Log in as the primary test customer using env-driven credentials -->
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="email" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+                <argument name="password" value="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}"/>
+            </actionGroup>
+        </before>
+
+        <!-- Confirm we start from a working, logged-in Dashboard state -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <see selector="{{StorefrontCustomerDashboardSection.dashboardFullName}}" userInput="" stepKey="assertDashboardLoadedIgnored" after="waitForDashboardLoad"/>
+
+        <!-- Simulate the misconfigured 'My Orders' link by navigating directly to an invalid route as a logged-in user -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}my-orders-broken-route-invalid-xyz" stepKey="navigateToInvalidMyOrdersRoute"/>
+        <waitForPageLoad stepKey="waitForFallbackPageLoad"/>
+
+        <!-- Assert a graceful fallback 404 page is rendered, not a blank page -->
+        <dontSeeElement selector="body:empty" stepKey="assertBodyNotEmpty"/>
+        <dontSee userInput="Fatal error" stepKey="assertNoFatalError"/>
+        <dontSee userInput="Exception" stepKey="assertNoUnhandledException"/>
+        <dontSee userInput="undefined" stepKey="assertNoJsUndefinedLeak"/>
+
+        <seeElement selector="{{StorefrontHeaderSection.logo}}" stepKey="assertPageChromeStillRenders"/>
+        <see userInput="404" selector="body" stepKey="assertFallback404Indicator"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

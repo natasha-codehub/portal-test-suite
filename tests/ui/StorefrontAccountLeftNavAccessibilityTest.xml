@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountLeftNavAccessibilityTest">
+        <annotations>
+            <features value="Navigation"/>
+            <stories value="Accessibility of left navigation, buttons, and hover states"/>
+            <title value="Left nav, buttons and focus states meet basic WCAG accessibility expectations"/>
+            <description value="REC-0326 / TI-0326 (decision=no_observation, no cited OBS ids): verifies left navigation links have accessible text, images have alt text, buttons have accessible labels, and keyboard focus is visible."/>
+            <severity value="MINOR"/>
+            <group value="navigation"/>
+            <group value="accessibility"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignIn"/>
+            <waitForPageLoad stepKey="waitSignIn"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterSignIn"/>
+        </before>
+
+        <amOnPage url="/customer/account/" stepKey="goToAccountDashboard"/>
+        <waitForPageLoad stepKey="waitDashboard"/>
+
+        <!-- Left navigation: must be present and links must have non-empty accessible text -->
+        <seeElement selector=".account-nav .nav.items" stepKey="seeLeftNavContainer"/>
+        <seeElement selector=".account-nav .nav.items a" stepKey="seeFirstNavLink"/>
+        <grabTextFrom selector="(.account-nav .nav.items a)[1]" stepKey="grabFirstNavLinkText"/>
+        <assertNotEmpty stepKey="assertFirstNavLinkTextNotEmpty">
+            <actualResult type="variable">grabFirstNavLinkText</actualResult>
+        </assertNotEmpty>
+
+        <!-- Header logo image must have non-empty alt text (no accessibility violation) -->
+        <grabAttributeFrom selector=".page-header .logo img" userInput="alt" stepKey="grabLogoAlt"/>
+        <assertNotEmpty stepKey="assertLogoAltNotEmpty">
+            <actualResult type="variable">grabLogoAlt</actualResult>
+        </assertNotEmpty>
+
+        <!-- Primary action button must expose a visible label or aria-label -->
+        <seeElement selector=".column.main .actions-toolbar .action.primary" stepKey="seePrimaryButton"/>
+        <grabTextFrom selector=".column.main .actions-toolbar .action.primary" stepKey="grabPrimaryButtonText"/>
+        <grabAttributeFrom selector=".column.main .actions-toolbar .action.primary" userInput="aria-label" stepKey="grabPrimaryButtonAriaLabel"/>
+        <executeJS function="return ('{$grabPrimaryButtonText}'.trim().length > 0) || ('{$grabPrimaryButtonAriaLabel}'.trim().length > 0);" stepKey="hasAccessibleLabel"/>
+        <assertEquals stepKey="assertButtonHasAccessibleLabel">
+            <expectedResult type="const">true</expectedResult>
+            <actualResult type="variable">hasAccessibleLabel</actualResult>
+        </assertEquals>
+
+        <!-- Keyboard navigation: Tab should move focus into the left nav with a visible focus indicator -->
+        <executeJS function="document.querySelector('.account-nav .nav.items a').focus(); return document.activeElement === document.querySelector('.account-nav .nav.items a');" stepKey="focusFirstNavLink"/>
+        <assertEquals stepKey="assertFocusLandedOnNavLink">
+            <expectedResult type="const">true</expectedResult>
+            <actualResult type="variable">focusFirstNavLink</actualResult>
+        </assertEquals>
+        <executeJS function="var el = document.activeElement; var style = window.getComputedStyle(el); return style.outlineStyle !== 'none' || style.boxShadow !== 'none';" stepKey="grabFocusIndicatorVisible"/>
+        <assertEquals stepKey="assertFocusIndicatorVisible">
+            <expectedResult type="const">true</expectedResult>
+            <actualResult type="variable">grabFocusIndicatorVisible</actualResult>
+        </assertEquals>
+
+        <after>
+            <amOnPage url="/customer/account/logout/" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="VerifyRecordingResumesAfterCompletingCardEntryTest">
+        <annotations>
+            <stories value="Checkout Privacy Controls"/>
+            <title value="Verify Recording Resumes After Completing Card Entry"/>
+            <description value="Verifies that screen/voice recording blackout begins exactly when the card-entry field is focused and ends immediately after card entry completes, with no card data leaked into the DOM. Covers rec_id=REC-0262, intent_id=TI-0262, decision=no_observation."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="privacy"/>
+        </annotations>
+
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <createData entity="SimpleProduct" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+            <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <click selector="{{StorefrontProductPageActionSection.addToCart}}" stepKey="addProductToCart"/>
+            <waitForPageLoad stepKey="waitForAddToCart"/>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+        </after>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        <waitForElementVisible selector="input[data-container='card-number'], input[name='payment[cc_number]']" stepKey="waitForCardField"/>
+
+        <!-- Precondition: no blackout indicator before card entry begins -->
+        <dontSeeElement selector="body[data-recording-blackout='true']" stepKey="assertNoBlackoutBefore"/>
+
+        <!-- Trigger blackout by focusing/entering the card-entry field -->
+        <click selector="input[data-container='card-number'], input[name='payment[cc_number]']" stepKey="focusCardNumberField"/>
+        <waitForElement selector="body[data-recording-blackout='true']" stepKey="waitForBlackoutStart"/>
+        <seeElement selector="body[data-recording-blackout='true']" stepKey="assertBlackoutStartedOnFocus"/>
+
+        <!-- Complete card entry -->
+        <fillField selector="input[data-container='card-number'], input[name='payment[cc_number]']" userInput="4111111111111111" stepKey="fillCardNumber"/>
+        <fillField selector="input[data-container='expiry'], input[name='payment[cc_exp]']" userInput="12/30" stepKey="fillExpiry"/>
+        <fillField selector="input[data-container='cvc'], input[name='payment[cc_cid]']" userInput="123" stepKey="fillCvc"/>
+
+        <!-- No raw card number should ever be present in visible page source -->
+        <dontSeeInSource html="4111111111111111" stepKey="assertNoRawCardNumberInSource"/>
+
+        <!-- Move focus away from the card field to signal completion of card entry -->
+        <click selector="input[data-container='cvc'], input[name='payment[cc_cid]']" stepKey="clickCvcBeforeBlur"/>
+        <pressKey selector="input[data-container='cvc'], input[name='payment[cc_cid]']" parameterArray="['Tab']" stepKey="tabAwayFromCardEntry"/>
+
+        <!-- Blackout must end immediately (no delay, no error) once card entry is complete -->
+        <waitForElementNotVisible selector="body[data-recording-blackout='true']" time="3" stepKey="waitForBlackoutEnd"/>
+        <dontSeeElement selector="body[data-recording-blackout='true']" stepKey="assertBlackoutEndedAfterCardEntry"/>
+
+        <!-- Recording resumes without error: no fatal/error banner rendered on checkout page -->
+        <dontSeeElement selector=".message-error, .mage-error" stepKey="assertNoErrorAfterResume"/>
+
+        <!-- Sanity: checkout page remains usable (place order button still present) -->
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="assertCheckoutStillUsable"/>
+    </test>
+</tests>

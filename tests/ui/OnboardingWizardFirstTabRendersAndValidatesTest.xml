@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingWizardFirstTabRendersAndValidatesTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="First tab of onboarding wizard"/>
+            <title value="Onboarding wizard first tab renders required fields, validates input, and progresses to step 2"/>
+            <description value="REC-0071 / TI-0071 (decision=no_observation): Verifies the onboarding wizard's first tab (company/account info + primary contact) renders all expected fields with required markers, fires validation on invalid input, and allows progression to the next step with valid data. No cited OBS ids apply (matched_observations=[])."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression_sprint_71"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding" stepKey="navigateToOnboarding"/>
+            <waitForPageLoad stepKey="waitForOnboardingLoad"/>
+        </before>
+
+        <!-- Step 1: verify the first tab is active and renders the expected fields -->
+        <seeElement selector="{{OnboardingWizardSection.stepIndicatorActive('1')}}" stepKey="seeStepOneActive"/>
+        <seeElement selector="{{OnboardingWizardSection.companyNameField}}" stepKey="seeCompanyNameField"/>
+        <seeElement selector="{{OnboardingWizardSection.contactNameField}}" stepKey="seeContactNameField"/>
+        <seeElement selector="{{OnboardingWizardSection.contactEmailField}}" stepKey="seeContactEmailField"/>
+        <seeElement selector="{{OnboardingWizardSection.contactPhoneField}}" stepKey="seeContactPhoneField"/>
+        <seeElement selector="{{OnboardingWizardSection.requiredLabel('company_name')}}" stepKey="seeCompanyNameRequiredMarker"/>
+        <seeElement selector="{{OnboardingWizardSection.requiredLabel('contact_email')}}" stepKey="seeContactEmailRequiredMarker"/>
+
+        <!-- Step 2: submit with empty required fields -> validation should fire, no progression -->
+        <click selector="{{OnboardingWizardSection.nextButton}}" stepKey="clickNextWithEmptyFields"/>
+        <waitForPageLoad stepKey="waitAfterEmptySubmit"/>
+        <seeElement selector="{{OnboardingWizardSection.validationErrorFor('company_name')}}" stepKey="seeCompanyNameValidationError"/>
+        <seeElement selector="{{OnboardingWizardSection.validationErrorFor('contact_email')}}" stepKey="seeContactEmailValidationError"/>
+        <seeElement selector="{{OnboardingWizardSection.stepIndicatorActive('1')}}" stepKey="stillOnStepOneAfterEmptySubmit"/>
+
+        <!-- Step 3: submit with an invalid email -> validation should fire on that field specifically -->
+        <fillField selector="{{OnboardingWizardSection.companyNameField}}" userInput="EspriGas Test Account" stepKey="fillCompanyNameValid"/>
+        <fillField selector="{{OnboardingWizardSection.contactNameField}}" userInput="Natasha Agarwal" stepKey="fillContactNameValid"/>
+        <fillField selector="{{OnboardingWizardSection.contactEmailField}}" userInput="not-an-email" stepKey="fillContactEmailInvalid"/>
+        <fillField selector="{{OnboardingWizardSection.contactPhoneField}}" userInput="5551234567" stepKey="fillContactPhoneValid"/>
+        <click selector="{{OnboardingWizardSection.nextButton}}" stepKey="clickNextWithInvalidEmail"/>
+        <waitForPageLoad stepKey="waitAfterInvalidEmailSubmit"/>
+        <seeElement selector="{{OnboardingWizardSection.validationErrorFor('contact_email')}}" stepKey="seeInvalidEmailValidationError"/>
+        <dontSeeElement selector="{{OnboardingWizardSection.validationErrorFor('company_name')}}" stepKey="dontSeeCompanyNameErrorNowValid"/>
+        <seeElement selector="{{OnboardingWizardSection.stepIndicatorActive('1')}}" stepKey="stillOnStepOneAfterInvalidEmail"/>
+
+        <!-- Step 4: correct the email with fully valid data -> tab should allow progression to step 2 -->
+        <fillField selector="{{OnboardingWizardSection.contactEmailField}}" userInput="natasha.agarwal@venture7.com" stepKey="fillContactEmailValid"/>
+        <click selector="{{OnboardingWizardSection.nextButton}}" stepKey="clickNextWithValidData"/>
+        <waitForPageLoad stepKey="waitAfterValidSubmit"/>
+        <dontSeeElement selector="{{OnboardingWizardSection.validationErrorFor('contact_email')}}" stepKey="dontSeeContactEmailErrorAfterFix"/>
+        <seeElement selector="{{OnboardingWizardSection.stepIndicatorActive('2')}}" stepKey="seeStepTwoActiveAfterProgression"/>
+        <dontSeeElement selector="{{OnboardingWizardSection.companyNameField}}" stepKey="dontSeeStepOneFieldsOnStepTwo"/>
+    </test>
+</tests>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AddSimpleProductToOrderActionGroup">
+        <annotations>
+            <description>Adds a simple product (by SKU) to an in-progress admin order via the 'Add Products' grid. NOTE: selectors are best-effort (not grounded in Venture7 NavOrderEntry source shown); verify against live Sales order-create DOM.</description>
+        </annotations>
+        <arguments>
+            <argument name="product" type="entity" defaultValue="_defaultProduct"/>
+            <argument name="qty" type="string" defaultValue="1"/>
+        </arguments>
+        <!-- Open the Add Products grid on the order create/edit page -->
+        <click selector="#add_products" stepKey="clickAddProductsButton"/>
+        <waitForPageLoad stepKey="waitForAddProductsGrid"/>
+        <!-- Filter the product grid by SKU -->
+        <click selector="//div[@id='order-items_grid']//button[contains(@class,'action-default') and contains(.,'Filters')]" stepKey="openGridFilters"/>
+        <waitForElementVisible selector="//div[@id='order-items_grid']//input[@name='sku']" stepKey="waitForSkuFilterField"/>
+        <fillField selector="//div[@id='order-items_grid']//input[@name='sku']" userInput="{{product.sku}}" stepKey="fillSkuFilter"/>
+        <click selector="//div[@id='order-items_grid']//button[@data-action='grid-filter-apply']" stepKey="applySkuFilter"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForFilterResults"/>
+        <!-- Select the found product row -->
+        <click selector="//div[@id='order-items_grid']//table[contains(@class,'data-grid')]//tbody//tr[1]//input[@type='checkbox']" stepKey="selectProductRow"/>
+        <!-- Set quantity for the selected product -->
+        <fillField selector="//div[@id='order-items_grid']//table[contains(@class,'data-grid')]//tbody//tr[1]//input[contains(@name,'qty')]" userInput="{{qty}}" stepKey="fillProductQty"/>
+        <!-- Add the selected product(s) into the order -->
+        <click selector="button[title='Add Selected Product(s) to Order']" stepKey="clickAddSelectedProducts"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForAddSelectedProducts"/>
+        <!-- Refresh order totals / item grid -->
+        <click selector="button[title='Update Items and Quantities']" stepKey="clickUpdateItemsAndQuantities"/>
+        <waitForPageLoad stepKey="waitAfterUpdateItems"/>
+        <see selector="#order-items_grid" userInput="{{product.sku}}" stepKey="seeProductAddedToOrder"/>
+    </actionGroup>
+</actionGroups>

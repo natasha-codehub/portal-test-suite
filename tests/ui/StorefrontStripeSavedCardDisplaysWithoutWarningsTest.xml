@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeSavedCardDisplaysWithoutWarningsTest">
+        <annotations>
+            <features value="Wallet"/>
+            <stories value="Saved Cards &amp; Tokenization"/>
+            <title value="Saved Stripe card renders expiry and last-four digits without PHP warnings"/>
+            <description value="REC-0186 / TI-0186 (decision=behavior_regressed, OBS-0002, OBS-0015): after tokenizing and saving a new card via Stripe, the account payment methods page must render exp_month/exp_year and last4 correctly, with no 'Undefined array key exp_month' or 'Attempt to read property last4 on null' warning text visible in the rendered page."/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="stripe"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+        </before>
+
+        <!-- Navigate to the account's saved payment methods section referenced by Venture7/Stripe payment_methods.phtml -->
+        <click selector="//nav[contains(@class,'account-nav')]//a[contains(., 'Payment Methods') or contains(., 'Saved Cards')]" stepKey="clickPaymentMethodsNav"/>
+        <waitForPageLoad stepKey="waitForPaymentMethodsPage"/>
+
+        <!-- Trigger add-new-card flow -->
+        <click selector="//button[contains(., 'Add New Card') or contains(., 'Add Card')]" stepKey="clickAddNewCard"/>
+        <waitForPageLoad stepKey="waitForAddCardForm"/>
+
+        <!-- Stripe Elements are rendered inside a private iframe -->
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToStripeCardFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchOutOfStripeFrame"/>
+
+        <click selector="//button[contains(., 'Save Card') or contains(., 'Save')]" stepKey="clickSaveCard"/>
+        <waitForPageLoad stepKey="waitForCardSaved" time="30"/>
+
+        <!-- Assertion 1: page must not surface the OBS-0002 undefined array key warning -->
+        <dontSee selector="body" userInput="Undefined array key" stepKey="assertNoUndefinedArrayKeyWarning"/>
+        <dontSeeInSource userInput="Undefined array key &quot;exp_month&quot;" stepKey="assertNoExpMonthWarningInSource"/>
+
+        <!-- Assertion 2: page must not surface the OBS-0015 null last4 warning -->
+        <dontSee selector="body" userInput="Attempt to read property" stepKey="assertNoNullPropertyWarning"/>
+        <dontSeeInSource userInput="read property &quot;last4&quot; on null" stepKey="assertNoLast4WarningInSource"/>
+
+        <!-- Assertion 3: the saved card row renders a real expiry month/year -->
+        <seeElement selector="//div[contains(@class,'payment-methods') or contains(@class,'saved-cards')]//*[contains(text(),'12') and contains(text(),'30')]" stepKey="assertExpiryRendered"/>
+
+        <!-- Assertion 4: the saved card row renders the masked last-four digits -->
+        <seeElement selector="//div[contains(@class,'payment-methods') or contains(@class,'saved-cards')]//*[contains(text(),'4242')]" stepKey="assertLastFourRendered"/>
+
+        <after>
+            <!-- Best-effort cleanup: remove the test card that was just added -->
+            <click selector="//div[contains(@class,'payment-methods') or contains(@class,'saved-cards')]//*[contains(text(),'4242')]/ancestor::*[contains(@class,'card-row') or contains(@class,'item')][1]//button[contains(., 'Delete') or contains(., 'Remove')]" stepKey="clickRemoveTestCard"/>
+            <waitForPageLoad stepKey="waitForCardRemoval"/>
+        </after>
+    </test>
+</tests>

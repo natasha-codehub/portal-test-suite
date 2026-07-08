@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0325
+  intent_id: TI-0325
+  decision: no_observation
+  cited OBS: none (no matched_observations for this intent window)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutStripeIframeResponsivenessTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment Iframe Responsiveness"/>
+            <title value="Stripe checkout iframe renders, loads promptly, and stays interactive (Legacy API v2019-05)"/>
+            <description value="rec_id: REC-0325 | intent_id: TI-0325 | decision: no_observation | OBS: none cited. Verifies that on the checkout payment step the embedded Stripe (Legacy API v2019-05) card iframe renders without a blank/stalled frame, loads within an acceptable time, accepts card input, and does not block surrounding checkout UI elements."/>
+            <severity value="MAJOR"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+
+            <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <click selector="{{StorefrontProductActionSection.addToCart}}" stepKey="clickAddToCart"/>
+            <waitForElementVisible selector="{{StorefrontMessagesSection.success}}" stepKey="waitForAddToCartSuccess" time="30"/>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <amOnPage url="checkout/cart" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanup"/>
+        </after>
+
+        <!-- Navigate to checkout and reach the payment step -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+        <dontSeeElement selector="{{CheckoutLoadingSection.loadingMask}}" stepKey="assertNoLoadingMaskOnShipping" after="waitForCheckoutLoad"/>
+
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForShippingNext" time="30"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickShippingNext"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad" time="30"/>
+
+        <!-- No residual spinner / stall entering the payment step -->
+        <dontSeeElement selector="{{CheckoutLoadingSection.loadingMask}}" stepKey="assertNoLoadingMaskOnPayment"/>
+
+        <!-- Select Stripe (Legacy API v2019-05) as payment method -->
+        <waitForElementVisible selector="input[value='stripe_payments']" stepKey="waitForStripeRadio" time="30"/>
+        <click selector="input[value='stripe_payments']" stepKey="selectStripePayment"/>
+
+        <!-- Iframe must render and load within an acceptable time window - no blank frame / spinner stall -->
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" stepKey="waitForStripeIframe" time="15"/>
+        <seeElement selector="iframe[name^='__privateStripeFrame']" stepKey="assertStripeIframeVisible"/>
+
+        <!-- Card fields inside the iframe must be interactive (accept input) -->
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToStripeIframe"/>
+        <waitForElementVisible selector="#cardnumber" stepKey="waitForCardNumberField" time="10"/>
+        <fillField selector="#cardnumber" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <seeInField selector="#cardnumber" userInput="4242424242424242" stepKey="assertCardNumberEntered"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+
+        <!-- Surrounding checkout UI must remain visible/interactive and not be blocked by the iframe -->
+        <dontSeeElement selector="{{CheckoutLoadingSection.loadingMask}}" stepKey="assertNoLoadingMaskAfterInput"/>
+        <waitForElementVisible selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="waitForPlaceOrderButton" time="10"/>
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="assertPlaceOrderButtonVisible"/>
+    </test>
+</tests>

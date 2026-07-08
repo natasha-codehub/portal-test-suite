@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontToSPrivacyPolicyModalFirstLoginTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Terms of Service / Privacy Policy Acknowledgment Modal"/>
+            <title value="ToS/Privacy Policy modal appears once on first post-onboarding login and is dismissed via checkbox"/>
+            <description value="REC-0111 / TI-0111 (decision: no_observation, no cited OBS ids). Verifies the 'Changes in Terms of Service and Privacy Policy' modal appears exactly once on first login after onboarding, that checking the acknowledgment checkbox dismisses it and lands on Dashboard, and that it does not reappear on a subsequent login for the same user."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0111"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <!-- Newly onboarded, approved co2 customer who has not yet acknowledged the current ToS/Privacy Policy version -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPageBefore"/>
+            <waitForPageLoad stepKey="waitForSignInPageBefore"/>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutAfter"/>
+        </after>
+
+        <!-- Step 1: First login after onboarding -->
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillFirstLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillFirstLoginPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickFirstLoginSignIn"/>
+        <waitForPageLoad stepKey="waitForFirstLoginRedirect"/>
+
+        <!-- Step 2: The ToS/Privacy Policy modal must be visible exactly once, on first arrival -->
+        <waitForElementVisible selector="//div[contains(@class,'modal-popup') and contains(.,'Changes in Terms of Service and Privacy Policy')]" time="30" stepKey="waitForTosModal"/>
+        <seeElement selector="//div[contains(@class,'modal-popup') and contains(.,'Changes in Terms of Service and Privacy Policy')]" stepKey="seeTosModal"/>
+        <see selector="//div[contains(@class,'modal-popup')]" userInput="Changes in Terms of Service and Privacy Policy" stepKey="seeTosModalTitleText"/>
+
+        <!-- Step 3: Selecting the acknowledgment checkbox dismisses the modal -->
+        <checkOption selector="//div[contains(@class,'modal-popup')]//input[@type='checkbox']" stepKey="checkAckCheckbox"/>
+        <waitForElementNotVisible selector="//div[contains(@class,'modal-popup') and contains(.,'Changes in Terms of Service and Privacy Policy')]" time="15" stepKey="waitForTosModalDismissed"/>
+        <dontSeeElement selector="//div[contains(@class,'modal-popup') and contains(.,'Changes in Terms of Service and Privacy Policy')]" stepKey="dontSeeTosModalAfterAck"/>
+
+        <!-- Step 4: User lands on the Dashboard -->
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <seeInCurrentUrl url="{{StorefrontCustomerDashboardPage.url}}" stepKey="seeDashboardUrl"/>
+        <see selector="{{StorefrontCustomerDashboardAccountInformationManagementSection.header}}" userInput="My Dashboard" stepKey="seeDashboardHeader"/>
+
+        <!-- Step 5: Log out, then log back in as the same user -->
+        <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutAfterFirstAck"/>
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPageSecondLogin"/>
+        <waitForPageLoad stepKey="waitForSignInPageSecondLogin"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillSecondLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillSecondLoginPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSecondLoginSignIn"/>
+        <waitForPageLoad stepKey="waitForSecondLoginRedirect"/>
+
+        <!-- Step 6: The modal must NOT reappear on this subsequent login -->
+        <dontSeeElement selector="//div[contains(@class,'modal-popup') and contains(.,'Changes in Terms of Service and Privacy Policy')]" stepKey="dontSeeTosModalOnSecondLogin"/>
+        <seeInCurrentUrl url="{{StorefrontCustomerDashboardPage.url}}" stepKey="seeDashboardUrlSecondLogin"/>
+    </test>
+</tests>

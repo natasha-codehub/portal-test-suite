@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardRentalBalanceWidgetTest">
+        <annotations>
+            <stories value="Dashboard Rental Balance Widget"/>
+            <title value="Rental Balance widget displays correct position, exact text, and working MY ORDERS hyperlink"/>
+            <description value="REC-0117 / TI-0117 (decision: no_observation): Verifies the Rental Balance widget on the customer Dashboard is positioned in the right column, renders the exact reconciled copy with 'here' as a hyperlink, and that clicking it redirects to the MY ORDERS page."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="dashboard"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_DEFAULT"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Widget is present and positioned in the right-hand column of the dashboard layout -->
+        <seeElement selector="{{StorefrontRentalBalanceWidgetSection.rightColumnContainer}}" stepKey="seeRightColumnContainer"/>
+        <seeElement selector="{{StorefrontRentalBalanceWidgetSection.widget}}" stepKey="seeWidgetInRightColumn"/>
+
+        <!-- Exact text content -->
+        <grabTextFrom selector="{{StorefrontRentalBalanceWidgetSection.widget}}" stepKey="grabWidgetText"/>
+        <assertEquals stepKey="assertExactWidgetText">
+            <expectedResult type="string">To view the number of tanks on hand, click here to view your latest invoices. If you rent your tanks, check your latest rental invoice. If you own them, refer to your latest content invoice.</expectedResult>
+            <actualResult type="variable">grabWidgetText</actualResult>
+        </assertEquals>
+
+        <!-- 'here' is rendered as a clickable hyperlink -->
+        <seeElement selector="{{StorefrontRentalBalanceWidgetSection.hereLink}}" stepKey="seeHereLinkElement"/>
+        <see selector="{{StorefrontRentalBalanceWidgetSection.hereLink}}" userInput="here" stepKey="seeHereLinkText"/>
+
+        <!-- Clicking 'here' redirects to MY ORDERS page -->
+        <click selector="{{StorefrontRentalBalanceWidgetSection.hereLink}}" stepKey="clickHereLink"/>
+        <waitForPageLoad stepKey="waitForOrdersPageLoad"/>
+        <seeInCurrentUrl url="sales/order/history" stepKey="seeMyOrdersUrl"/>
+        <see selector="{{StorefrontCustomerOrderHistorySection.pageTitle}}" userInput="My Orders" stepKey="seeMyOrdersTitle"/>
+    </test>
+</tests>

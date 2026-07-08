@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontIe11UnsupportedBrowserMessageTest">
+        <annotations>
+            <features value="Compatibility"/>
+            <stories value="Legacy Browser Support"/>
+            <title value="IE11 access shows unsupported-browser message after platform upgrade"/>
+            <description value="REC-0310 / TI-0310 (decision: no_observation, no cited OBS ids). Verifies that when the portal is accessed with an Internet Explorer 11 user agent, a clear unsupported-browser/compatibility message is displayed instead of the normal storefront, per the reconciled final_expected_behavior."/>
+            <severity value="MAJOR"/>
+            <group value="compatibility"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <!-- Load the storefront home page first so we have a document context to spoof navigator.userAgent on -->
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="amOnHomeBefore"/>
+            <waitForPageLoad stepKey="waitForHomeBefore"/>
+        </before>
+
+        <!--
+            Spoof navigator.userAgent to a canonical IE11 string, then force a real navigation
+            (not just a JS reload) so any server/JS compatibility check that reads navigator.userAgent
+            on page load has the spoofed value in effect for the request lifecycle it inspects.
+        -->
+        <executeJS function="Object.defineProperty(window.navigator, 'userAgent', {get: function () { return 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko'; }, configurable: true}); Object.defineProperty(window.navigator, 'appName', {get: function () { return 'Microsoft Internet Explorer'; }, configurable: true});" stepKey="spoofIe11UserAgent"/>
+
+        <reloadPage stepKey="reloadAsIe11"/>
+        <waitForPageLoad stepKey="waitForReloadAsIe11"/>
+
+        <!-- Assert a clear unsupported-browser / compatibility message is rendered -->
+        <waitForElementVisible selector="{{StorefrontUnsupportedBrowserMessageSection.messageContainer}}" time="30" stepKey="waitForUnsupportedBrowserMessage"/>
+        <seeElement selector="{{StorefrontUnsupportedBrowserMessageSection.messageContainer}}" stepKey="seeUnsupportedBrowserMessage"/>
+        <see selector="{{StorefrontUnsupportedBrowserMessageSection.messageContainer}}" userInput="is not supported" stepKey="seeUnsupportedBrowserText"/>
+
+        <!-- Assert normal storefront navigation/usage is prevented while the message is shown -->
+        <dontSeeElement selector="{{StorefrontHeaderSection.customerAccountLink}}" stepKey="dontSeeNormalHeaderNav"/>
+        <dontSeeElement selector="{{StorefrontHomePageSection.mainContent}}" stepKey="dontSeeNormalHomeContent"/>
+
+        <after>
+            <!-- Restore a clean, unmodified session for subsequent tests -->
+            <executeJS function="delete window.navigator.userAgent; delete window.navigator.appName;" stepKey="clearUserAgentSpoof"/>
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="restoreHomePage"/>
+            <waitForPageLoad stepKey="waitForRestoreHomePage"/>
+        </after>
+    </test>
+</tests>

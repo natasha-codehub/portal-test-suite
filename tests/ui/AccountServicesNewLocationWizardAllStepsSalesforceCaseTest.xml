@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AccountServicesNewLocationWizardAllStepsSalesforceCaseTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="New Location Wizard"/>
+            <title value="New Location wizard preserves all 4-step data and creates a Salesforce case"/>
+            <description value="REC-0333 / TI-0333 / decision=no_observation (no cited OBS ids). Verifies that data entered across all 4 steps of the Account Services 'New Location' wizard is preserved and reflected in the final submission, and that a Salesforce case is created via the 'New location from account service' portal flow with subject 'Affliate type -- Customer Onboard - Additional Location' assigned to owner 'Bottler Setups'. Backed by Venture7_AccountService venture7_location_request schema (location_name, site_location_name, address_1, city, region, postcode, tax_exempt, bulk_cylinder_mixture, current_gas_supplier, case_sfid, etc.) and Account Services system.xml Salesforce config."/>
+            <severity value="CRITICAL"/>
+            <group value="account_services"/>
+            <group value="salesforce"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Navigate to Account Services -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}account-services" stepKey="goToAccountServices"/>
+        <waitForPageLoad stepKey="waitAccountServicesLoad"/>
+        <see userInput="Account Services" stepKey="seeAccountServicesHeading"/>
+
+        <!-- Start the New Location wizard -->
+        <click selector="{{AccountServicesMenuSection.newLocationTile}}" stepKey="clickNewLocationTile"/>
+        <waitForPageLoad stepKey="waitNewLocationWizardLoad"/>
+        <see userInput="New Location" stepKey="seeWizardTitle"/>
+
+        <!-- Step 1: Location & Contact Details -->
+        <fillField selector="{{NewLocationWizardSection.locationName}}" userInput="MFTF Test Location Alpha" stepKey="fillLocationName"/>
+        <fillField selector="{{NewLocationWizardSection.siteLocationName}}" userInput="Alpha Site" stepKey="fillSiteLocationName"/>
+        <fillField selector="{{NewLocationWizardSection.telephone}}" userInput="5551234567" stepKey="fillTelephone"/>
+        <fillField selector="{{NewLocationWizardSection.firstname}}" userInput="Natasha" stepKey="fillFirstname"/>
+        <fillField selector="{{NewLocationWizardSection.lastname}}" userInput="Agarwal" stepKey="fillLastname"/>
+        <fillField selector="{{NewLocationWizardSection.locationEmail}}" userInput="natasha.location@venture7.com" stepKey="fillLocationEmail"/>
+        <click selector="{{NewLocationWizardSection.nextStepButton}}" stepKey="clickNextStep1"/>
+        <waitForPageLoad stepKey="waitStep2Load"/>
+
+        <!-- Step 2: Address Details -->
+        <see userInput="Address" stepKey="seeStep2Heading"/>
+        <fillField selector="{{NewLocationWizardSection.address1}}" userInput="123 Alpha Street" stepKey="fillAddress1"/>
+        <fillField selector="{{NewLocationWizardSection.address2}}" userInput="Suite 200" stepKey="fillAddress2"/>
+        <fillField selector="{{NewLocationWizardSection.city}}" userInput="Atlanta" stepKey="fillCity"/>
+        <selectOption selector="{{NewLocationWizardSection.region}}" userInput="Georgia" stepKey="selectRegion"/>
+        <fillField selector="{{NewLocationWizardSection.postcode}}" userInput="30301" stepKey="fillPostcode"/>
+        <selectOption selector="{{NewLocationWizardSection.country}}" userInput="United States" stepKey="selectCountry"/>
+        <fillField selector="{{NewLocationWizardSection.specialDeliveryInstructions}}" userInput="Deliver to loading dock B" stepKey="fillDeliveryInstructions"/>
+        <click selector="{{NewLocationWizardSection.nextStepButton}}" stepKey="clickNextStep2"/>
+        <waitForPageLoad stepKey="waitStep3Load"/>
+
+        <!-- Step 3: Business Details -->
+        <see userInput="Business" stepKey="seeStep3Heading"/>
+        <fillField selector="{{NewLocationWizardSection.siteBusinessHours}}" userInput="Mon-Fri 8am-5pm" stepKey="fillBusinessHours"/>
+        <selectOption selector="{{NewLocationWizardSection.bulkCylinderMixture}}" userInput="1" stepKey="selectBulkCylinderMixture"/>
+        <fillField selector="{{NewLocationWizardSection.currentGasSupplier}}" userInput="AlphaGas Supply Co" stepKey="fillCurrentGasSupplier"/>
+        <fillField selector="{{NewLocationWizardSection.cokeSalesPerson}}" userInput="Jordan Miles" stepKey="fillCokeSalesPerson"/>
+        <fillField selector="{{NewLocationWizardSection.customerComments}}" userInput="Please expedite installation" stepKey="fillCustomerComments"/>
+        <click selector="{{NewLocationWizardSection.nextStepButton}}" stepKey="clickNextStep3"/>
+        <waitForPageLoad stepKey="waitStep4Load"/>
+
+        <!-- Step 4: Terms & Submission -->
+        <see userInput="Terms" stepKey="seeStep4Heading"/>
+        <fillField selector="{{NewLocationWizardSection.salesRepresentative}}" userInput="Sam Rivera" stepKey="fillSalesRep"/>
+        <checkOption selector="{{NewLocationWizardSection.termsOfService}}" stepKey="checkTermsOfService"/>
+        <checkOption selector="{{NewLocationWizardSection.privacyPolicy}}" stepKey="checkPrivacyPolicy"/>
+        <click selector="{{NewLocationWizardSection.submitButton}}" stepKey="submitWizard"/>
+        <waitForPageLoad stepKey="waitSubmissionLoad"/>
+
+        <!-- Assert final submission reflects all 4 steps' data and a Salesforce case was created -->
+        <see userInput="Your request has been submitted" stepKey="seeSubmissionConfirmation"/>
+        <see userInput="MFTF Test Location Alpha" stepKey="seeLocationNameInConfirmation"/>
+        <see userInput="Alpha Site" stepKey="seeSiteNameInConfirmation"/>
+        <see userInput="123 Alpha Street" stepKey="seeAddressInConfirmation"/>
+        <see userInput="AlphaGas Supply Co" stepKey="seeGasSupplierInConfirmation"/>
+        <see userInput="Sam Rivera" stepKey="seeSalesRepInConfirmation"/>
+        <dontSeeElement selector="{{NewLocationWizardSection.errorMessage}}" stepKey="dontSeeErrorMessage"/>
+        <seeElement selector="{{NewLocationWizardSection.salesforceCaseReference}}" stepKey="seeSalesforceCaseReference"/>
+    </test>
+</tests>

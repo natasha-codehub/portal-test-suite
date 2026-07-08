@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminNavOrderEntrySoNumberValidationTest">
+        <annotations>
+            <stories value="NAV Order Entry Log - Editable SO # Field"/>
+            <title value="SO # (Manual Entry) field enforces SO######## format and updates BP Order # on save"/>
+            <description value="REC-0137 / TI-0137 (decision=no_observation): Validates that only a 10-character 'SO' + 8-digit numeric SO# is accepted in the NAV Order Entry Log manual entry field; too-short, too-long, and missing-prefix values are rejected with a descriptive error and cannot be submitted, and a valid entry updates the BP Order # and order status."/>
+            <severity value="CRITICAL"/>
+            <group value="nav-integration"/>
+            <group value="nav_order_entry"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <amOnPage url="{{AdminNavOrderEntryLogPage.url}}" stepKey="goToNavOrderEntryLog"/>
+            <waitForPageLoad stepKey="waitForGridLoad"/>
+        </before>
+
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!-- Open the manual SO# entry editor on the first failed NAV order entry row -->
+        <click selector="{{NavOrderEntryLogGridSection.firstRowEditSoAction}}" stepKey="clickEditSoAction"/>
+        <waitForElementVisible selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" stepKey="waitForSoField"/>
+
+        <!-- Case 1: Too short -->
+        <clearField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" stepKey="clearFieldShort"/>
+        <fillField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" userInput="SO123" stepKey="fillTooShort"/>
+        <click selector="{{NavOrderEntryLogGridSection.saveSoNumberButton}}" stepKey="clickSaveTooShort"/>
+        <waitForElementVisible selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" stepKey="waitErrorTooShort"/>
+        <see selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" userInput="exactly 10 characters" stepKey="seeTooShortError"/>
+        <dontSeeElement selector="{{NavOrderEntryLogGridSection.soSavedSuccessMessage}}" stepKey="dontSeeSuccessTooShort"/>
+
+        <!-- Case 2: Too long -->
+        <clearField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" stepKey="clearFieldLong"/>
+        <fillField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" userInput="SO1234567890" stepKey="fillTooLong"/>
+        <click selector="{{NavOrderEntryLogGridSection.saveSoNumberButton}}" stepKey="clickSaveTooLong"/>
+        <waitForElementVisible selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" stepKey="waitErrorTooLong"/>
+        <see selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" userInput="exactly 10 characters" stepKey="seeTooLongError"/>
+        <dontSeeElement selector="{{NavOrderEntryLogGridSection.soSavedSuccessMessage}}" stepKey="dontSeeSuccessTooLong"/>
+
+        <!-- Case 3: Missing SO prefix -->
+        <clearField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" stepKey="clearFieldNoPrefix"/>
+        <fillField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" userInput="1234567890" stepKey="fillNoPrefix"/>
+        <click selector="{{NavOrderEntryLogGridSection.saveSoNumberButton}}" stepKey="clickSaveNoPrefix"/>
+        <waitForElementVisible selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" stepKey="waitErrorNoPrefix"/>
+        <see selector="{{NavOrderEntryLogGridSection.soNumberValidationError}}" userInput="SO" stepKey="seeNoPrefixError"/>
+        <dontSeeElement selector="{{NavOrderEntryLogGridSection.soSavedSuccessMessage}}" stepKey="dontSeeSuccessNoPrefix"/>
+
+        <!-- Case 4: Valid SO# is accepted and saved -->
+        <clearField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" stepKey="clearFieldValid"/>
+        <fillField selector="{{NavOrderEntryLogGridSection.soNumberManualEntryField}}" userInput="SO12345678" stepKey="fillValidSo"/>
+        <click selector="{{NavOrderEntryLogGridSection.saveSoNumberButton}}" stepKey="clickSaveValid"/>
+        <waitForElementVisible selector="{{NavOrderEntryLogGridSection.soSavedSuccessMessage}}" stepKey="waitSuccessValid"/>
+        <see selector="{{NavOrderEntryLogGridSection.soSavedSuccessMessage}}" userInput="successfully" stepKey="seeSuccessMessage"/>
+
+        <!-- Verify BP Order # updated and order status reflects processed/fulfilled -->
+        <reloadPage stepKey="reloadGridAfterSave"/>
+        <waitForPageLoad stepKey="waitAfterReload"/>
+        <seeElement selector="{{NavOrderEntryLogGridSection.firstRowBpOrderNumberUpdatedIndicator}}" stepKey="seeBpOrderNumberUpdated"/>
+        <see selector="{{NavOrderEntryLogGridSection.firstRowOrderStatus}}" userInput="Processed" stepKey="seeOrderProcessedStatus"/>
+    </test>
+</tests>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="NewLocationWizardSection">
+        <!-- Step 1: Business Info - grounded in aramark_form.phtml / avendra_form.phtml / coca_cola_reyes_form.phtml -->
+        <element name="locationName" type="input" selector="#location_name"/>
+        <element name="siteLocationName" type="input" selector="#site_location_name"/>
+        <element name="telephone" type="input" selector="#telephone"/>
+        <element name="firstname" type="input" selector="#firstname"/>
+        <element name="lastname" type="input" selector="#lastname"/>
+        <element name="locationEmail" type="input" selector="#locationemail"/>
+
+        <!-- Step 2: Location Details - address1/address2 grounded on street_1 markup + street_2 label pattern; city/region/postcode inferred from aramark_review.phtml getters -->
+        <element name="address1" type="input" selector="#street_1"/>
+        <element name="address2" type="input" selector="#street_2"/>
+        <element name="city" type="input" selector="#city"/>
+        <element name="region" type="select" selector="#region"/>
+        <element name="postcode" type="input" selector="#postcode"/>
+        <element name="country" type="select" selector="#country"/>
+        <element name="specialDeliveryInstructions" type="input" selector="#special_delivery_instructions"/>
+
+        <!-- Step 3: Business Operations - inferred from aramark_review.phtml / avendra_review.phtml getter methods -->
+        <element name="siteBusinessHours" type="input" selector="#site_business_hours"/>
+        <element name="bulkCylinderMixture" type="select" selector="#bulk_cylinder_mixture"/>
+        <element name="currentGasSupplier" type="input" selector="#current_gas_supplier"/>
+        <element name="cokeSalesPerson" type="input" selector="#coke_sales_person"/>
+        <element name="customerComments" type="input" selector="#customer_comments"/>
+
+        <!-- Step 4: Review / Submit - best effort, not present in provided (truncated) templates -->
+        <element name="salesRepresentative" type="input" selector="#sales_representative"/>
+        <element name="salesforceCaseReference" type="input" selector="#case_sfid"/>
+        <element name="termsOfService" type="checkbox" selector="#terms_of_service"/>
+        <element name="privacyPolicy" type="checkbox" selector="#privacy_policy"/>
+
+        <!-- Wizard navigation / feedback - best effort -->
+        <element name="nextStepButton" type="button" selector="#wizard button.button-next"/>
+        <element name="submitButton" type="button" selector="#payment_form_stripe_payments_payment button[type='submit']"/>
+        <element name="errorMessage" type="text" selector=".mage-error[generated]"/>
+    </section>
+</sections>

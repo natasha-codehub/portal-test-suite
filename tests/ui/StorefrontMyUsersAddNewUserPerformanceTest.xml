@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyUsersAddNewUserPerformanceTest">
+        <annotations>
+            <features value="Users"/>
+            <stories value="Add a New User performance benchmark"/>
+            <title value="Add a New User action completes within 3.3 seconds after Magento 2.4.6-p9 upgrade"/>
+            <description value="REC-0292 / TI-0292 / decision=no_observation. No cited OBS ids (matched_observations empty). Verifies the 'Add a New User' modal on the My Users page renders within the 3.3s performance benchmark for an onboarded customer, per the reconciled expected behavior."/>
+            <severity value="MINOR"/>
+            <group value="users"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForAccountDashboard"/>
+            <seeElement selector="//a[contains(@href, 'customer/account')]" stepKey="seeLoggedIn"/>
+        </before>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}company/accounts/" stepKey="goToMyUsersPage"/>
+        <waitForPageLoad stepKey="waitForMyUsersPage" time="30"/>
+        <seeElement selector="//h1[contains(text(), 'My Users') or contains(text(), 'Users')]" stepKey="seeMyUsersHeading"/>
+
+        <!-- Capture a high-resolution timestamp immediately before triggering the Add a New User action -->
+        <executeJS function="return window.performance.now();" stepKey="captureStartTime"/>
+
+        <click selector="//a[contains(@class,'action-add') or contains(text(),'Add New User') or contains(text(),'Add a New User')]" stepKey="clickAddNewUser"/>
+
+        <!-- Wait generously for the modal/form to render, well beyond the 3.3s benchmark -->
+        <waitForElementVisible selector="//aside[contains(@class,'modal-popup') and contains(@class,'_show')]//input[contains(@name,'firstname') or contains(@name,'email')]" time="10" stepKey="waitForAddUserModal"/>
+
+        <!-- Capture elapsed time (ms) since the click was issued -->
+        <executeJS function="return window.performance.now() - {$captureStartTime};" stepKey="captureElapsedMs"/>
+
+        <assertLessThanOrEqual stepKey="assertWithinPerformanceBudget">
+            <expectedResult type="int">3300</expectedResult>
+            <actualResult type="variable">captureElapsedMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <click selector="//aside[contains(@class,'modal-popup') and contains(@class,'_show')]//button[contains(@class,'action-close')]" stepKey="closeAddUserModalIfOpen"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

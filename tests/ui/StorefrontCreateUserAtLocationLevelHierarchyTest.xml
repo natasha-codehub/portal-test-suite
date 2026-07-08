@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0034
+  intent_id: TI-0034
+  decision: no_observation
+  cited_obs: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCreateUserAtLocationLevelHierarchyTest">
+        <annotations>
+            <features value="Company Hierarchy - Users"/>
+            <stories value="Create user at location level and verify placement in restructured hierarchy"/>
+            <title value="New user created at location level appears under correct location node in Company Structure"/>
+            <description value="REC-0034 / TI-0034: Creates a new sub-user, assigns them to an existing location-level node in the company hierarchy, and verifies on the storefront Company Structure page that the user is nested under the correct location with no orphaned/misplaced placement."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="company_hierarchy"/>
+        </annotations>
+        <before>
+            <amOnPage url="customer/account/login" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+            <see selector="body" userInput="My Account" stepKey="seeLoggedInIndicator"/>
+        </before>
+        <!-- Navigate to Company Structure / User Management to confirm a location-level node exists before creating the user -->
+        <amOnPage url="company/accounts/index" stepKey="goToCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForStructurePageLoad"/>
+        <seeElement selector="{{StructureTreeLocationNodeSelector}}" stepKey="seeExistingLocationNode" after="waitForStructurePageLoad">
+            <!-- fallback inline selector if page object not resolvable -->
+        </seeElement>
+
+        <!-- Navigate to new user creation form -->
+        <amOnPage url="company/accounts/newAction" stepKey="goToNewUserPage"/>
+        <waitForPageLoad stepKey="waitForNewUserForm"/>
+
+        <!-- Fill new user details -->
+        <fillField selector="input[name='firstname']" userInput="Location" stepKey="fillFirstName"/>
+        <fillField selector="input[name='lastname']" userInput="TestUser" stepKey="fillLastName"/>
+        <fillField selector="input[name='email']" userInput="location.hierarchy.testuser@espritestbed.com" stepKey="fillEmail"/>
+
+        <!-- Assign the new user to the location-level node in the restructured hierarchy -->
+        <seeElement selector="select[name='location_id'], [data-role='location-select']" stepKey="seeLocationAssignmentControl"/>
+        <selectOption selector="select[name='location_id'], [data-role='location-select']" userInput="Regression Test Location" stepKey="selectLocationNode"/>
+
+        <!-- Save the new user -->
+        <click selector="button[title='Save User'], button.action.save" stepKey="clickSaveUser"/>
+        <waitForPageLoad stepKey="waitForSaveComplete"/>
+        <see selector=".message-success, .messages" userInput="You saved the user" stepKey="seeSaveSuccessMessage"/>
+
+        <!-- Verify placement on the Company Structure page -->
+        <amOnPage url="company/accounts/index" stepKey="returnToCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForStructureReload"/>
+
+        <!-- The new user must appear nested directly under the correct location node -->
+        <seeElement selector="//li[contains(., 'Regression Test Location')]//li[contains(., 'location.hierarchy.testuser@espritestbed.com')]" stepKey="seeUserUnderCorrectLocationNode"/>
+
+        <!-- The new user must NOT appear as an orphaned/top-level (unscoped) node outside the location subtree -->
+        <dontSeeElement selector="//ul[@data-role='company-root']/li[contains(., 'location.hierarchy.testuser@espritestbed.com')]" stepKey="dontSeeUserOrphanedAtRoot"/>
+
+        <!-- Access/visibility scoping: user should not appear under any other location node -->
+        <dontSeeElement selector="//li[not(contains(., 'Regression Test Location'))]//li[contains(., 'location.hierarchy.testuser@espritestbed.com')]" stepKey="dontSeeUserUnderWrongLocationNode"/>
+
+        <after>
+            <!-- Cleanup: delete the created user via storefront user management if still present -->
+            <amOnPage url="company/accounts/index" stepKey="goToStructureForCleanup"/>
+            <waitForPageLoad stepKey="waitForCleanupPageLoad"/>
+            <conditionalClick selector="//tr[contains(., 'location.hierarchy.testuser@espritestbed.com')]//a[contains(@class,'delete')]" dependentSelector="//tr[contains(., 'location.hierarchy.testuser@espritestbed.com')]" visible="true" stepKey="deleteCreatedUserIfPresent"/>
+        </after>
+    </test>
+</tests>

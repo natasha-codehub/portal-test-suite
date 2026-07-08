@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GEN-0248 / REC-0248 / TI-0248
+  decision: no_observation
+  cited OBS ids: none
+  Preconditions (must be provisioned in the test fixture/environment before this test runs):
+    - Location account for TEST_PRIMARY_USER_EMAIL has 'PO Required' = No
+    - Parent account of that Location has 'PO Required' = Yes
+  Behavior under test: Parent-level PO Required setting takes precedence over the Location-level
+  setting, so leaving the PO field blank at checkout must produce a mandatory-field validation error.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CheckoutPoFieldParentHierarchyPrecedenceTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Priority &amp; Hierarchy Validation"/>
+            <title value="Parent-level PO Required overrides Location-level PO Required at checkout"/>
+            <description value="Verifies that when a Location account has PO Required=No but its Parent account has PO Required=Yes, leaving the PO field blank at checkout displays a mandatory validation error, confirming Parent-level precedence."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0248"/>
+            <group value="checkout"/>
+            <group value="b2b"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <!-- Login as the storefront customer whose Location/Parent account hierarchy has been
+                 pre-provisioned per this test's preconditions (Location PO Required=No, Parent PO Required=Yes) -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignedIn"/>
+            <seeElement selector="{{StorefrontCustomerSidebarSection.myAccountLink}}" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Ensure there is a purchasable item in the cart before proceeding to checkout -->
+        <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goHome"/>
+        <waitForPageLoad stepKey="waitForHome"/>
+        <amOnPage url="checkout/cart/add/product/1/" stepKey="addProductToCartFallback" after="goHome"/>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <!-- Advance through shipping step using previously saved default address -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForShippingNext" time="30"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickShippingNext"/>
+        <waitForPageLoad stepKey="waitForPaymentSection" time="30"/>
+
+        <!-- Select the payment method that exposes the PO Number field -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentSectionTitle}}" stepKey="waitForPaymentTitle"/>
+        <seeElement selector="input[name='po_number']" stepKey="seePoField"/>
+
+        <!-- Intentionally leave the PO field blank -->
+        <clearField selector="input[name='po_number']" stepKey="clearPoField"/>
+
+        <!-- Attempt to place the order -->
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForValidation" time="10"/>
+
+        <!-- Assert the mandatory-field validation error is rendered on the PO field,
+             confirming the Parent-level PO Required=Yes setting overrode the Location-level PO Required=No -->
+        <seeElement selector="input[name='po_number'].mage-error" stepKey="seePoFieldErrorClass"/>
+        <see selector="div[data-validate*='po_number'] .mage-error" userInput="This is a required field." stepKey="seePoRequiredMessage"/>
+
+        <!-- Assert the order was NOT submitted -->
+        <dontSeeElement selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="dontSeeOrderSuccess"/>
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeThankYouText"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

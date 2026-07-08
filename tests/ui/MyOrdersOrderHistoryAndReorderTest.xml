@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0163 | intent_id: TI-0163 | decision: no_observation | cited OBS: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyOrdersOrderHistoryAndReorderTest">
+        <annotations>
+            <stories value="My Orders - Order History and Reorder"/>
+            <title value="Order History lists orders, Reorder visibility rules hold, Order View renders all sections, and Reorder filters additional resources"/>
+            <description value="Verifies REC-0163: Reorder button appears only for invoiced Content orders; Rental orders never show Reorder; Order View page shows summary, itemized list, financial summary, disclaimer, order information and correct payment method mapping; Reordering a Content order with additional resources excludes them from cart while a resource-free Content order reorders all products."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="my_orders"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitLogin"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPass"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+
+        <!-- Navigate to Order History for the selected/default location -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}orders/history/" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitOrderHistory"/>
+        <seeElement selector="table#my-orders-table" stepKey="seeOrderHistoryTable"/>
+        <seeElement selector="table#my-orders-table tbody tr" stepKey="seeAtLeastOneOrderRow"/>
+
+        <!-- Content order WITH invoice generated -> Reorder must be visible -->
+        <seeElement selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Invoice')]][1]//a[contains(@class,'reorder-btn')]" stepKey="seeReorderOnInvoicedContentOrder"/>
+
+        <!-- Content order WITHOUT invoice -> Print Order only, no Reorder -->
+        <dontSeeElement selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Pending Invoice')]][1]//a[contains(@class,'reorder-btn')]" stepKey="noReorderOnPendingInvoiceContentOrder"/>
+        <seeElement selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Pending Invoice')]][1]//a[contains(@class,'print-order-btn')]" stepKey="seePrintOrderOnPendingInvoiceContentOrder"/>
+
+        <!-- Rental orders -> never show Reorder, at any stage -->
+        <dontSeeElement selector="//table[@id='my-orders-table']//tr[td[contains(.,'Rental')]]//a[contains(@class,'reorder-btn')]" stepKey="noReorderOnAnyRentalOrder"/>
+
+        <!-- Open the Order View page for the invoiced Content order -->
+        <click selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Invoice')]][1]//a[contains(@class,'order-number-link')]" stepKey="clickOrderNumberLink"/>
+        <waitForPageLoad stepKey="waitOrderViewPage"/>
+
+        <!-- Order View: summary header -->
+        <seeElement selector=".order-view-summary .order-number" stepKey="seeOrderNumberField"/>
+        <seeElement selector=".order-view-summary .order-status" stepKey="seeOrderStatusField"/>
+        <seeElement selector=".order-view-summary .placed-date" stepKey="seePlacedDateField"/>
+        <seeElement selector=".order-view-summary .placed-by" stepKey="seePlacedByField"/>
+        <seeElement selector=".order-view-summary .print-invoice-btn" stepKey="seePrintInvoiceButtonForInvoicedOrder"/>
+
+        <!-- Itemized list columns -->
+        <seeElement selector="table.order-items-table thead th:contains('Description')" stepKey="seeColDescription"/>
+        <seeElement selector="table.order-items-table thead th:contains('SKU')" stepKey="seeColSku"/>
+        <seeElement selector="table.order-items-table thead th:contains('Unit Price')" stepKey="seeColUnitPrice"/>
+        <seeElement selector="table.order-items-table thead th:contains('Qty to Deliver')" stepKey="seeColQtyDeliver"/>
+        <seeElement selector="table.order-items-table thead th:contains('Qty to Pick Up')" stepKey="seeColQtyPickUp"/>
+        <seeElement selector="table.order-items-table thead th:contains('Total')" stepKey="seeColTotal"/>
+
+        <!-- Financial summary -->
+        <see selector=".order-financial-summary" userInput="Subtotal" stepKey="seeSubtotal"/>
+        <see selector=".order-financial-summary" userInput="Delivery Charges" stepKey="seeDeliveryCharges"/>
+        <see selector=".order-financial-summary" userInput="Total Order Amount" stepKey="seeTotalOrderAmount"/>
+
+        <!-- Disclaimer -->
+        <see selector=".order-view-disclaimer" userInput="*This is not an invoice. Amounts may be subject to applicable sales tax. The invoice will reflect the final invoice amount." stepKey="seeDisclaimerText"/>
+
+        <!-- Order Information section -->
+        <seeElement selector=".order-information .delivery-address" stepKey="seeDeliveryAddress"/>
+        <seeElement selector=".order-information .delivery-method" stepKey="seeDeliveryMethod"/>
+        <seeElement selector=".order-information .estimated-delivery-date" stepKey="seeEstimatedDeliveryDate"/>
+        <seeElementInDOM selector="//div[contains(@class,'order-information')]//*[contains(text(),'Charge Card on File') or contains(text(),'Bank Account on File') or contains(text(),'Charge to Account')]" stepKey="seePaymentMethodMapped"/>
+
+        <!-- Reorder: Content order WITH additional resources (Subscription, Fuel Surcharge) excludes them -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}orders/history/" stepKey="backToHistoryForResourceOrder"/>
+        <waitForPageLoad stepKey="waitHistoryAfterView"/>
+        <click selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Invoice')] and td[contains(.,'Subscription')]][1]//a[contains(@class,'reorder-btn')]" stepKey="clickReorderResourceOrder"/>
+        <waitForPageLoad stepKey="waitCartAfterResourceReorder"/>
+        <seeInCurrentUrl url="checkout/cart" stepKey="seeRedirectedToCartResourceOrder"/>
+        <dontSee selector=".cart.table-wrapper" userInput="Subscription" stepKey="noSubscriptionInCart"/>
+        <dontSee selector=".cart.table-wrapper" userInput="Fuel Surcharge" stepKey="noFuelSurchargeInCart"/>
+        <seeElement selector=".cart.table-wrapper .item-info" stepKey="seeCoreProductStillInCartAfterResourceReorder"/>
+
+        <!-- Reorder: Content order WITHOUT additional resources populates all original products -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}orders/history/" stepKey="backToHistoryForPlainOrder"/>
+        <waitForPageLoad stepKey="waitHistoryForPlainOrder"/>
+        <click selector="//table[@id='my-orders-table']//tr[td[contains(.,'Content')] and td[contains(.,'Invoice')] and not(td[contains(.,'Subscription')])][1]//a[contains(@class,'reorder-btn')]" stepKey="clickReorderPlainOrder"/>
+        <waitForPageLoad stepKey="waitCartAfterPlainReorder"/>
+        <seeInCurrentUrl url="checkout/cart" stepKey="seeRedirectedToCartPlainOrder"/>
+        <seeElement selector=".cart.table-wrapper .item-info" stepKey="seeAllOriginalProductsInCartAfterPlainReorder"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitCartCleanup"/>
+            <executeJS function="document.querySelectorAll('.action-delete').forEach(function(el){el.click();});" stepKey="clearCartItems"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

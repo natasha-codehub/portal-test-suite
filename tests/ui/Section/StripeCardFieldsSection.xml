@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="StripeCardFieldsSection">
+        <!-- NOTE: Actual Stripe Elements checkout markup was not present in the supplied source
+             (only customer account / express-checkout / admin UI templates were provided).
+             Selectors follow this module's observed id-naming convention (hyphenated,
+             'stripe-payments-*' prefixes seen elsewhere, e.g. payment-request-button-cart)
+             but are NOT confirmed against the real checkout DOM. Verify live before use. -->
+        <element name="cardNumber" type="iframe" selector="#stripe-payments-card-number iframe" grounded="false"/>
+        <element name="cardExpiry" type="iframe" selector="#stripe-payments-card-expiry iframe" grounded="false"/>
+        <element name="cardCvc" type="iframe" selector="#stripe-payments-card-cvc iframe" grounded="false"/>
+    </section>
+</sections>

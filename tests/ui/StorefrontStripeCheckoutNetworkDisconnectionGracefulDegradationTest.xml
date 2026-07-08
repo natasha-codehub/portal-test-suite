@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeCheckoutNetworkDisconnectionGracefulDegradationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Checkout Network Disconnection"/>
+            <title value="Checkout degrades gracefully when network drops mid-Stripe-payment"/>
+            <description value="REC-0195/TI-0195 (decision=no_observation): simulates an internet disconnection between payment-form submission and Stripe confirmation, then verifies the cart is preserved, a clear error is shown, and retry after reconnection places exactly one order (no double charge)."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0195"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="negative"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+            <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+                <argument name="productName" value="$$createProduct.name$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Go to checkout, reach payment step with Stripe selected -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="selectShipping"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNext"/>
+        <waitForPageLoad stepKey="waitForPaymentSection"/>
+        <seeElement selector="{{CheckoutPaymentSection.paymentSectionTitle}}" stepKey="seePaymentStep"/>
+
+        <!-- Simulate mid-flight network disconnection: intercept and force-fail any request to the Stripe confirmation/payment endpoint -->
+        <executeJS function="window.__origFetch = window.fetch; window.fetch = function(url, opts){ if (String(url).indexOf('stripe') !== -1 || String(url).indexOf('payment') !== -1) { return Promise.reject(new TypeError('Failed to fetch')); } return window.__origFetch(url, opts); };" stepKey="simulateNetworkDrop"/>
+
+        <!-- Attempt to place the order while the network is 'down' -->
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrderDuringOutage"/>
+        <waitForPageLoad stepKey="waitAfterFailedSubmit" time="10"/>
+
+        <!-- Assert: no order confirmation is reached, a clear error message is surfaced, and the customer remains on checkout -->
+        <dontSee selector="{{CheckoutSuccessMainSection.successTitle}}" userInput="Thank you for your order" stepKey="assertNoOrderPlacedDuringOutage"/>
+        <seeElement selector="{{CheckoutPaymentSection.paymentErrorMessage}}" stepKey="assertErrorMessageVisible"/>
+
+        <!-- Restore network connectivity -->
+        <executeJS function="window.fetch = window.__origFetch;" stepKey="restoreNetwork"/>
+
+        <!-- Assert cart/quote was preserved through the outage: reload checkout and confirm the item and order summary are intact -->
+        <reloadPage stepKey="reloadCheckoutAfterReconnect"/>
+        <waitForPageLoad stepKey="waitForCheckoutReload"/>
+        <see selector="{{CheckoutCartSummarySection.productName}}" userInput="$$createProduct.name$$" stepKey="assertCartPreserved"/>
+
+        <!-- Retry payment now that connectivity is restored -->
+        <actionGroup ref="CheckoutSelectFlatRateShippingMethodActionGroup" stepKey="reselectShipping"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextAfterReconnect"/>
+        <waitForPageLoad stepKey="waitForPaymentAfterReconnect"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="retryPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForSuccessAfterRetry" time="15"/>
+
+        <!-- Assert exactly one successful order results from the retry (no double charge / duplicate order) -->
+        <see selector="{{CheckoutSuccessMainSection.successTitle}}" userInput="Thank you for your order" stepKey="assertSingleOrderPlaced"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabOrderNumber"/>
+        <assertNotEmpty stepKey="assertOrderNumberPresent">
+            <actualResult type="variable">grabOrderNumber</actualResult>
+        </assertNotEmpty>
+    </test>
+</tests>

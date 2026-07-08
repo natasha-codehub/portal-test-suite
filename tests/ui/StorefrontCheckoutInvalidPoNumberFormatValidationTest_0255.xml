@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutInvalidPoNumberFormatValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Number Validation"/>
+            <title value="PO number with extra trailing character beyond ###-XXX mask shows validation error"/>
+            <description value="REC-0255 / TI-0255 (decision=no_observation, no cited OBS ids): Verifies that submitting checkout with PO number '123-ABC1' (exceeds the configured ###-XXX format) shows the exact format validation error and does not submit the order."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0255"/>
+            <group value="checkout"/>
+            <group value="po_number"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+
+            <!-- Add an item to cart via the OSC quick-add route (app/code/Mageplaza/Osc/Controller/Add/Index.php defaults to product id 2011) -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}osc/add/index/id/2011" stepKey="addProductToCart"/>
+            <waitForPageLoad stepKey="waitForAddToCart"/>
+        </before>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <seeElement selector="input[name='po_number']" stepKey="seePoNumberField"/>
+
+        <fillField selector="input[name='po_number']" userInput="123-ABC1" stepKey="fillInvalidPoNumber"/>
+
+        <click selector="button.checkout-form.action.action-primary.checkout, button[data-role='opc-continue'], button.action.checkout" stepKey="attemptSubmitCheckout"/>
+        <waitForPageLoad stepKey="waitForValidation" time="10"/>
+
+        <see userInput="Your Purchase Order (PO) must follow the format ##########. Use # for numbers and X for letters; constants must be entered exactly as shown." stepKey="seePoValidationError"/>
+
+        <seeElement selector="input[name='po_number']" stepKey="poFieldStillPresentFormNotSubmitted"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="assertOrderNotPlaced"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanupPage"/>
+            <conditionalClick selector="#empty_cart_button" dependentSelector="#empty_cart_button" visible="true" stepKey="clickEmptyCartIfPresent"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+        </after>
+    </test>
+</tests>

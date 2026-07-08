@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  REC-0175 / TI-0175
+  decision: no_observation
+  cited OBS: none (no matching production log evidence found for this CVC-mismatch decline flow)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeCvcMismatchDeclineTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment - CVC Mismatch Decline"/>
+            <title value="Stripe rejects payment and shows security code error on CVC mismatch"/>
+            <description value="REC-0175/TI-0175: Using Stripe test card 4000 0000 0000 0127 with an incorrect CVC must produce a clear on-screen error, keep the customer on the payment step, and must not create an order."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <!-- Log in as the approved B2B/test customer -->
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+
+            <!-- Add a product to the cart so checkout can be reached -->
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goToHomePage"/>
+            <waitForPageLoad stepKey="waitForHomePage"/>
+            <actionGroup ref="AddSimpleProductToCartActionGroup" stepKey="addProductToCart">
+                <argument name="product" value="_defaultProduct"/>
+            </actionGroup>
+        </before>
+
+        <!-- Go to checkout -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Fill shipping address to reach the payment step -->
+        <actionGroup ref="CheckoutFillNewShippingAddressActionGroup" stepKey="fillShippingAddress">
+            <argument name="customerVar" value="_defaultCustomer"/>
+            <argument name="customerAddressVar" value="_defaultAddress"/>
+        </actionGroup>
+
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad"/>
+        <see selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="Payment Method" stepKey="seePaymentStepHeading"/>
+
+        <!-- Select Stripe as the payment method -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentMethodStripe}}" stepKey="waitForStripeOption"/>
+        <click selector="{{CheckoutPaymentSection.paymentMethodStripe}}" stepKey="selectStripePayment"/>
+        <waitForElementVisible selector="{{CheckoutPaymentSection.stripeCardIframe}}" stepKey="waitForStripeCardIframe"/>
+
+        <!-- Enter the Stripe test card number (CVC-mismatch test card) inside the Stripe.js hosted field iframe -->
+        <switchToIFrame selector="{{CheckoutPaymentSection.stripeCardIframe}}" stepKey="switchToStripeCardFrame"/>
+        <fillField selector="{{StripeCardFieldsSection.cardNumber}}" userInput="4000000000000127" stepKey="fillCardNumber"/>
+        <fillField selector="{{StripeCardFieldsSection.cardExpiry}}" userInput="1230" stepKey="fillCardExpiry"/>
+        <!-- Incorrect CVC value to isolate the CVC-mismatch decline -->
+        <fillField selector="{{StripeCardFieldsSection.cardCvc}}" userInput="999" stepKey="fillIncorrectCvc"/>
+        <switchToIFrame stepKey="switchBackToMainContent"/>
+
+        <!-- Attempt to place the order -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrderButton}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrderButton}}" stepKey="clickPlaceOrder"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForOrderProcessing"/>
+
+        <!-- Assert the correct, clear decline message is shown to the user -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.stripeErrorMessage}}" stepKey="waitForStripeErrorMessage"/>
+        <see selector="{{CheckoutPaymentSection.stripeErrorMessage}}" userInput="Your card's security code is incorrect" stepKey="seeCvcDeclineMessage"/>
+
+        <!-- Assert the order was NOT created: the success page must not appear -->
+        <dontSeeElement selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="dontSeeOrderSuccessNumber"/>
+        <dontSee userInput="Thank you for your purchase!" stepKey="dontSeeThankYouText"/>
+
+        <!-- Assert the customer remains on the payment step to retry -->
+        <seeElement selector="{{CheckoutPaymentSection.paymentSectionTitle}}" stepKey="seeStillOnPaymentStep"/>
+        <seeElement selector="{{CheckoutPaymentSection.placeOrderButton}}" stepKey="seePlaceOrderButtonStillAvailable"/>
+
+        <after>
+            <actionGroup ref="StorefrontLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

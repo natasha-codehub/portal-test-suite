@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontWalletAddNewCardScreenBlackoutTest">
+        <annotations>
+            <features value="My Wallet"/>
+            <stories value="PCI Screen Recording Blackout"/>
+            <title value="Blackout overlay activates and persists during new card entry in My Wallet"/>
+            <description value="REC-0267 / TI-0267 (decision=no_observation, no matched OBS ids): Verifies that entering the Card Number field on the My Wallet Add New Card screen activates a full-screen blackout overlay that persists through Card Number, Expiry, CVV, and ZIP entry, then clears once focus leaves the sensitive field group."/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="pci_security"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+        </before>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}wallet/cards/index" stepKey="goToMyWallet"/>
+        <waitForPageLoad stepKey="waitForWalletPage"/>
+        <see selector="body" userInput="My Wallet" stepKey="seeWalletTitle"/>
+
+        <click selector="[data-role='add-new-card']" stepKey="clickAddNewCard"/>
+        <waitForPageLoad stepKey="waitForAddCardForm"/>
+        <waitForElementVisible selector="#card_number" stepKey="waitForCardNumberField"/>
+
+        <!-- Blackout must NOT be active before the user reaches the sensitive fields -->
+        <dontSeeElement selector="[data-pci-blackout='active']" stepKey="assertNoBlackoutBeforeFocus"/>
+
+        <!-- Card Number: entering the field triggers the blackout -->
+        <click selector="#card_number" stepKey="focusCardNumber"/>
+        <waitForElementVisible selector="[data-pci-blackout='active']" stepKey="assertBlackoutOnCardNumber"/>
+        <fillField selector="#card_number" userInput="4242424242424242" stepKey="fillCardNumber"/>
+
+        <!-- Expiry: blackout persists -->
+        <click selector="#card_expiry" stepKey="focusExpiry"/>
+        <seeElement selector="[data-pci-blackout='active']" stepKey="assertBlackoutOnExpiry"/>
+        <fillField selector="#card_expiry" userInput="12/29" stepKey="fillExpiry"/>
+
+        <!-- CVV: blackout persists -->
+        <click selector="#card_cvv" stepKey="focusCvv"/>
+        <seeElement selector="[data-pci-blackout='active']" stepKey="assertBlackoutOnCvv"/>
+        <fillField selector="#card_cvv" userInput="123" stepKey="fillCvv"/>
+
+        <!-- ZIP: blackout persists -->
+        <click selector="#card_zip" stepKey="focusZip"/>
+        <seeElement selector="[data-pci-blackout='active']" stepKey="assertBlackoutOnZip"/>
+        <fillField selector="#card_zip" userInput="90210" stepKey="fillZip"/>
+
+        <!-- Confirm the overlay also mutes audio, exposed via the same data attribute contract -->
+        <seeElement selector="[data-pci-blackout='active'][data-audio-muted='true']" stepKey="assertAudioMutedDuringZip"/>
+
+        <!-- Leaving the sensitive field group clears the blackout -->
+        <click selector="[data-role='cancel-add-card']" stepKey="clickCancelAddCard"/>
+        <waitForPageLoad stepKey="waitForCancel"/>
+        <dontSeeElement selector="[data-pci-blackout='active']" stepKey="assertBlackoutClearedAfterLeavingFields"/>
+    </test>
+</tests>

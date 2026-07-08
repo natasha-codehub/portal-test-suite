@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="ServiceOptionsSection">
+        <!-- BEST-EFFORT: no 'service options' markup found in provided AccountService form/review templates.
+             Guess follows module convention of .content-wrapper > .form-group.field blocks inside #wizard sections. -->
+        <element name="optionsContainer" type="block" selector="#wizard .content-wrapper .service-options" grounded="false"/>
+        <element name="optionItem" type="text" selector="#wizard .content-wrapper .service-options .form-group.field" grounded="false"/>
+    </section>
+</sections>

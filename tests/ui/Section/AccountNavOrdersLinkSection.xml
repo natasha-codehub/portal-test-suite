@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="AccountNavOrdersLinkSection">
+        <!-- BEST-EFFORT: real account-nav markup (Magento_Customer account/navigation.phtml or a B2B override)
+             was not present in the supplied Venture7\AccountService source files. Selector follows the
+             standard Luma account-nav convention (nav.account-nav > a) and matches on visible link text
+             'Orders', which is the label used for the My Orders link. Verify against live DOM. -->
+        <element name="OrdersLink" type="button" selector="//nav[contains(@class,'account-nav')]//a[contains(., 'Orders')]" grounded="false"/>
+    </section>
+</sections>

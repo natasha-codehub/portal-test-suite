@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontReorderMiniCartDisplayTest">
+        <annotations>
+            <features value="Cart"/>
+            <stories value="Reorder from Order List"/>
+            <title value="Reorder button populates mini-cart with correct items"/>
+            <description value="REC-0016 / TI-0016: Clicking the Reorder button on a past order in the Order List adds all items from that order to the cart and displays them correctly in the mini-cart overlay (product names, quantities, line-item count) immediately after the click. decision=no_observation, no matched_observations."/>
+            <severity value="MAJOR"/>
+            <group value="cart"/>
+            <group value="reorder"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+        </before>
+
+        <!-- Navigate to Order History (My Orders) -->
+        <amOnPage url="sales/order/history/" stepKey="amOnOrderHistoryPage"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <waitForElementVisible selector="#my-orders-table" stepKey="waitForOrdersTable"/>
+
+        <!-- Sanity check: there is at least one historical order row with a Reorder action -->
+        <waitForElementVisible selector="#my-orders-table tbody tr:first-child" stepKey="waitForFirstOrderRow"/>
+        <waitForElementVisible selector="#my-orders-table tbody tr:first-child a.order.reorder, #my-orders-table tbody tr:first-child a[title='Reorder']" stepKey="waitForReorderLink"/>
+
+        <!-- Click Reorder on the first (most recent) historical order -->
+        <click selector="#my-orders-table tbody tr:first-child a.order.reorder, #my-orders-table tbody tr:first-child a[title='Reorder']" stepKey="clickReorderButton"/>
+        <waitForPageLoad stepKey="waitForReorderAction"/>
+
+        <!-- Open the mini-cart overlay to inspect the reordered items -->
+        <waitForElementVisible selector=".minicart-wrapper .action.showcart" stepKey="waitForMiniCartTrigger"/>
+        <click selector=".minicart-wrapper .action.showcart" stepKey="clickMiniCartTrigger"/>
+        <waitForElementVisible selector="#minicart-content-wrapper" stepKey="waitForMiniCartOverlay"/>
+
+        <!-- Assert the mini-cart shows at least one populated product line item -->
+        <waitForElementVisible selector=".minicart-items .product-item-name a" stepKey="waitForMiniCartProductName"/>
+        <grabTextFrom selector=".minicart-items .product-item-name a" stepKey="grabProductName"/>
+        <assertNotEmpty stepKey="assertProductNameNotEmpty" actual="$grabProductName"/>
+
+        <!-- Assert a quantity indicator is present and non-empty for the reordered item -->
+        <waitForElementVisible selector=".minicart-items .details-qty .cart-item-qty" stepKey="waitForMiniCartQty"/>
+        <grabValueFrom selector=".minicart-items .details-qty .cart-item-qty" stepKey="grabItemQty"/>
+        <assertNotEmpty stepKey="assertItemQtyNotEmpty" actual="$grabItemQty"/>
+
+        <!-- Assert the mini-cart line-item counter reflects the added order items (non-zero, numeric) -->
+        <waitForElementVisible selector=".minicart-wrapper .counter-number" stepKey="waitForCounter"/>
+        <grabTextFrom selector=".minicart-wrapper .counter-number" stepKey="grabCounterText"/>
+        <assertNotEmpty stepKey="assertCounterNotEmpty" actual="$grabCounterText"/>
+        <assertRegExp stepKey="assertCounterIsNumeric" expected="/^[1-9][0-9]*$/" actual="$grabCounterText"/>
+
+        <!-- Assert the mini-cart is not showing an empty-cart state -->
+        <dontSeeElement selector=".minicart-wrapper .empty" stepKey="assertMiniCartNotEmpty"/>
+    </test>
+</tests>

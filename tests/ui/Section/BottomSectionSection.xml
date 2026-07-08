@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="BottomSectionSection">
+        <element name="container" type="block" selector=".footer.content"/>
+        <element name="contactsLink" type="text" selector=".footer.content a:contains('Contacts')"/>
+        <element name="sectionLabel" type="text" selector=".footer.content .footer-links-title, .footer.content strong"/>
+    </section>
+</sections>

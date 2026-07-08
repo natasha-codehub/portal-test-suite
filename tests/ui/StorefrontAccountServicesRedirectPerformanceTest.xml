@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountServicesRedirectPerformanceTest">
+        <annotations>
+            <stories value="Account Services Navigation Performance"/>
+            <title value="Account Services redirect completes within 1.3 seconds"/>
+            <description value="REC-0299 / TI-0299 (decision=no_observation, no OBS ids cited): Verifies that navigating to My Profile -&gt; Account Services from the storefront account navigation bar redirects and fully loads the page within 1.3 seconds on Magento 2.4.6-p9, for the onboarded co2 customer account."/>
+            <severity value="MINOR"/>
+            <group value="account-services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Confirm the account navigation bar is visible before measuring the redirect -->
+        <seeElement selector="{{StorefrontCustomerSidebarSection.sidebarAccountLink('Account Services')}}" stepKey="seeAccountServicesNavLink"/>
+
+        <!-- Click the Account Services link in the navigation bar to trigger the redirect -->
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarAccountLink('Account Services')}}" stepKey="clickAccountServicesLink"/>
+        <waitForPageLoad time="5" stepKey="waitForAccountServicesPageLoad"/>
+
+        <!-- Confirm the redirect landed on the Account Services page -->
+        <seeInCurrentUrl url="account-service" stepKey="seeAccountServiceUrl"/>
+
+        <!-- Measure full page load duration for the redirected page via the browser Navigation Timing API -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="getAccountServicesLoadTimeMs"/>
+
+        <!-- Assert the redirect + full page load completed within the 1.3 second threshold (1300 ms) -->
+        <assertLessThanOrEqual stepKey="assertRedirectWithinThreshold">
+            <expectedResult type="string">1300</expectedResult>
+            <actualResult type="variable">getAccountServicesLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <!-- Sanity check: ensure no timeout/error page was rendered instead -->
+        <dontSee selector="{{StorefrontMessagesSection.error}}" userInput="An error occurred" stepKey="dontSeeErrorMessage"/>
+    </test>
+</tests>

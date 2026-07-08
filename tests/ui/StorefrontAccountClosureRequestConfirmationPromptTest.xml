@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountClosureRequestConfirmationPromptTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Account Closure Request Email Confirmation"/>
+            <title value="Primary user submits closure request and sees confirmation prompting for a valid reason"/>
+            <description value="REC-0110/TI-0110 (decision=no_observation, no matching OBS ids): After the onboarded Primary user submits an account closure request for a location under Account Services, a confirmation is shown/dispatched to the user asking for a valid reason for closing the location, rendered from the configured closure-request email template (Venture7_AccountService, config group v7accountservice/closure_request, table venture7_account_closure_request)."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0110"/>
+            <group value="account-services"/>
+            <group value="closure-request"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+            <see selector="body" userInput="My Account" stepKey="assertLoggedIn"/>
+        </before>
+        <!-- Navigate to Account Services via the storefront navigation bar -->
+        <click selector="//a[contains(., 'Account Services')]" stepKey="clickAccountServicesNav"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+        <see selector="body" userInput="Account Services" stepKey="seeAccountServicesHeading"/>
+        <!-- Open the Closure Request feature within Account Services -->
+        <click selector="//a[contains(., 'Closure Request') or contains(@href, 'closure')]" stepKey="clickClosureRequestLink"/>
+        <waitForPageLoad stepKey="waitForClosureRequestForm"/>
+        <seeElement selector="form[id*='closure'], form[action*='closure']" stepKey="seeClosureRequestForm"/>
+        <!-- Select an eligible active location and submit the closure request with a reason -->
+        <selectOption selector="select[name='location_id']" userInput="1" stepKey="selectEligibleLocation"/>
+        <fillField selector="textarea[name='reason'], textarea[name='customer_comments']" userInput="Relocating business operations to a new site" stepKey="fillClosureReason"/>
+        <click selector="button[type='submit'], input[type='submit']" stepKey="submitClosureRequestForm"/>
+        <waitForPageLoad stepKey="waitForSubmissionResult"/>
+        <!-- Assert the confirmation/success message reflects the closure-request email prompting a valid reason -->
+        <seeElement selector=".message-success, .messages .success" stepKey="seeSuccessMessageBlock"/>
+        <see selector=".message-success, .messages .success" userInput="closure request" stepKey="seeClosureRequestConfirmationText"/>
+        <see selector=".message-success, .messages .success" userInput="reason" stepKey="seeReasonPromptConfirmationText"/>
+    </test>
+</tests>

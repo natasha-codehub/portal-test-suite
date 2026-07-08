@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontVerifyCancelledOrderStatusAndNotificationTest">
+        <annotations>
+            <features value="Orders"/>
+            <stories value="Order Cancellation Notification"/>
+            <title value="Cancelled order shows Canceled status and cancellation email is sent"/>
+            <description value="REC-0107 / TI-0107 (decision=no_observation, no cited OBS ids matched): Verify a cancelled order displays 'Canceled' on the customer My Orders status bar and that the admin order history confirms the cancellation notification email was sent to the customer's registered address."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <!-- Log in to Admin to locate/confirm a cancelled order exists for the customer, then cancel it if needed to guarantee state -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAdmin"/>
+        </after>
+
+        <!-- Place an order via admin for the created customer -->
+        <actionGroup ref="NavigateToNewOrderPageExistingCustomerActionGroup" stepKey="goToNewOrderPage">
+            <argument name="customer" value="$$createCustomer$$"/>
+        </actionGroup>
+        <actionGroup ref="AddSimpleProductToOrderActionGroup" stepKey="addProductToOrder">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <actionGroup ref="ClickSubmitOrderActionGroup" stepKey="submitOrder"/>
+        <grabTextFrom selector="{{AdminOrderDetailsInformationSection.orderId}}" stepKey="grabOrderId"/>
+
+        <!-- Cancel the order in Admin, which should trigger the Process Cancelled Order email -->
+        <actionGroup ref="OpenOrderByIdActionGroup" stepKey="reopenOrder">
+            <argument name="orderId" value="{$grabOrderId}"/>
+        </actionGroup>
+        <click selector="{{AdminOrderDetailsMainActionsSection.cancel}}" stepKey="clickCancelOrder"/>
+        <waitForPageLoad stepKey="waitForCancelConfirm"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="Canceled" stepKey="seeAdminHeaderCanceled"/>
+
+        <!-- Admin order view should show the order status as Canceled -->
+        <see selector="{{AdminOrderDetailsInformationSection.orderStatus}}" userInput="Canceled" stepKey="seeAdminOrderStatusCanceled"/>
+
+        <!-- Admin comments history should reflect that the customer was notified by email of the cancellation -->
+        <see selector="{{AdminOrderCommentsHistorySection.commentsHistory}}" userInput="Canceled" stepKey="seeCancelHistoryEntry"/>
+        <see selector="{{AdminOrderCommentsHistorySection.notifyCustomerByEmail}}" userInput="Yes" stepKey="seeNotifiedYes"/>
+
+        <!-- Front-end: log in as the customer and verify the My Orders status bar shows 'Canceled' -->
+        <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+            <argument name="Customer" value="$$createCustomer$$"/>
+        </actionGroup>
+        <amOnPage url="{{StorefrontCustomerOrderHistoryPage.url}}" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersGrid"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderInformationOrderId('{$grabOrderId}')}}" userInput="{$grabOrderId}" stepKey="seeOrderIdInGrid"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderStatus}}" userInput="Canceled" stepKey="seeStorefrontOrderStatusCanceled"/>
+
+        <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+    </test>
+</tests>

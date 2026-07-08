@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PardotTrackingCookieConsentBannerTest">
+        <annotations>
+            <features value="Pardot Tracking Portal"/>
+            <stories value="Pardot tracking code and cookie consent banner"/>
+            <title value="Pardot tracking loads and cookie consent banner behaves correctly on fresh session"/>
+            <description value="REC-0142 / TI-0142 (decision=no_observation): Verifies Pardot tracking script is present in the portal footer/onboarding pages, the cookie consent banner appears on first visit with no prior consent, and selecting 'No' still allows anonymised tracking without breaking page rendering or navigation. No cited OBS ids (matched_observations empty)."/>
+            <severity value="MAJOR"/>
+            <group value="salesforce"/>
+            <group value="pardot"/>
+        </annotations>
+        <before>
+            <!-- Fresh session: navigate to base URL then clear all cookies via JS to simulate cleared-cookie browser -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToBaseBefore"/>
+            <waitForPageLoad stepKey="waitBaseBefore"/>
+            <executeJS function="document.cookie.split(';').forEach(function(c){document.cookie = c.replace(/^ +/, '').replace(/=.*/, '=;expires=' + new Date(0).toUTCString() + ';path=/');});" stepKey="clearAllCookies"/>
+        </before>
+
+        <!-- Step 1: reload fresh and confirm Pardot tracking script is present in the footer/page source -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="reloadHomeFresh"/>
+        <waitForPageLoad stepKey="waitHomeFresh"/>
+        <seeInPageSource html="pardot" stepKey="seePardotScriptOnHome"/>
+
+        <!-- Step 2: confirm tracking script is present on an onboarding page as well -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding" stepKey="goToOnboarding"/>
+        <waitForPageLoad stepKey="waitOnboarding"/>
+        <seeInPageSource html="pardot" stepKey="seePardotScriptOnOnboarding"/>
+
+        <!-- Step 3: cookie consent banner should be visible on first visit (no prior consent) -->
+        <waitForElementVisible selector=".cookie-consent-banner" time="10" stepKey="waitForConsentBanner"/>
+        <seeElement selector=".cookie-consent-banner" stepKey="seeConsentBanner"/>
+
+        <!-- Step 4: select 'No' on the consent banner -->
+        <click selector=".cookie-consent-banner .btn-no" stepKey="clickConsentNo"/>
+        <waitForPageLoad stepKey="waitAfterConsentNo"/>
+
+        <!-- Step 5: banner should now be dismissed -->
+        <dontSeeElement selector=".cookie-consent-banner" stepKey="dontSeeConsentBannerAfterNo"/>
+
+        <!-- Step 6: tracking script must still be present (anonymised tracking continues) and page must render without errors -->
+        <seeInPageSource html="pardot" stepKey="seePardotScriptAfterConsentNo"/>
+        <dontSeeInPageSource html="Fatal error" stepKey="dontSeeFatalErrorOnboarding"/>
+        <dontSeeInPageSource html="exception" stepKey="dontSeeExceptionOnboarding"/>
+
+        <!-- Step 7: navigate to another main portal page and confirm tracking + no-error rendering persists -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="goToAccountPage"/>
+        <waitForPageLoad stepKey="waitAccountPage"/>
+        <seeInPageSource html="pardot" stepKey="seePardotScriptOnAccountPage"/>
+        <dontSeeInPageSource html="Fatal error" stepKey="dontSeeFatalErrorAccount"/>
+        <dontSeeElement selector=".cookie-consent-banner" stepKey="dontSeeConsentBannerOnAccountPage"/>
+    </test>
+</tests>

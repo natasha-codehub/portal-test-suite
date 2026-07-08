@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripePayNowButtonDisabledAfterSuccessfulPaymentTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment Flow"/>
+            <title value="Pay Now button is disabled after successful Stripe payment submission"/>
+            <description value="REC-0201 / TI-0201 (decision=no_observation, no cited OBS ids): Once a Stripe payment is successfully submitted at checkout, the 'Pay Now' button must be disabled or removed from the DOM so the customer cannot trigger a duplicate charge while the transaction outcome is pending."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <!-- Preconditions: Stripe is enabled/configured in Magento admin (per intent preconditions), sandbox/test mode is active -->
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="amOnHomePage"/>
+            <waitForPageLoad stepKey="waitForHomePage"/>
+            <amOnPage url="catalogsearch/result/?q=test" stepKey="searchForProduct"/>
+            <waitForPageLoad stepKey="waitForSearchResults"/>
+            <click selector="{{StorefrontCategoryMainPageSection.ProductImageLink}}" stepKey="clickFirstProduct"/>
+            <waitForPageLoad stepKey="waitForProductPage"/>
+            <click selector="{{StorefrontProductInfoMainSection.addToCart}}" stepKey="addProductToCart"/>
+            <waitForPageLoad stepKey="waitForAddToCart"/>
+            <see selector="{{StorefrontMinicartSection.messageAdded}}" userInput="You added" stepKey="seeAddedToCartMessage"/>
+        </before>
+        <!-- Proceed to checkout -->
+        <amOnPage url="checkout" stepKey="goToCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+
+        <!-- Fill shipping address (guest) -->
+        <fillField selector="#customer-email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="input[name='firstname']" userInput="Natasha" stepKey="fillFirstName"/>
+        <fillField selector="input[name='lastname']" userInput="Agarwal" stepKey="fillLastName"/>
+        <fillField selector="input[name='street[0]']" userInput="123 Test Street" stepKey="fillStreet"/>
+        <fillField selector="input[name='city']" userInput="Austin" stepKey="fillCity"/>
+        <fillField selector="input[name='postcode']" userInput="73301" stepKey="fillPostcode"/>
+        <fillField selector="input[name='telephone']" userInput="5125550100" stepKey="fillTelephone"/>
+        <selectOption selector="select[name='region_id']" userInput="Texas" stepKey="selectRegion"/>
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForNextButton"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Select Stripe payment method -->
+        <waitForElementVisible selector="#stripe_payments" stepKey="waitForStripeRadio"/>
+        <click selector="#stripe_payments" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFormLoad"/>
+
+        <!-- Enter Stripe test card in the secure iframe -->
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" stepKey="waitForStripeIframe"/>
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <fillField selector="input[name='postal']" userInput="73301" stepKey="fillPostal"/>
+        <switchToIFrame stepKey="switchBackToMainFrame"/>
+
+        <!-- Capture the Pay Now button state before submitting -->
+        <waitForElementVisible selector="button.action.primary.checkout" stepKey="waitForPayNowButtonVisible"/>
+        <dontSeeElementInDOM selector="button.action.primary.checkout[disabled]" stepKey="assertButtonEnabledBeforeSubmit"/>
+
+        <!-- Submit the Stripe payment -->
+        <click selector="button.action.primary.checkout" stepKey="clickPayNowButton"/>
+
+        <!-- Immediately after submission, the Pay Now button must be disabled to prevent duplicate charges -->
+        <waitForElementVisible selector="button.action.primary.checkout[disabled], .checkout-loader" stepKey="waitForDisabledOrLoader" time="10"/>
+        <seeElementInDOM selector="button.action.primary.checkout[disabled]" stepKey="assertPayNowButtonDisabledAfterSubmit"/>
+
+        <!-- Wait for the order to resolve (success page) and confirm the button is no longer active/present on the payment step -->
+        <waitForPageLoad time="30" stepKey="waitForOrderResolution"/>
+        <dontSeeElement selector="button.action.primary.checkout:not([disabled])" stepKey="assertNoEnabledPayNowButtonRemains"/>
+    </test>
+</tests>

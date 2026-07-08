@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMinicartAddDisplayDeleteConfirmationTest">
+        <annotations>
+            <features value="Minicart"/>
+            <stories value="Minicart product addition, display, quantity recalculation, delete confirmation, checkout redirect"/>
+            <title value="Minicart reflects add-to-cart, renders product details with NAV Part Number, recalculates price on qty change, confirms delete, and redirects to checkout"/>
+            <description value="REC-0151 / TI-0151 (decision: no_observation). Verifies the full minicart flow described in the reconciled behavior: counter update, product detail rendering (NAV Part Number, name, image, price, qty, delete icon), real-time price recalculation, delete confirmation dialog text, post-delete refresh, and Checkout CTA redirect."/>
+            <severity value="CRITICAL"/>
+            <group value="cart"/>
+            <group value="minicart"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+        </before>
+
+        <!-- Navigate to catalog and add the first available product to cart -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=a" stepKey="amOnCatalogSearchPage"/>
+        <waitForPageLoad stepKey="waitForCatalogLoad"/>
+        <waitForElementVisible selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="waitForFirstProductAddToCart"/>
+        <click selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="clickAddFirstProductToCart"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForAddToCartAjax"/>
+
+        <!-- Assert minicart icon reflects updated count -->
+        <waitForElementVisible selector=".minicart-wrapper .counter-number" stepKey="waitForCounterVisible"/>
+        <grabTextFrom selector=".minicart-wrapper .counter-number" stepKey="grabCounterAfterAdd"/>
+        <assertNotEmpty stepKey="assertCounterNotEmpty">
+            <actualValue>$grabCounterAfterAdd</actualValue>
+        </assertNotEmpty>
+
+        <!-- Open minicart and validate product detail rendering -->
+        <click selector=".minicart-wrapper .action.showcart" stepKey="clickMinicartIcon"/>
+        <waitForElementVisible selector="#minicart-content-wrapper" stepKey="waitForMinicartPanel"/>
+        <seeElement selector=".minicart-items .product-item" stepKey="seeMinicartProductItem"/>
+        <seeElement selector=".minicart-items .product-item .nav-part-number" stepKey="seeNavPartNumber"/>
+        <seeElement selector=".minicart-items .product-item-name" stepKey="seeProductName"/>
+        <seeElement selector=".minicart-items .product-image-photo" stepKey="seeProductImage"/>
+        <seeElement selector=".minicart-items .price" stepKey="seePriceElement"/>
+        <seeElement selector=".minicart-items .item-qty" stepKey="seeQtyField"/>
+        <seeElement selector=".minicart-items .action.delete" stepKey="seeDeleteIcon"/>
+
+        <!-- Capture price, then adjust quantity and assert real-time recalculation -->
+        <grabTextFrom selector=".minicart-items .product-item .price" stepKey="grabPriceBeforeQtyChange"/>
+        <fillField selector=".minicart-items .item-qty" userInput="2" stepKey="fillQtyTwo"/>
+        <click selector=".minicart-items .update-cart-item" stepKey="clickUpdateQty"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForQtyUpdateAjax"/>
+        <waitForElementVisible selector=".minicart-items .product-item .price" stepKey="waitForPriceAfterUpdate"/>
+        <grabTextFrom selector=".minicart-items .product-item .price" stepKey="grabPriceAfterQtyChange"/>
+        <assertNotEquals stepKey="assertPriceRecalculated">
+            <actualValue>$grabPriceAfterQtyChange</actualValue>
+            <expectedValue>$grabPriceBeforeQtyChange</expectedValue>
+        </assertNotEquals>
+
+        <!-- Delete flow: click delete icon, verify confirmation copy, confirm removal -->
+        <click selector=".minicart-items .action.delete" stepKey="clickDeleteIcon"/>
+        <waitForElementVisible selector=".modal-popup .modal-content" stepKey="waitForConfirmModal"/>
+        <see userInput="Are you sure you would like to remove this item from the shopping cart?" selector=".modal-popup .modal-content" stepKey="seeConfirmationText"/>
+        <click selector=".modal-popup .action-primary" stepKey="clickConfirmDelete"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForDeleteAjax"/>
+        <waitForPageLoad stepKey="waitForMinicartRefreshAfterDelete"/>
+        <dontSeeElement selector=".minicart-items .product-item .nav-part-number" stepKey="dontSeeProductAfterDelete"/>
+        <seeElement selector=".minicart-items .subtitle.empty" stepKey="seeMinicartEmptyMessage"/>
+
+        <!-- Re-add a product to validate the Checkout CTA visibility/hover/redirect -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=a" stepKey="amOnCatalogSearchPageAgain"/>
+        <waitForPageLoad stepKey="waitForCatalogLoadAgain"/>
+        <click selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="clickAddFirstProductAgain"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForAddToCartAjaxAgain"/>
+        <click selector=".minicart-wrapper .action.showcart" stepKey="clickMinicartIconAgain"/>
+        <waitForElementVisible selector="#top-cart-btn-checkout" stepKey="waitForCheckoutCta"/>
+        <seeElement selector="#top-cart-btn-checkout" stepKey="seeCheckoutCtaVisible"/>
+        <moveMouseOver selector="#top-cart-btn-checkout" stepKey="hoverCheckoutCta"/>
+        <click selector="#top-cart-btn-checkout" stepKey="clickCheckoutCta"/>
+        <waitForPageLoad stepKey="waitForCheckoutRedirect"/>
+        <seeInCurrentUrl url="checkout" stepKey="seeRedirectedToCheckoutOrCart"/>
+    </test>
+</tests>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="AddToAccountSection">
+        <element name="signatureSubStep" type="button" selector="[data-step='signature'], .onboarding-substep-signature"/>
+    </section>
+</sections>

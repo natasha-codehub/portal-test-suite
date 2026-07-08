@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardFrequentProductsRecentOrdersTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Customer Dashboard Widgets"/>
+            <title value="Dashboard shows populated Frequent Products and Recent Orders widgets"/>
+            <description value="REC-0015 / TI-0015 (decision: no_observation): Verifies that after onboarding, an approved customer with prior order history sees populated Frequent Products and Recent Orders sections on the dashboard. No cited production observations (OBS) were linked to this behavior; this test asserts the reconciled expected behavior directly."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="dashboard"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navigateToLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardAfterLogin"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Navigate explicitly to the customer account dashboard -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Dashboard must load successfully (no error/500 page) -->
+        <dontSeeInCurrentUrl url="404" stepKey="dontSee404"/>
+        <dontSee selector="body" userInput="There has been an error processing your request" stepKey="dontSeeErrorMessage"/>
+
+        <!-- Frequent Products section is present and populated with at least one clickable product -->
+        <seeElement selector="{{StorefrontCustomerDashboardSection.frequentProductsSection}}" stepKey="seeFrequentProductsSection"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.frequentProductsFirstItem}}" stepKey="seeFrequentProductsItem"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.frequentProductsFirstItemLink}}" stepKey="seeFrequentProductsItemIsClickable"/>
+
+        <!-- Recent Orders section is present and populated with at least one order row -->
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersSection}}" stepKey="seeRecentOrdersSection"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersFirstRow}}" stepKey="seeRecentOrdersRow"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersOrderNumberCell}}" stepKey="seeOrderNumberCell"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersDateCell}}" stepKey="seeOrderDateCell"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.recentOrdersStatusCell}}" stepKey="seeOrderStatusCell"/>
+
+        <!-- Cross-check that the order number cell is not empty/placeholder text -->
+        <dontSee selector="{{StorefrontCustomerDashboardSection.recentOrdersOrderNumberCell}}" userInput="No orders" stepKey="dontSeeEmptyOrdersPlaceholder"/>
+        <dontSee selector="{{StorefrontCustomerDashboardSection.frequentProductsSection}}" userInput="No products" stepKey="dontSeeEmptyFrequentProductsPlaceholder"/>
+    </test>
+</tests>

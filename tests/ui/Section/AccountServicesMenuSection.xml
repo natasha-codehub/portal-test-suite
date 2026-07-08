@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="AccountServicesMenuSection">
+        <!-- TODO: no landing/menu template with service tiles was provided in source; best-effort selector based on module naming conventions (accountservice route, service-tile pattern). Verify against live DOM. -->
+        <element name="newLocationTile" type="button" selector="//div[contains(@class,'service-tile') or contains(@class,'account-service')]//*[self::a or self::button][contains(.,'New Location')]"/>
+    </section>
+</sections>

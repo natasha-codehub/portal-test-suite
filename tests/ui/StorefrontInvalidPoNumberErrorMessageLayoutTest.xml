@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GEN-0253 / REC-0253 / TI-0253
+  decision: no_observation
+  cited OBS ids: none (matched_observations = [])
+  Feature area: checkout - Mageplaza_Osc One Step Checkout PO number field
+  This test targets the reconciled expected behavior directly since no production
+  log signal exists for PO validation UI formatting; it renders the real checkout
+  page and asserts the error message is legible, non-overflowing, and preserves
+  intended line breaks.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontInvalidPoNumberErrorMessageLayoutTest">
+        <annotations>
+            <stories value="Checkout PO Number Validation"/>
+            <title value="Invalid PO number error message is readable, aligned, and preserves line breaks"/>
+            <description value="REC-0253/TI-0253: When an invalid PO number is submitted at checkout, the rendered error/feedback message must be clearly readable, properly aligned, must not overflow its container, and must preserve intended hard returns/line breaks (no truncation or run-together text)."/>
+            <severity value="MINOR"/>
+            <group value="checkout"/>
+            <group value="po_number"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_DEFAULT_CUSTOMER"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to the checkout page where the PO number field is rendered -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Enter a deliberately invalid PO number: disallowed characters + excessive length -->
+        <waitForElementVisible selector="#po-number, input[name='po_number']" stepKey="waitForPoField" timeout="30"/>
+        <fillField selector="#po-number, input[name='po_number']" userInput="PO#!!!INVALID****//1234567890123456789012345678901234567890123456789012345" stepKey="fillInvalidPo"/>
+
+        <!-- Submit / trigger validation of the PO number -->
+        <click selector="button.checkout, button[data-role='opc-continue'], #po-number-submit" stepKey="submitOrTriggerValidation"/>
+        <waitForPageLoad stepKey="waitAfterSubmit"/>
+
+        <!-- The error/feedback message must be visible -->
+        <waitForElementVisible selector=".po-number .field-error, #po-number-error, .message.error" stepKey="waitForPoError" timeout="30"/>
+        <seeElement selector=".po-number .field-error, #po-number-error, .message.error" stepKey="seeErrorVisible"/>
+
+        <!-- Readability: capture rendered text of the error message -->
+        <grabTextFrom selector=".po-number .field-error, #po-number-error, .message.error" stepKey="grabErrorText"/>
+
+        <!-- Assert the message is non-empty and not a single run-together blob:
+             it must contain normal word-spacing (at least one space character) -->
+        <assertRegExp stepKey="assertHasWordSpacing">
+            <expectedResult type="string">/\S+\s+\S+/</expectedResult>
+            <actualResult type="variable">grabErrorText</actualResult>
+        </assertRegExp>
+
+        <!-- Assert the message does not appear truncated with an ellipsis artifact -->
+        <assertNotRegExp stepKey="assertNotTruncated">
+            <expectedResult type="string">/\.\.\.$/</expectedResult>
+            <actualResult type="variable">grabErrorText</actualResult>
+        </assertNotRegExp>
+
+        <!-- Layout: the error message container must not overflow horizontally
+             (scrollWidth should not exceed clientWidth, i.e. no clipped/overflowing text) -->
+        <executeJS function="return (function(){var el = document.querySelector('.po-number .field-error, #po-number-error, .message.error'); return el ? el.scrollWidth : 0;})();" stepKey="grabScrollWidth"/>
+        <executeJS function="return (function(){var el = document.querySelector('.po-number .field-error, #po-number-error, .message.error'); return el ? el.clientWidth : 0;})();" stepKey="grabClientWidth"/>
+        <assertLessThanOrEqual stepKey="assertNoHorizontalOverflow">
+            <expectedResult type="variable">grabScrollWidth</expectedResult>
+            <actualResult type="variable">grabClientWidth</actualResult>
+        </assertLessThanOrEqual>
+
+        <!-- Formatting: intended line breaks must be preserved in the CSS,
+             not collapsed via nowrap/overflow hidden which would run text together -->
+        <executeJS function="return (function(){var el = document.querySelector('.po-number .field-error, #po-number-error, .message.error'); if(!el) return ''; return window.getComputedStyle(el).whiteSpace + '|' + window.getComputedStyle(el).overflow;})();" stepKey="grabComputedStyle"/>
+        <assertNotRegExp stepKey="assertNoNowrapHiddenCombo">
+            <expectedResult type="string">/^nowrap\|hidden$/</expectedResult>
+            <actualResult type="variable">grabComputedStyle</actualResult>
+        </assertNotRegExp>
+
+        <!-- Sanity: dontSee a common symptom of the layout bug - words merged with no space (regex proxy via absence check on page) -->
+        <dontSee selector=".po-number .field-error, #po-number-error, .message.error" userInput="InvalidPO" stepKey="dontSeeMergedTokenArtifact"/>
+    </test>
+</tests>

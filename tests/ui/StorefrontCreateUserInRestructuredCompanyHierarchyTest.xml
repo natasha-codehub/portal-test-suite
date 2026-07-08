@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0036
+  intent_id: TI-0036
+  decision: no_observation
+  cited_obs: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCreateUserInRestructuredCompanyHierarchyTest">
+        <annotations>
+            <stories value="Company Hierarchy - User Management"/>
+            <title value="Create a new user under the correct node of a restructured company hierarchy"/>
+            <description value="Verifies that a new user created by the primary/admin account is persisted, assigned the correct role, and appears in the Company Users grid under the correct company node after a hierarchy restructure (REC-0036 / TI-0036)."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="company_hierarchy"/>
+        </annotations>
+        <before>
+            <actionGroup ref="StorefrontCustomerLoginActionGroup" stepKey="loginAsPrimaryCompanyUser">
+                <argument name="Customer" value="{{PrimaryCompanyUserFixture}}"/>
+            </actionGroup>
+        </before>
+
+        <!-- Navigate to the Company Users listing to confirm access and current hierarchy context -->
+        <amOnPage url="{{StorefrontCompanyUsersPage.url}}" stepKey="goToCompanyUsersGrid"/>
+        <waitForPageLoad stepKey="waitForUsersGridLoad"/>
+        <see selector="{{StorefrontCompanyUsersSection.pageTitle}}" userInput="All Users" stepKey="seeUsersGridTitle"/>
+
+        <!-- Go to the Add New User form -->
+        <click selector="{{StorefrontCompanyUsersSection.addNewUserButton}}" stepKey="clickAddNewUser"/>
+        <waitForPageLoad stepKey="waitForNewUserFormLoad"/>
+        <seeInCurrentUrl url="company/users/new" stepKey="seeOnNewUserForm"/>
+
+        <!-- Fill in the new user's details -->
+        <fillField selector="{{StorefrontCompanyNewUserSection.firstName}}" userInput="Hierarchy" stepKey="fillFirstName"/>
+        <fillField selector="{{StorefrontCompanyNewUserSection.lastName}}" userInput="NewUser" stepKey="fillLastName"/>
+        <fillField selector="{{StorefrontCompanyNewUserSection.email}}" userInput="hierarchy.newuser@espritest.com" stepKey="fillEmail"/>
+
+        <!-- Assign the user to the correct sub-unit/job title reflecting the restructured hierarchy -->
+        <selectOption selector="{{StorefrontCompanyNewUserSection.jobTitleOrTeam}}" userInput="Sub-Unit Buyer" stepKey="assignJobTitleInHierarchy"/>
+        <selectOption selector="{{StorefrontCompanyNewUserSection.role}}" userInput="Default User" stepKey="assignDefaultRole"/>
+
+        <click selector="{{StorefrontCompanyNewUserSection.saveButton}}" stepKey="saveNewUser"/>
+        <waitForPageLoad stepKey="waitForSaveRedirect"/>
+
+        <!-- Assert success message on save -->
+        <see selector="{{StorefrontMessagesSection.success}}" userInput="You saved the user." stepKey="seeSaveSuccessMessage"/>
+
+        <!-- Assert the new user now appears in the Company Users grid with correct email and role -->
+        <amOnPage url="{{StorefrontCompanyUsersPage.url}}" stepKey="returnToUsersGrid"/>
+        <waitForPageLoad stepKey="waitForGridReload"/>
+        <fillField selector="{{StorefrontCompanyUsersSection.searchKeyword}}" userInput="hierarchy.newuser@espritest.com" stepKey="searchForNewUser"/>
+        <click selector="{{StorefrontCompanyUsersSection.searchButton}}" stepKey="clickSearch"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <see selector="{{StorefrontCompanyUsersSection.gridRow}}" userInput="hierarchy.newuser@espritest.com" stepKey="seeNewUserEmailInGrid"/>
+        <see selector="{{StorefrontCompanyUsersSection.gridRow}}" userInput="Sub-Unit Buyer" stepKey="seeNewUserJobTitleInGrid"/>
+        <see selector="{{StorefrontCompanyUsersSection.gridRow}}" userInput="Active" stepKey="seeNewUserActiveStatusInGrid"/>
+
+        <after>
+            <!-- Cleanup: deactivate/delete the created test user to keep hierarchy state clean -->
+            <click selector="{{StorefrontCompanyUsersSection.gridRowActionsToggle}}" stepKey="openRowActions"/>
+            <click selector="{{StorefrontCompanyUsersSection.deleteUserAction}}" stepKey="clickDeleteUser"/>
+            <waitForElementVisible selector="{{StorefrontCompanyUsersSection.confirmDeleteButton}}" stepKey="waitForConfirmModal"/>
+            <click selector="{{StorefrontCompanyUsersSection.confirmDeleteButton}}" stepKey="confirmDeleteUser"/>
+            <waitForPageLoad stepKey="waitForDeleteComplete"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutPrimaryUser"/>
+        </after>
+    </test>
+</tests>

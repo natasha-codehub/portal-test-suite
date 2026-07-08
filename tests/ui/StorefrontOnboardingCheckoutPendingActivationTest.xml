@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontOnboardingCheckoutPendingActivationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Immediate Checkout After Onboarding"/>
+            <title value="Newly onboarded Primary user (no NAV ID, iOS Case present) sees TBD delivery, onboarding confirmation message, and Pending Account Activation order status"/>
+            <description value="REC-0145 / TI-0145 / decision=agree / OBS-0067: Verifies Path 1 of the onboarding checkout flow - Delivery=TBD on checkout, order accepted with onboarding-specific confirmation copy, and order status PENDING ACCOUNT ACTIVATION on My Orders."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+            <see selector="{{StorefrontCustomerSidebarSection.customerMenu}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="seeLoggedInAsPrimaryUser"/>
+        </before>
+        <!-- Precondition: Primary user has an iOS SF Case ID, Payment Status = Approved, Company = Approved, no NAV ID (managed by test fixture/backend precondition outside MFTF) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+        <dontSeeElement selector=".cart-empty" stepKey="assertCartHasItems"/>
+        <click selector="#top-cart-btn-checkout" stepKey="proceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+        <seeElement selector="//*[contains(@class,'delivery') or contains(@class,'shipping-information')][contains(., 'TBD')]" stepKey="seeDeliveryTBD"/>
+        <waitForElementVisible selector="#checkout-payment-method-load" stepKey="waitForPaymentSection"/>
+        <click selector="button.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderSuccess"/>
+        <seeElement selector=".checkout-success" stepKey="seeSuccessPage"/>
+        <see selector=".checkout-success" userInput="Thank you for your order! We've received your order and will work to expedite your activation to meet your delivery needs. Our team will be in touch soon to confirm the details" stepKey="seeOnboardingConfirmationMessage"/>
+        <grabTextFrom selector="//*[@class='checkout-success']//a[contains(@href,'sales/order/view')]" stepKey="grabOrderNumberLink"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrderHistory"/>
+        <seeElement selector="//table[contains(@class,'orders-history')]//tr[1]" stepKey="seeMostRecentOrderRow"/>
+        <see selector="//table[contains(@class,'orders-history')]//tr[1]" userInput="Pending Account Activation" stepKey="seeOrderStatusPendingActivation"/>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

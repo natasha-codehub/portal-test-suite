@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPlaceOrderWithStripeAndPromoAfterActivationTest">
+        <annotations>
+            <stories value="Stripe Flow Checkout"/>
+            <title value="Place order via Stripe with promo code applied immediately after account activation"/>
+            <description value="REC-0041 / TI-0041 (decision=no_observation, no cited OBS ids): Verifies that on a newly activated account, applying a valid promo code on the One Step Checkout page discounts the order total before payment, Stripe processes the discounted charge, and the confirmed order appears in order history with the correct discounted total."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+        </before>
+
+        <!-- Log in as the newly activated primary user -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForCustomerDashboard"/>
+        <see selector="{{StorefrontCustomerSidebarSection.mySidebar}}" userInput="My Account" stepKey="seeLoggedInAccount"/>
+
+        <!-- Add an eligible product to cart via the Mageplaza Osc Add/Index route and land on One Step Checkout -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}osc/add/index/id/2011" stepKey="addProductViaOscRoute"/>
+        <waitForPageLoad stepKey="waitForOscPageLoad"/>
+        <seeElement selector="#osc-container" stepKey="seeOscCheckoutContainer"/>
+
+        <!-- Apply the promo code -->
+        <seeElement selector=".osc-coupon-code, .discount-code" stepKey="seeCouponBlock"/>
+        <click selector=".osc-coupon-code .action-toggle, .discount-code .title" stepKey="expandCouponBlock"/>
+        <waitForElementVisible selector="#coupon_code" stepKey="waitForCouponField"/>
+        <fillField selector="#coupon_code" userInput="PROMO10OFF" stepKey="fillCouponCode"/>
+        <click selector="button.action.action-apply" stepKey="clickApplyCoupon"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForCouponApply"/>
+        <see selector=".discount .amount" userInput="-" stepKey="seeDiscountLineNegative"/>
+
+        <!-- Capture discounted grand total shown before payment -->
+        <grabTextFromSelector selector=".grand.totals .amount" stepKey="grabGrandTotalBeforePayment"/>
+
+        <!-- Select Stripe payment method -->
+        <waitForElementVisible selector="#stripe_payments" stepKey="waitForStripeRadio"/>
+        <click selector="#stripe_payments" stepKey="selectStripePayment"/>
+        <waitForElementVisible selector="iframe[name^='__privateStripeFrame']" stepKey="waitForStripeIframe"/>
+
+        <!-- Enter Stripe test card details inside the Stripe Elements iframe -->
+        <switchToIFrame selector="iframe[name^='__privateStripeFrame']" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchBackFromStripeIframe"/>
+
+        <!-- Place the order -->
+        <click selector="button.action.checkout, button#osc-place-order" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderPlacement"/>
+
+        <!-- Assert successful Stripe payment and correct discounted total on the success page -->
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeOrderSuccessMessage"/>
+        <grabTextFromSelector selector=".checkout-success p:nth-of-type(1) span" stepKey="grabOrderNumberText"/>
+
+        <!-- Navigate to order history and assert the confirmed order shows the correct discounted total -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <seeElement selector="table.data.table.table-order-items tbody tr:nth-of-type(1)" stepKey="seeMostRecentOrderRow"/>
+        <see selector="table.data.table.table-order-items tbody tr:nth-of-type(1) td.total" userInput="$grabGrandTotalBeforePayment" stepKey="seeMatchingDiscountedTotalInHistory"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeErrorOnOrderHistory"/>
+    </test>
+</tests>

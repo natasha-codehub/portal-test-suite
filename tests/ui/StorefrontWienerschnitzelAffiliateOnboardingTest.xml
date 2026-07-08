@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontWienerschnitzelAffiliateOnboardingTest">
+        <annotations>
+            <features value="Customer Onboarding"/>
+            <stories value="Wienerschnitzel Affiliate Onboarding"/>
+            <title value="Customer can onboard via Wienerschnitzel affiliate on main portal and vanity URL with WIENER pricing"/>
+            <description value="REC-0086 / TI-0086 (decision: no_observation, no cited OBS ids). Verifies success message, minimal required registration fields, pre-filled editable onboarding tab, WIENER Pricing on Service Option tab, ACH/Stripe payment options, WIENER-only product listing, and $32/$150 delivery fees, identically on order.esprigas.com and order.esprigas.com/Wienerschnitzel."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <generateDate date="now" format="YmdHis" stepKey="generateTimestamp"/>
+        </before>
+
+        <!-- ===================== MAIN PORTAL FLOW ===================== -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/create/" stepKey="amOnMainRegisterPage"/>
+        <waitForPageLoad stepKey="waitMainRegisterLoad"/>
+
+        <seeElement selector="select#affiliate_type, [name='affiliate_type']" stepKey="seeAffiliateSelectMain"/>
+        <selectOption selector="select#affiliate_type, [name='affiliate_type']" userInput="Wienerschnitzel" stepKey="selectWienerschnitzelMain"/>
+
+        <dontSeeElement selector="input[name='firstname']:required, input[name='lastname']:required" stepKey="dontSeeExtraRequiredFieldsMain"/>
+        <seeElement selector="input[type='email'], input#email_address" stepKey="seeEmailFieldMain"/>
+        <seeElement selector="input[type='password'][name='password']" stepKey="seePasswordFieldMain"/>
+
+        <fillField selector="input[type='email'], input#email_address" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailMain"/>
+        <fillField selector="input[type='password'][name='password']" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordMain"/>
+        <click selector="button[title='Create an Account'], button.action.submit.primary" stepKey="clickCreateAccountMain"/>
+        <waitForPageLoad stepKey="waitAfterCreateMain"/>
+
+        <see userInput="Your account has been successfully created and activated." stepKey="seeSuccessMessageMain"/>
+
+        <!-- Onboarding Tab 1 - Business Info: pre-filled and editable -->
+        <seeElement selector=".onboarding-tab[data-tab='business-info'].active, #tab-business-info.active" stepKey="seeTab1ActiveMain"/>
+        <seeElement selector="input[name='business_name']:not([readonly]):not([disabled])" stepKey="seeBusinessNameEditableMain"/>
+        <dontSeeElement selector="input[name='business_name'][value='']" stepKey="seeBusinessNamePrefilledMain"/>
+
+        <!-- Service Option Tab - WIENER Pricing -->
+        <click selector=".onboarding-tab[data-tab='service-option'], a#tab-service-option" stepKey="clickServiceOptionTabMain"/>
+        <waitForPageLoad stepKey="waitServiceOptionTabMain"/>
+        <see userInput="WIENER Pricing" selector=".service-option-content, #tab-service-option-panel" stepKey="seeWienerPricingMain"/>
+
+        <!-- Payment Info Tab - ACH and Stripe -->
+        <click selector=".onboarding-tab[data-tab='payment-info'], a#tab-payment-info" stepKey="clickPaymentInfoTabMain"/>
+        <waitForPageLoad stepKey="waitPaymentInfoTabMain"/>
+        <see userInput="ACH" selector=".payment-info-content, #tab-payment-info-panel" stepKey="seeAchOptionMain"/>
+        <see userInput="Stripe" selector=".payment-info-content, #tab-payment-info-panel" stepKey="seeStripeOptionMain"/>
+
+        <click selector="button.action.onboarding-complete, button#complete-onboarding" stepKey="completeOnboardingMain"/>
+        <waitForPageLoad stepKey="waitOnboardingCompleteMain"/>
+
+        <!-- All Products page - only WIENER price profile products -->
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/all/" stepKey="amOnAllProductsMain"/>
+        <waitForPageLoad stepKey="waitAllProductsMain"/>
+        <seeElement selector=".products-grid .product-item[data-price-profile='WIENER']" stepKey="seeWienerProductMain"/>
+        <dontSeeElement selector=".products-grid .product-item:not([data-price-profile='WIENER'])" stepKey="dontSeeNonWienerProductMain"/>
+
+        <!-- Checkout - delivery fees -->
+        <click selector=".products-grid .product-item[data-price-profile='WIENER'] .action.tocart" stepKey="addWienerProductToCartMain"/>
+        <waitForPageLoad stepKey="waitAddToCartMain"/>
+        <amOnUrl url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="amOnCartMain"/>
+        <waitForPageLoad stepKey="waitCartMain"/>
+        <see userInput="$32" selector=".standard-delivery-fee" stepKey="seeStandardFeeMain"/>
+        <see userInput="$150" selector=".emergency-delivery-fee" stepKey="seeEmergencyFeeMain"/>
+
+        <!-- ===================== VANITY URL FLOW ===================== -->
+        <amOnUrl url="https://order.esprigas.com/Wienerschnitzel/customer/account/create/" stepKey="amOnVanityRegisterPage"/>
+        <waitForPageLoad stepKey="waitVanityRegisterLoad"/>
+
+        <dontSeeElement selector="input[name='firstname']:required, input[name='lastname']:required" stepKey="dontSeeExtraRequiredFieldsVanity"/>
+        <seeElement selector="input[type='email'], input#email_address" stepKey="seeEmailFieldVanity"/>
+        <seeElement selector="input[type='password'][name='password']" stepKey="seePasswordFieldVanity"/>
+
+        <generateDate date="now" format="YmdHis" stepKey="generateVanityTimestamp"/>
+        <fillField selector="input[type='email'], input#email_address" userInput="vanity.{$generateVanityTimestamp}.{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailVanity"/>
+        <fillField selector="input[type='password'][name='password']" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordVanity"/>
+        <click selector="button[title='Create an Account'], button.action.submit.primary" stepKey="clickCreateAccountVanity"/>
+        <waitForPageLoad stepKey="waitAfterCreateVanity"/>
+
+        <see userInput="Your account has been successfully created and activated." stepKey="seeSuccessMessageVanity"/>
+
+        <click selector=".onboarding-tab[data-tab='service-option'], a#tab-service-option" stepKey="clickServiceOptionTabVanity"/>
+        <waitForPageLoad stepKey="waitServiceOptionTabVanity"/>
+        <see userInput="WIENER Pricing" selector=".service-option-content, #tab-service-option-panel" stepKey="seeWienerPricingVanity"/>
+
+        <click selector=".onboarding-tab[data-tab='payment-info'], a#tab-payment-info" stepKey="clickPaymentInfoTabVanity"/>
+        <waitForPageLoad stepKey="waitPaymentInfoTabVanity"/>
+        <see userInput="ACH" selector=".payment-info-content, #tab-payment-info-panel" stepKey="seeAchOptionVanity"/>
+        <see userInput="Stripe" selector=".payment-info-content, #tab-payment-info-panel" stepKey="seeStripeOptionVanity"/>
+
+        <click selector="button.action.onboarding-complete, button#complete-onboarding" stepKey="completeOnboardingVanity"/>
+        <waitForPageLoad stepKey="waitOnboardingCompleteVanity"/>
+
+        <amOnUrl url="https://order.esprigas.com/Wienerschnitzel/catalog/product/all/" stepKey="amOnAllProductsVanity"/>
+        <waitForPageLoad stepKey="waitAllProductsVanity"/>
+        <seeElement selector=".products-grid .product-item[data-price-profile='WIENER']" stepKey="seeWienerProductVanity"/>
+        <dontSeeElement selector=".products-grid .product-item:not([data-price-profile='WIENER'])" stepKey="dontSeeNonWienerProductVanity"/>
+
+        <click selector=".products-grid .product-item[data-price-profile='WIENER'] .action.tocart" stepKey="addWienerProductToCartVanity"/>
+        <waitForPageLoad stepKey="waitAddToCartVanity"/>
+        <amOnUrl url="https://order.esprigas.com/Wienerschnitzel/checkout/cart/" stepKey="amOnCartVanity"/>
+        <waitForPageLoad stepKey="waitCartVanity"/>
+        <see userInput="$32" selector=".standard-delivery-fee" stepKey="seeStandardFeeVanity"/>
+        <see userInput="$150" selector=".emergency-delivery-fee" stepKey="seeEmergencyFeeVanity"/>
+    </test>
+</tests>

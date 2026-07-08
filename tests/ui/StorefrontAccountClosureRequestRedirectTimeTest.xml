@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountClosureRequestRedirectTimeTest">
+        <annotations>
+            <features value="Account Services"/>
+            <stories value="Account Closure Request Navigation"/>
+            <title value="Redirect to Account Closure Request page completes within 1.9 seconds"/>
+            <description value="REC-0300 / TI-0300 (decision=no_observation, no cited OBS ids): Verifies that an onboarded CO2 customer navigating from Account Services in the nav bar to the Account Closure Request page experiences a page-load/redirect time of 1900ms or less."/>
+            <severity value="MINOR"/>
+            <group value="account-services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+            <seeElement selector="//a[contains(., 'Account Services')]" stepKey="seeAccountServicesNav"/>
+        </before>
+        <click selector="//a[contains(., 'Account Services')]" stepKey="clickAccountServicesNav"/>
+        <waitForPageLoad stepKey="waitForAccountServicesLoad"/>
+        <seeElement selector="//a[contains(., 'Account Closure Request')]" stepKey="seeAccountClosureRequestLink"/>
+
+        <!-- Reset navigation timing baseline just before the redirect we are timing -->
+        <executeJS function="window.__mftfRedirectStart = performance.now(); return true;" stepKey="markRedirectStart"/>
+
+        <click selector="//a[contains(., 'Account Closure Request')]" stepKey="clickAccountClosureRequestLink"/>
+        <waitForPageLoad stepKey="waitForAccountClosureRequestPageLoad"/>
+        <seeInCurrentUrl url="account-closure" stepKey="seeAccountClosureUrl"/>
+
+        <!-- Prefer real navigation timing API when available for this document; fall back to the JS mark/measure delta -->
+        <executeJS function="var t = window.performance.timing; var navBased = (t &amp;&amp; t.loadEventEnd &amp;&amp; t.navigationStart) ? (t.loadEventEnd - t.navigationStart) : null; var markBased = (window.__mftfRedirectStart) ? Math.round(performance.now() - window.__mftfRedirectStart) : null; return (navBased !== null &amp;&amp; navBased &gt; 0) ? navBased : markBased;" stepKey="grabRedirectTimeMs"/>
+
+        <assertLessThanOrEqual stepKey="assertRedirectTimeWithinThreshold">
+            <actualResult type="variable">grabRedirectTimeMs</actualResult>
+            <expectedResult type="int">1900</expectedResult>
+        </assertLessThanOrEqual>
+
+        <see selector="body" userInput="Account Closure" stepKey="seeAccountClosureHeading"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutPageLoad"/>
+        </after>
+    </test>
+</tests>

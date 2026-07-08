@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="ProcessSectionSection">
+        <element name="container" type="block" selector=".process-section"/>
+        <element name="headline" type="text" selector=".process-section .process-section__headline"/>
+        <element name="determineIcon" type="text" selector=".process-section .process-step--determine .process-step__icon"/>
+        <element name="determineDescription" type="text" selector=".process-section .process-step--determine .process-step__description"/>
+        <element name="connectDescription" type="text" selector=".process-section .process-step--connect .process-step__description"/>
+        <element name="reduceDescription" type="text" selector=".process-section .process-step--reduce .process-step__description"/>
+    </section>
+</sections>

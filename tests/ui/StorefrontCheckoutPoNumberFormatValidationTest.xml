@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPoNumberFormatValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Number Format Validation"/>
+            <title value="Invalid PO number format (AB-123) blocks order submission for location requiring XXX-### PO format"/>
+            <description value="REC-0247 / TI-0247 (decision=no_observation, no cited OBS ids): For a location configured with PO Required = Yes and PO format XXX-###, entering an invalid PO number 'AB-123' must show a format validation error and block order submission."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0247"/>
+            <group value="checkout"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navToLogin"/>
+            <waitForPageLoad stepKey="waitLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPass"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+
+        <!--
+            Preconditions per TI-0247 (assumed already provisioned in test fixture data set):
+            - The logged-in B2B user's account/company has a Location configured with
+              PO Required = Yes and PO Format = XXX-### (three uppercase letters, hyphen, three digits).
+            - The customer's active cart/checkout session is associated with this Location.
+            This test does not fabricate that config; it drives the storefront checkout UI
+            and asserts the observable validation outcome.
+        -->
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="amOnCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad"/>
+
+        <!-- Enter the invalid PO number that fails the XXX-### format (only two letters before hyphen) -->
+        <waitForElementVisible selector="input[name='po_number']" time="30" stepKey="waitPoField"/>
+        <fillField selector="input[name='po_number']" userInput="AB-123" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Move focus away to trigger any inline validation, then attempt to place the order -->
+        <click selector="body" stepKey="clickAwayToBlur"/>
+        <scrollToTopOfPage stepKey="scrollTop"/>
+        <waitForElementVisible selector="button.checkout-submit-button, button[data-role='place-order-button']" time="30" stepKey="waitPlaceOrderBtn"/>
+        <click selector="button.checkout-submit-button, button[data-role='place-order-button']" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitAfterPlaceOrderAttempt"/>
+
+        <!-- Assert the format validation error is displayed -->
+        <waitForElementVisible selector=".po-number-error, .field-error[data-for='po_number'], div.mage-error[data-for='po_number']" time="30" stepKey="waitPoError"/>
+        <see selector=".po-number-error, .field-error[data-for='po_number'], div.mage-error[data-for='po_number']" userInput="XXX-###" stepKey="seePoFormatErrorText"/>
+
+        <!-- Assert order submission was blocked: still on the checkout page, not on the success page -->
+        <seeInCurrentUrl url="{{CheckoutPage.url}}" stepKey="assertStillOnCheckout"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="assertNoSuccessPage"/>
+        <dontSee selector="h1.page-title" userInput="Thank you for your purchase!" stepKey="assertNoThankYouTitle"/>
+    </test>
+</tests>

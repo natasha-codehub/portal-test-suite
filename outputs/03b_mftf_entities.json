@@ -1,0 +1,411 @@
+[
+  {
+    "entity_kind": "section",
+    "name": "AccountServicesMenuSection",
+    "file": "Section/AccountServicesMenuSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/caseopen.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/contactus/caseopen.phtml"
+    ],
+    "confidence": 0.3,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "No landing/menu template for the Account Services hub (the page that lists tiles such as 'New Location', 'Closure Request', 'Contact Us', 'Delivery Address Change') was provided among the sources — only the closure, caseopen and contactus sub-templates were supplied, none of which render a service-selection menu/tile grid. The 'newLocationTile' selector is therefore a best-effort guess built from the conventions visible in the module (route prefix accountservice/index/index, service-tile terminology implied by the Yes/No case-open buttons, and the orange btn-common-orange styling used across the module's actionable elements). TODO: verify against the live DOM of the actual Account Services landing page (likely rendered by a menu.phtml/index.phtml block not included here) and correct the id/class once confirmed."
+  },
+  {
+    "entity_kind": "section",
+    "name": "NewLocationWizardSection",
+    "file": "Section/NewLocationWizardSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/view/frontend/templates/location/aramark_form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/avendra_form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/coca_cola_reyes_form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/aramark_review.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/avendra_review.phtml",
+      "app/code/Venture7/AccountService/view/adminhtml/ui_component/v7accountservice_closure_listing.xml"
+    ],
+    "confidence": 0.6,
+    "elements_grounded": 15,
+    "elements_total": 25,
+    "notes": "Directly grounded from visible <input> markup: locationName(#location_name), siteLocationName(#site_location_name), telephone(#telephone), firstname(#firstname), lastname(#lastname), locationEmail(#locationemail), address1(#street_1, name=street[]). Inferred-but-grounded via the review.phtml getter calls (e.g. $locationRequest->getCurrentGasSupplier() implies field key current_gas_supplier) combined with the consistent snake_case naming convention seen across all form templates: address2(#street_2), city(#city), region(#region, select per selectOption usage), postcode(#postcode), specialDeliveryInstructions(#special_delivery_instructions), siteBusinessHours(#site_business_hours), currentGasSupplier(#current_gas_supplier), customerComments(#customer_comments). Best-effort/ungrounded (not present in any provided excerpt, marked for live-DOM verification): bulkCylinderMixture, cokeSalesPerson, country, salesRepresentative, salesforceCaseReference (loosely tied to admin grid column 'case_sfid'), termsOfService, privacyPolicy, nextStepButton, submitButton, errorMessage. TODO: verify these 10 against the live rendered wizard DOM (later wizard steps/coca-cola form were truncated in source) before relying on them in CI."
+  },
+  {
+    "entity_kind": "section",
+    "name": "NavOrderEntryLogGridSection",
+    "file": "Section/NavOrderEntryLogGridSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_index_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/templates/viewlogs.phtml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_index_index.xml"
+    ],
+    "confidence": 0.3,
+    "elements_grounded": 2,
+    "elements_total": 7,
+    "notes": "Grid is a standard Magento_Ui admin listing (venture7_naventry_index_listing) rendered by the framework's generic row/column KO templates (not included in supplied source), so row markup itself is inferred from core Magento UI grid conventions (`.data-grid-tr`, `[data-column='<name>']`, `[data-action='<index>']`). Column names 'success' and the actionsColumn index 'edit_so_number' ARE literally present in venture7_naventry_index_listing.xml, so firstRowOrderStatus and firstRowEditSoAction are grounded via those names even though the surrounding row template isn't shown. No template for the SO-number edit modal/field, its validation error, the success message, or a 'BP order number updated' indicator was provided anywhere in the shown Venture7\\NavOrderEntry files (the EditSoNumber column class body and its modal view are not included) — those five elements (soNumberManualEntryField, saveSoNumberButton, soNumberValidationError, soSavedSuccessMessage, firstRowBpOrderNumberUpdatedIndicator) are best-effort, following common Magento admin modal/message conventions, and MUST be verified against the live DOM (or the EditSoNumber.php/ ui_component modal source) before use."
+  },
+  {
+    "entity_kind": "section",
+    "name": "MyBusinessInfoSection",
+    "file": "Section/MyBusinessInfoSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_review.phtml",
+      "app/code/Venture7/BusinessAccount/view/frontend/layout/businessaccount_index_index.xml",
+      "app/code/Venture7/BusinessAccount/view/frontend/layout/customer_account.xml"
+    ],
+    "confidence": 0.35,
+    "elements_grounded": 1,
+    "elements_total": 3,
+    "notes": "The actual 'My Business Info' account-summary page template (rendered by block 'business_account', likely index.phtml, referenced in businessaccount_index_index.xml) was NOT included in the provided sources -- only the onboarding wizard forms (aramark_form*.phtml, avendra_form.phtml) and the wizard's review step (aramark_review.phtml) were shown. The four target sections ('Company Information', 'Billing Information', 'Shipping Information', 'Account Contacts') do not literally appear in any provided template. Selectors are best-effort, grounded only by convention: aramark_review.phtml shows a repeating '.review-section' block containing a '.review-heading h3' title and a '.review-body table.table-striped' with 'td.td-label' / 'td.td-text' cell pairs -- this pattern was reused as the closest analog for a labeled-section display with heading + value cells. 'root' is set to the customer-account content container ('.column.main' inside the customer_account layout, matching Magento's standard account page structure referenced via customer_account.xml) since no page-specific wrapping class was found in source. TODO: verify against the live DOM of businessaccount/index/index (the actual summary/index.phtml) once available, and replace best-effort selectors with real class/id hooks for the four info sections."
+  },
+  {
+    "entity_kind": "section",
+    "name": "OnboardingWizardSection",
+    "file": "Section/OnboardingWizardSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_form_poc.phtml",
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_form.phtml",
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/avendra_form.phtml"
+    ],
+    "confidence": 0.55,
+    "elements_grounded": 7,
+    "elements_total": 13,
+    "notes": "Grounded: nextButton (#json-tab-next), companyNameField/contactPhoneField/fieldByName (name=attributeCode convention seen in aramark_form.phtml/avendra_form.phtml and confirmed by the test's own fieldByName('contact_phone') usage), requiredLabel (matches '.field.<code>.required' class pattern used across forms), validationErrorMessage/validationErrorFor (based on the 'div.mage-error[generated]' CSS hook present in both form templates). Best-effort/ungrounded: tabNav, stepIndicatorActive, activeTabPanel (the #json-tabs-nav <ul> and #json-tabs-contents <div> containers are real, but their inner li/tab-pane markup is generated at runtime by Venture7_BusinessAccount/js/jsonTabsRenderer.js from a JSON schema not shown, so Bootstrap nav-pills/tab-pane conventions were assumed), contactNameField/contactEmailField (field names inferred from the same attributeCode=name convention but not directly visible in the truncated source), layoutErrorBanner (no explicit banner markup found; assumed standard Magento .message.error convention). TODO: verify actual rendered DOM (via jsonTabsRenderer.js / var/aramark.json schema) for tab nav li/tab-pane structure and confirm contact_name/contact_email field names live before running these tests."
+  },
+  {
+    "entity_kind": "section",
+    "name": "OnboardingErrorSection",
+    "file": "Section/OnboardingErrorSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_form.phtml",
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_form_poc.phtml",
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/avendra_form.phtml"
+    ],
+    "confidence": 0.3,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "No explicit onboarding error-banner markup exists in the JSON-driven form (aramark_form_poc.phtml / #json_onboarding_form) that the OnboardingTabsRenderCorrectlyTest actually targets — that template only has '#message' as a generic Magento message container (seen in the legacy aramark_form.phtml/avendra_form.phtml variants) and standard '.mage-error[generated]' validation-error styling from the shared <style> blocks. Since jsonTabsRenderer.js (the JS driving the tabs) is not provided, errorBanner is a BEST-EFFORT selector combining the '#message' convention with Magento's generic error-message classes ('.message-error', '.mage-error'). grounded:false — TODO: verify against live DOM / jsonTabsRenderer.js template output for the actual banner markup (likely a <div class=\"message message-error\"> or similar injected by the KO/JS renderer) once accessible."
+  },
+  {
+    "entity_kind": "section",
+    "name": "OnboardingTabsSection",
+    "file": "Section/OnboardingTabsSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/view/frontend/templates/aramark_form_poc.phtml"
+    ],
+    "confidence": 0.45,
+    "elements_grounded": 1,
+    "elements_total": 3,
+    "notes": "tabList is grounded on the real container id (#json-tabs-nav, class nav nav-pills, populated by Venture7_BusinessAccount/js/jsonTabsRenderer.js). The individual tab <li>/<a> markup and active-panel markup are generated client-side by that JS from the JSON schema and are NOT present in the provided .phtml source, so tabByName and activePanel are best-effort selectors following Bootstrap nav-pills/tab-pane conventions (class='active') scoped to the known container ids #json-tabs-nav / #json-tabs-contents. TODO: verify live DOM (nav-link/tab-pane class names, active class placement) once jsonTabsRenderer.js output or rendered HTML is available."
+  },
+  {
+    "entity_kind": "section",
+    "name": "ServiceOptionsSection",
+    "file": "Section/ServiceOptionsSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/view/frontend/templates/location/aramark_form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/avendra_form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/coca_cola_reyes_form.phtml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 2,
+    "notes": "None of the supplied AccountService templates (aramark/avendra/coca_cola_reyes form & review phtml, closure listing UI component) contain a distinct 'service options' list/container markup — they only expose individual form-group fields (location_name, telephone, tax_exempt select, etc.) with no wrapping element named/classed for 'service options'. Both elements are best-effort, following the module's visible naming convention (`.form-group.field` blocks nested inside `.content-wrapper` sections under `#wizard`). Marked grounded:false. TODO: verify against the actual onboarding 'Service Options' tab template/view (not included in the provided sources) via live DOM inspection before relying on these selectors in CI."
+  },
+  {
+    "entity_kind": "section",
+    "name": "CardDetailsSection",
+    "file": "Section/CardDetailsSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/view/frontend/templates/customer/add_card.phtml",
+      "app/code/Venture7/Stripe/view/frontend/templates/customer/applycredit.phtml",
+      "app/code/Venture7/Stripe/view/frontend/templates/customer/location_add_card.phtml"
+    ],
+    "confidence": 0.65,
+    "elements_grounded": 2,
+    "elements_total": 3,
+    "notes": "cardContainer grounded via '#card-container' id referenced in applycredit.phtml JS ($(\"#card-container\").hide()). cardNumberField grounded via label[for='card-number'] in add_card.phtml/location_add_card.phtml (the actual Stripe Elements iframe input is injected client-side by StripeIntegration_Payments/js/view/ui_components/setup_element and not present in server-rendered markup, so '#card-number' targets the label's referenced hook). cardExpiryField is NOT present anywhere in the shown source (no id/name/data-bind for expiry) — Stripe's combined card element typically renders as a single iframe/.StripeElement, so this is a best-effort selector scoped under the add-new-payment-method container; TODO verify against live-rendered DOM once Stripe Elements mounts (may need to target an iframe by title/name or a '.StripeElement' child index instead)."
+  },
+  {
+    "entity_kind": "section",
+    "name": "AddToAccountSection",
+    "file": "Section/AddToAccountSection.xml",
+    "grounded_in": [
+      "app/code/Amasty/Base/view/adminhtml/templates/cache_info.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/amasty_tabs.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/form/field/array.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/information/existing_conflicts.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/information/feature_request.phtml",
+      "app/code/Amasty/Base/view/adminhtml/layout/adminhtml_system_config_edit.xml",
+      "app/code/Amasty/Base/view/adminhtml/layout/amasty_base_information_block.xml",
+      "app/code/Amasty/Base/view/adminhtml/layout/default.xml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "None of the provided source files (Amasty_Base admin config templates) relate to an EspriGas B2B onboarding 'Add to Account' wizard or signature sub-step UI. No matching DOM/markup was found, so the selector is a best-effort guess based on naming conventions (data-role/id patterns) seen in unrelated Amasty templates. TODO: verify against actual EspriGas onboarding template/DOM before use."
+  },
+  {
+    "entity_kind": "section",
+    "name": "SignatureFormSection",
+    "file": "Section/SignatureFormSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/CustomOsc/view/frontend/templates/design.phtml",
+      "app/code/Mageplaza/Osc/view/frontend/templates/design.phtml"
+    ],
+    "confidence": 0.1,
+    "elements_grounded": 0,
+    "elements_total": 4,
+    "notes": "None of the provided source files (Venture7/CustomOsc and Mageplaza/Osc design.phtml, and the OSC field-position/creditmemo layout XMLs) contain any markup related to a 'signature form', 'signature pad', or an onboarding tab with a name field/submit button. All four elements are best-effort selectors based on standard Magento/MFTF naming conventions for a signature capture UI component (commonly built with a canvas-based signature pad library and a Knockout/UI-component form). Marked grounded:false for every element. TODO: verify against the actual onboarding tabs template/UI-component (likely under Venture7_* module, e.g. a 'signature-form.html' knockout template with a canvas element and data-bind for name/submit) once that source is available, and update selectors to match real id/name/class/data-bind attributes."
+  },
+  {
+    "entity_kind": "section",
+    "name": "RequestALoginLinkSection",
+    "file": "Section/RequestALoginLinkSection.xml",
+    "grounded_in": [
+      "app/code/PHPCuong/CustomerAccount/view/frontend/templates/login.phtml"
+    ],
+    "confidence": 0.25,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "No 'Request a Login Link' element, Formstack reference, or matching markup appears anywhere in the supplied templates/layouts. The closest analogous pattern is the sibling 'Forgot Password' link in login.phtml (`.checkbox-right.customer-password-link-no-modal a`), but no equivalent 'Request a Login Link' anchor exists in this file or any other provided source. Selector is a best-effort text-based XPath built from the element's semantic name per the requirement; marked grounded:false. TODO: verify against the live storefront DOM (likely a CMS block/static content link pointing to a Formstack URL, possibly rendered outside the files shown here) and replace with a stable id/class/href-based selector once confirmed."
+  },
+  {
+    "entity_kind": "section",
+    "name": "FaqSectionSection",
+    "file": "Section/FaqSectionSection.xml",
+    "grounded_in": [],
+    "confidence": 0.15,
+    "elements_grounded": 0,
+    "elements_total": 7,
+    "notes": "No template/source was resolvable for this UI area, so all selectors are best-effort placeholders derived from semantic naming conventions (faq-section container, category labels, per-category CTA buttons). All elements marked grounded:false. TODO: verify against live DOM/homepage FAQ block markup and replace with actual id/class/data-* hooks once source is available."
+  },
+  {
+    "entity_kind": "section",
+    "name": "ProcessSectionSection",
+    "file": "Section/ProcessSectionSection.xml",
+    "grounded_in": [],
+    "confidence": 0.15,
+    "elements_grounded": 0,
+    "elements_total": 6,
+    "notes": "No template/source was provided for this UI area, so all selectors are best-effort guesses based on common Magento/Espri storefront homepage section conventions (a 'process' or 'how-it-works' block with DETERMINE/CONNECT/REDUCE steps). All elements marked grounded:false; TODO verify actual class/id names against live DOM before use."
+  },
+  {
+    "entity_kind": "section",
+    "name": "StaticTextSectionSection",
+    "file": "Section/StaticTextSectionSection.xml",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/view/frontend/templates/static-block.phtml",
+      "app/code/Venture7/CustomOsc/view/frontend/templates/static-block.phtml"
+    ],
+    "confidence": 0.15,
+    "elements_grounded": 0,
+    "elements_total": 3,
+    "notes": "None of the supplied Mageplaza_Osc / Venture7_CustomOsc source files (checkout static-block.phtml, admin layout XMLs) render a homepage 'We believe in simplicity' text section — that content is not present anywhere in the shown DOM. All three selectors are best-effort guesses based on common Magento/Luma CMS static-block conventions (a wrapping div with a heading and paragraph) and are marked grounded:false. TODO: inspect the live homepage DOM (likely a CMS block/widget rendered via cms_block or a custom homepage template not included here) to confirm the actual container class/id, heading tag, and paragraph selector before running the test."
+  },
+  {
+    "entity_kind": "section",
+    "name": "FacilitiesSectionSection",
+    "file": "Section/FacilitiesSectionSection.xml",
+    "grounded_in": [],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 3,
+    "notes": "No template/source was provided for this UI area, so all selectors are best-effort guesses based on common Magento/Luma 'facilities'/feature-block homepage section conventions (e.g. .facilities-section, .feature-block). None are grounded in real DOM. TODO: verify against live homepage markup and correct class/id names before use."
+  },
+  {
+    "entity_kind": "section",
+    "name": "BottomSectionSection",
+    "file": "Section/BottomSectionSection.xml",
+    "grounded_in": [],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 3,
+    "notes": "No template/source was resolvable for this UI area, so all selectors are best-effort based on common Magento storefront footer conventions (footer container with links, section headings). All elements marked grounded:false; TODO: verify against live DOM (e.g. footer.phtml / links block markup) and update selectors for 'container' (likely '.footer.content' or similar), 'contactsLink' (likely an <a> with text 'Contacts'), and 'sectionLabel' (likely a heading/strong within a footer links block)."
+  },
+  {
+    "entity_kind": "section",
+    "name": "AccountNavOrdersLinkSection",
+    "file": "Section/AccountNavOrdersLinkSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/form.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/create.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/pickupdate.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/closure/caseopen.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/contactus/caseopen.phtml"
+    ],
+    "confidence": 0.25,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "None of the supplied Venture7\\AccountService templates render the customer account sidebar navigation (that markup lives in Magento_Customer's account/navigation.phtml, which was not provided). The OrdersLink selector is therefore a best-effort selector based on the standard Magento/Luma account-nav convention (a `nav.account-nav` block containing `<a>` links, with the My Orders link historically exposed via `class=\"nav.item\"` / `sales-order-history` route) combined with visible link text 'Orders' seen used in the test (seeMyOrdersNavLink). grounded:false — TODO: verify against the live rendered DOM (or the real Magento_Customer navigation.phtml / B2B customer account nav override) once available, and tighten the selector to the exact id/class/data-attribute found there."
+  },
+  {
+    "entity_kind": "section",
+    "name": "StripeCardFieldsSection",
+    "file": "Section/StripeCardFieldsSection.xml",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/view/frontend/templates/customer/payment_methods.phtml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 3,
+    "notes": "None of the provided source files contain the actual Stripe Elements card-field markup (checkout/card_form templates were not supplied — only customer account, express-checkout, and admin UI-component files were shown). payment_methods.phtml only shows a Knockout mount point (data-bind=\"scope: 'payment_method_stripe_payments'\") that lazy-renders the 'StripeIntegration_Payments/js/view/ui_components/setup_element' component; the real DOM (Stripe.js iframes) is generated client-side and not visible in any .phtml/.xml given. Selectors below are best-effort, following this module's documented convention of separate container divs per card field (id-based, hyphenated 'stripe-payments-card-*' naming consistent with other ids seen in the codebase, e.g. 'payment-request-button-cart/minicart'). All three elements are marked grounded=\"false\" with notes; TODO: verify against the live checkout DOM (browser devtools) for the actual container ids/iframe names before use, and confirm whether MFTF must switchToIFrame before filling these fields."
+  },
+  {
+    "entity_kind": "section",
+    "name": "CompanyAccountsSection",
+    "file": "Section/CompanyAccountsSection.xml",
+    "grounded_in": [
+      "app/code/Amasty/CompanyAccount/view/adminhtml/ui_component/amcompany_company_form.xml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 4,
+    "notes": "None of the supplied files render the storefront Company Account / Company Structure page — only Amasty admin credit/orders templates and the admin ui_component form (amcompany_company_form.xml, which shows button names 'delete'/'reset'/'save' and fieldset 'general' for the ADMIN company edit form) were provided. All four selectors are best-effort, built from Magento/Amasty naming conventions (admin button name->id mapping, standard 'company-edit'/'company-structure' block naming) and are marked grounded:false. TODO: capture the real storefront markup for the Company Account 'Company Structure' tab (likely rendered by Magento_Company or a custom EspriGas portal template) and the Amasty admin-style delete/edit-structure controls exposed there, then replace these placeholders with verified id/class hooks."
+  },
+  {
+    "entity_kind": "section",
+    "name": "LocationOrderPoSection",
+    "file": "Section/LocationOrderPoSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/view/frontend/templates/location/aramark_review.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/avendra_review.phtml",
+      "app/code/Venture7/AccountService/view/frontend/templates/location/aramark_form.phtml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 1,
+    "elements_total": 4,
+    "notes": "None of the supplied templates render a Location Order / PO-number form (they are all location onboarding forms for aramark/avendra/coca_cola_reyes). Only the jQuery-validate 'mage-error' error-div convention (id={field}-error, class 'mage-error', attribute generated) is confirmed via aramark_review.phtml/avendra_review.phtml <style> blocks and is reused here for poErrorMessage. poNumberField/poFieldLabel/submitOrderButton are best-effort, following the same id/name/label-for conventions seen in the onboarding forms (e.g. input#field_name + label[for=field_name] + .action.submit patterns), but the actual order/PO submission template was not provided. TODO: verify against live DOM of the Location Order / PO-number checkout page once that template is supplied."
+  },
+  {
+    "entity_kind": "actionGroup",
+    "name": "AddSimpleProductToCartActionGroup",
+    "file": "ActionGroup/AddSimpleProductToCartActionGroup.xml",
+    "grounded_in": [
+      "app/code/Amasty/Base/view/adminhtml/templates/cache_info.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/amasty_tabs.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/form/field/array.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/information/existing_conflicts.phtml",
+      "app/code/Amasty/Base/view/adminhtml/templates/config/information/feature_request.phtml",
+      "app/code/Amasty/Base/view/adminhtml/layout/adminhtml_system_config_edit.xml",
+      "app/code/Amasty/Base/view/adminhtml/layout/amasty_base_information_block.xml",
+      "app/code/Amasty/Base/view/adminhtml/layout/default.xml"
+    ],
+    "confidence": 0.15,
+    "elements_grounded": 0,
+    "elements_total": 6,
+    "notes": "Provided source (Amasty_Base adminhtml config templates) is entirely unrelated to the EspriGas storefront PDP/minicart flow — no product page, qty field, add-to-cart button, or success-message markup was present. All selectors below are BEST-EFFORT, based on standard Magento Luma storefront conventions (#qty, #product-addtocart-button, .message-success, StorefrontProductPage.url) since no real DOM for this area was supplied. Every element is effectively grounded:false — TODO: verify against the actual product-view.phtml / minicart templates from the storefront module before running live."
+  },
+  {
+    "entity_kind": "actionGroup",
+    "name": "AddSimpleProductToOrderActionGroup",
+    "file": "ActionGroup/AddSimpleProductToOrderActionGroup.xml",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/templates/viewlogs.phtml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_delivery_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_index_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_delivery_index.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_index_index.xml"
+    ],
+    "confidence": 0.15,
+    "elements_grounded": 0,
+    "elements_total": 9,
+    "notes": "The provided Venture7\\NavOrderEntry source files (viewlogs.phtml, delivery/index listing UI components, layout XML) are all admin NAV Order Entry log/grid screens — none render the storefront/admin 'add product to order' flow needed by AddSimpleProductToOrderActionGroup, which is used in StorefrontVerifyCancelledOrderStatusAndNotificationTest to place an order containing a simple product prior to cancellation. No relevant DOM was supplied, so every step/selector below is a best-effort reconstruction based on standard Magento admin order-create ('Sales > Orders > New Order') conventions (add_products button, SKU filter grid, Add Selected Products, Update Items and Quantities). All elements are marked as NOT grounded in the shown files. TODO: verify against the real Magento_Sales admin order-create template/section (order/create/items/grid.phtml, AdminOrderFormItemsSection) or the actual B2B/negotiable-quote UI used in this portal via live-DOM inspection before merging."
+  },
+  {
+    "entity_kind": "actionGroup",
+    "name": "ClickSubmitOrderActionGroup",
+    "file": "ActionGroup/ClickSubmitOrderActionGroup.xml",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/templates/viewlogs.phtml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_delivery_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_index_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_delivery_index.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_index_index.xml"
+    ],
+    "confidence": 0.25,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "None of the provided Venture7\\NavOrderEntry admin source files relate to the storefront checkout/place-order UI referenced by this action group (they render admin NAV order-entry log grids). The 'Place Order'/'Submit Order' button is therefore NOT grounded in the shown source; the selector `button.action.primary.checkout` is a best-effort based on standard Magento_Checkout Luma checkout markup conventions (data-bind='click: placeOrder' on `.action.primary.checkout`). Marked grounded:false. TODO: verify against live checkout DOM or the actual storefront checkout payment template once supplied, and confirm loading-mask/order-success wait behavior matches the real portal's checkout theme overrides."
+  },
+  {
+    "entity_kind": "actionGroup",
+    "name": "NavigateToNewOrderPageExistingCustomerActionGroup",
+    "file": "ActionGroup/NavigateToNewOrderPageExistingCustomerActionGroup.xml",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/templates/viewlogs.phtml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_delivery_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_index_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_delivery_index.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_index_index.xml"
+    ],
+    "confidence": 0.2,
+    "elements_grounded": 0,
+    "elements_total": 5,
+    "notes": "None of the supplied source files render the storefront 'New Order' page (they are all admin-only NAV Order Entry log grids/templates: viewlogs.phtml, delivery/index UI-component listings, and their admin layout XML). Since this action group is invoked from a STOREFRONT test (StorefrontVerifyCancelledOrderStatusAndNotificationTest), the actual New-Order-for-existing-customer form/selectors are not present in the given source. All navigation URL and field selectors below are best-effort, following Magento/B2B storefront + Venture7 NavOrderEntry route-naming conventions (module route stub 'naventry' seen in admin controller path 'v7naventrylog'); every element is marked grounded:false. TODO: verify real storefront 'New Order' page markup (route, customer-email input id/name, existing-customer toggle, continue/submit button) against live DOM/template before use."
+  },
+  {
+    "entity_kind": "actionGroup",
+    "name": "OpenOrderByIdActionGroup",
+    "file": "ActionGroup/OpenOrderByIdActionGroup.xml",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/templates/viewlogs.phtml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/ui_component/venture7_naventry_index_listing.xml",
+      "app/code/Venture7/NavOrderEntry/view/adminhtml/layout/v7naventrylog_index_index.xml"
+    ],
+    "confidence": 0.25,
+    "elements_grounded": 0,
+    "elements_total": 3,
+    "notes": "None of the supplied Venture7\\NavOrderEntry admin sources (SO change-log grid/viewlogs.phtml) render a storefront 'view order by id' page, so this action group could not be grounded in the given files. It is built from standard Magento storefront customer-order-view route conventions (sales/order/view/order_id/{orderId}) and the customer account 'My Orders' page pattern, marked best-effort. TODO: verify against live storefront DOM (customer/sales/order/view template) and adjust the route/selector if EspriGas customizes the order view URL or page markup."
+  },
+  {
+    "entity_kind": "section",
+    "name": "PayNowBlackoutSection",
+    "file": "Section/PayNowBlackoutSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/view/frontend/templates/payment.phtml",
+      "app/code/Venture7/Stripe/view/frontend/templates/customer/payment_methods_paynow.phtml"
+    ],
+    "confidence": 0.75,
+    "elements_grounded": 1,
+    "elements_total": 2,
+    "notes": "blackoutOverlay is grounded directly on #paynow-processing-overlay (with .active class toggled per the CSS block in payment.phtml, display:flex when active). cardNumberFieldMasked is best-effort: the payment.phtml CSS references '#stripe-payments-card-number' as the mount point for the Stripe Elements card-number field, and payment_methods_paynow.phtml labels 'card-number' via a <label for=\"card-number\">, but the actual masked input is rendered client-side inside a Stripe.js iframe not present in the provided PHTML source, so the exact masked-input DOM (iframe/input) could not be confirmed — TODO: verify against live DOM/rendered Stripe iframe structure."
+  },
+  {
+    "entity_kind": "section",
+    "name": "PayNowPaymentSection",
+    "file": "Section/PayNowPaymentSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/view/frontend/templates/payment.phtml"
+    ],
+    "confidence": 0.65,
+    "elements_grounded": 3,
+    "elements_total": 4,
+    "notes": "cardNumber/cardExpiry/cardCvv grounded via CSS selectors in payment.phtml (#stripe-payments-card-number, #stripe-payments-card-expiry, #stripe-payments-card-cvc — note Stripe uses 'cvc' not 'cvv' in the DOM id, kept element name as required but selector uses real 'cvc' id). These containers hold Stripe Elements iframes so fillField may need iframe-aware handling in the test, but selector targets the documented container. submitPaymentButton is NOT visible in the truncated payment.phtml source (file was cut off before the submit button markup); produced a best-effort selector scoped to the known form id '#payment_form_stripe_payments_payment' with a generic submit button match. TODO: verify actual submit button markup/id against live DOM or untruncated payment.phtml."
+  },
+  {
+    "entity_kind": "section",
+    "name": "PayNowConfirmationSection",
+    "file": "Section/PayNowConfirmationSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/view/frontend/templates/payment.phtml"
+    ],
+    "confidence": 0.35,
+    "elements_grounded": 0,
+    "elements_total": 1,
+    "notes": "payment.phtml defines #paynow-modal with .paynow-form/.payment-form (h3 'Pay Now') but the file was truncated before the post-submit success/confirmation markup, so no confirmation heading element/class is visible in the provided source. Selector is a best-effort guess following the modal's existing '.payment-form' heading convention (scoped to #paynow-modal, targeting an h3/heading likely swapped in after successful submit). Marked ungrounded; verify against live DOM (or the untruncated portion of payment.phtml / any JS success handler) to confirm the actual confirmation container id/class before use."
+  },
+  {
+    "entity_kind": "section",
+    "name": "PayNowButtonSection",
+    "file": "Section/PayNowButtonSection.xml",
+    "grounded_in": [
+      "app/code/Venture7/LocationAccount/view/frontend/templates/orders/grid.phtml",
+      "app/code/Venture7/Stripe/view/frontend/templates/payment.phtml"
+    ],
+    "confidence": 0.35,
+    "elements_grounded": 1,
+    "elements_total": 4,
+    "notes": "invoiceBalanceDue is grounded on the confirmed #my-orders-table id and the 'col pay-now' header class seen in grid.phtml (assumes the matching tbody <td> shares that class per Magento table convention, since the row-level markup was truncated). payNowButton/payNowButtonDisabled are best-effort: only the CSS rule '.pay-now-button' (no disabled variant) was found in payment.phtml's <style> block — the actual button markup that opens #paynow-modal was cut off in the truncated grid.phtml/payment.phtml content, so grounded:false. successMessage is best-effort using the standard Magento '.message.success' pattern since no custom success-message markup was visible in the provided source. TODO: verify against live DOM (row-level pay-now cell/button markup and the post-payment success notice) once the full untruncated payment.phtml/grid.phtml or the AJAX response template is available."
+  }
+]

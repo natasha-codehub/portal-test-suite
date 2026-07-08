@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontLocationPoRequiredOverridesParentTest">
+        <annotations>
+            <features value="Checkout - PO Number Hierarchy Validation"/>
+            <stories value="Location-level PO Required overrides Parent-level PO Required"/>
+            <title value="Location Required=Yes overrides Parent Required=No for mandatory PO Number field"/>
+            <description value="REC-0249 / TI-0249 (decision=no_observation, no cited OBS): With Location PO Required=Yes and Parent PO Required=No, leaving PO Number blank at checkout must show a mandatory-field validation error and block order placement, confirming location-level setting wins the hierarchy."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0249"/>
+            <group value="checkout"/>
+            <group value="po_number"/>
+        </annotations>
+
+        <before>
+            <!--
+                Precondition (per TI-0249 preconditions): the company Location's PO Required toggle
+                is set to Yes while the Parent (company-level) PO Required is set to No.
+                This state is assumed pre-provisioned in the test environment/fixture data,
+                as no admin config source for this hierarchy was resolvable from the portal.
+            -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignedIn"/>
+        </before>
+
+        <!-- Add a product to cart so checkout has content to submit against -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="amOnSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <click selector="{{StorefrontCategoryMainSection.ProductItemInfo}} .product-item-link" stepKey="clickFirstProduct"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="addProductToCart"/>
+        <waitForPageLoad stepKey="waitForAddToCart"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Explicitly leave the PO Number field blank -->
+        <clearField selector="//input[contains(@name,'po_number') or contains(@id,'po-number') or contains(@id,'po_number')]" stepKey="clearPoNumberField"/>
+
+        <!-- Attempt to submit/place the order without a PO Number -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrderWithBlankPo"/>
+        <waitForPageLoad stepKey="waitForValidationRender"/>
+
+        <!-- Assert the mandatory PO field validation error is displayed -->
+        <seeElement selector="//*[contains(@class,'mage-error') or contains(@class,'field-error')][contains(translate(text(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'po') or contains(translate(text(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'required')]" stepKey="seePoValidationError"/>
+        <see selector="//*[contains(@class,'mage-error') or contains(@class,'field-error')]" userInput="required" stepKey="seeRequiredWording"/>
+
+        <!-- Assert the order was NOT placed: still on checkout, no success page -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+        <seeInCurrentUrl url="checkout" stepKey="stillOnCheckout"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartCleanup"/>
+            <executeJS function="document.querySelectorAll('.action-delete').forEach(function(el){el.click();})" stepKey="clearCartItems"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

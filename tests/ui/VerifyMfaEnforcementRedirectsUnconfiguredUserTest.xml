@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="VerifyMfaEnforcementRedirectsUnconfiguredUserTest">
+        <annotations>
+            <features value="Admin Security"/>
+            <stories value="MFA Setup and Enforcement"/>
+            <title value="Verify Global MFA Enforcement redirects unconfigured BP Admin user to MFA setup flow"/>
+            <description value="REC-0141 / TI-0141 (decision: no_observation, no cited OBS ids). When Global MFA Enforcement is switched ON, a BP Admin user who has not configured MFA must be redirected to the MFA setup flow before portal access is granted, per the MFA setup and account-unlock guide."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0141"/>
+            <group value="admin"/>
+            <group value="mfa"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the primary BP Admin user to toggle Global MFA Enforcement ON -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin" stepKey="goToAdminLoginBefore"/>
+            <waitForPageLoad stepKey="waitForAdminLoginBefore"/>
+            <fillField selector="#username" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillPrimaryUser"/>
+            <fillField selector="#login" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPrimaryPass"/>
+            <click selector="#send2" stepKey="clickLoginPrimary"/>
+            <waitForPageLoad stepKey="waitAfterPrimaryLogin"/>
+
+            <!-- Navigate to the MFA / security configuration section and turn Global MFA Enforcement ON -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/system_config/edit/section/twofactorauth/" stepKey="goToMfaConfig"/>
+            <waitForPageLoad stepKey="waitForMfaConfigLoad"/>
+            <conditionalClick selector="#twofactorauth_general-head" dependentSelector="#twofactorauth_general" visible="false" stepKey="expandGeneralSection"/>
+            <waitForPageLoad stepKey="waitForSectionExpand"/>
+            <selectOption selector="#twofactorauth_general_force_providers" userInput="Yes" stepKey="enableGlobalMfaEnforcement"/>
+            <click selector="#save" stepKey="saveMfaConfig"/>
+            <waitForPageLoad stepKey="waitForConfigSave"/>
+            <see selector=".message-success" userInput="You saved the configuration." stepKey="seeConfigSaved"/>
+
+            <!-- Log out primary admin -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/admin/auth/logout/" stepKey="logoutPrimaryAfterConfig"/>
+            <waitForPageLoad stepKey="waitForLogoutPrimary"/>
+        </before>
+
+        <!-- Log in as the second BP Admin user who has NOT configured MFA yet -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin" stepKey="goToAdminLoginSecondUser"/>
+        <waitForPageLoad stepKey="waitForAdminLoginSecondUser"/>
+        <fillField selector="#username" userInput="{{_ENV.TEST_SECONDARY_USER_EMAIL}}" stepKey="fillSecondUser"/>
+        <fillField selector="#login" userInput="{{_ENV.TEST_SECONDARY_USER_PASSWORD}}" stepKey="fillSecondPass"/>
+        <click selector="#send2" stepKey="clickLoginSecond"/>
+        <waitForPageLoad stepKey="waitAfterSecondLogin"/>
+
+        <!-- Assert the unconfigured user is redirected to the MFA setup flow, not the dashboard -->
+        <dontSeeInCurrentUrl url="admin/dashboard" stepKey="dontSeeDashboardUrl"/>
+        <seeInCurrentUrl url="tfa" stepKey="seeMfaSetupUrl"/>
+        <seeElement selector="{{AdminMenuSection.mfaSetupHeading}}" stepKey="seeMfaSetupHeadingElementFallback" after="seeMfaSetupUrl"/>
+        <see userInput="Set Up" stepKey="seeSetupPromptText"/>
+        <dontSee userInput="Dashboard" selector=".page-title" stepKey="dontSeeDashboardTitle"/>
+
+        <after>
+            <!-- Revert Global MFA Enforcement to OFF to restore original state -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin" stepKey="goToAdminLoginRevert"/>
+            <waitForPageLoad stepKey="waitForAdminLoginRevert"/>
+            <fillField selector="#username" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillPrimaryUserRevert"/>
+            <fillField selector="#login" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPrimaryPassRevert"/>
+            <click selector="#send2" stepKey="clickLoginPrimaryRevert"/>
+            <waitForPageLoad stepKey="waitAfterPrimaryLoginRevert"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/system_config/edit/section/twofactorauth/" stepKey="goToMfaConfigRevert"/>
+            <waitForPageLoad stepKey="waitForMfaConfigLoadRevert"/>
+            <conditionalClick selector="#twofactorauth_general-head" dependentSelector="#twofactorauth_general" visible="false" stepKey="expandGeneralSectionRevert"/>
+            <selectOption selector="#twofactorauth_general_force_providers" userInput="No" stepKey="disableGlobalMfaEnforcement"/>
+            <click selector="#save" stepKey="saveMfaConfigRevert"/>
+            <waitForPageLoad stepKey="waitForConfigSaveRevert"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/admin/auth/logout/" stepKey="finalLogout"/>
+            <waitForPageLoad stepKey="waitForFinalLogout"/>
+        </after>
+    </test>
+</tests>

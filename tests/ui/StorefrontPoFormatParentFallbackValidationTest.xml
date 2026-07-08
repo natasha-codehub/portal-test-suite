@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0243
+  intent_id: TI-0243
+  decision: no_observation
+  cited_obs: []
+  NOTE: No production log signal and no resolvable EspriGas PO-validation source module were
+  available (Mageplaza_Osc source shown is unrelated gift-wrap/one-step-checkout code, not PO
+  format logic). Test therefore asserts only the OBSERVABLE storefront outcome described in the
+  reconciled behavior: the exact validation copy is rendered and order placement is blocked.
+  Selectors for the PO field/place-order button are generic/semantic and may need mapping to the
+  portal's actual Section locators once the real checkout PO module source is available.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPoFormatParentFallbackValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Format Validation - Parent Level Fallback"/>
+            <title value="Invalid PO blocked when falling back to parent PO format"/>
+            <description value="REC-0243 / TI-0243: When location PO format is blank and parent PO format is ##########, entering an alphanumeric PO (ABC123) must show the exact format error and block order submission."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0243"/>
+            <group value="checkout"/>
+            <group value="po_validation"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the configured primary B2B portal user -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+
+            <!-- Add a product to cart so checkout/order submission is reachable -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="amOnCartPage"/>
+            <waitForPageLoad stepKey="waitForCart"/>
+        </before>
+
+        <!-- Navigate to the order submission / checkout page where the PO field is entered -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Preconditions: location PO format blank, parent PO format = ########## (data assumed pre-seeded per test_data_hints) -->
+        <!-- Enter an invalid alphanumeric PO number that violates the all-numeric parent fallback format -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField"/>
+        <fillField selector="input[name='po_number']" userInput="ABC123" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Attempt to place the order -->
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForValidationResponse"/>
+
+        <!-- Assert exact validation error text is rendered -->
+        <see userInput="Your Purchase Order (PO) must follow the format ##########. Use # for numbers and X for letters." stepKey="seePoFormatError"/>
+
+        <!-- Assert order submission was blocked: still on checkout, never reached success page -->
+        <dontSeeElement selector=".checkout-success" stepKey="dontSeeCheckoutSuccess"/>
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeThankYouMessage"/>
+        <seeElement selector="input[name='po_number']" stepKey="seePoFieldStillOnPage"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="returnToCartAfter"/>
+            <waitForPageLoad stepKey="waitForCartAfter"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0075
+  intent_id: TI-0075
+  decision: no_observation
+  cited_obs: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontHomePageGuestUiRevampSectionsTest">
+        <annotations>
+            <features value="EspriGas Home Page"/>
+            <stories value="UI Revamp - Guest Home Page"/>
+            <title value="Guest home page renders correct brand colors, copy and CTA styles across all sections"/>
+            <description value="REC-0075/TI-0075: Verifies FAQ, Process, Static Text, Facilities and Bottom sections render correct brand colors, copy, and CTA styles for an unauthenticated (guest) session on the EspriGas home page."/>
+            <severity value="MAJOR"/>
+            <group value="navigation"/>
+            <group value="ui_revamp"/>
+        </annotations>
+
+        <!-- Ensure clean guest session -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomeAsGuest"/>
+        <waitForPageLoad stepKey="waitForHomeLoad"/>
+
+        <!-- FAQ Section: category labels present -->
+        <see selector="{{FaqSectionSection.medicalCategory}}" userInput="Medical" stepKey="seeMedicalFaqLabel"/>
+        <see selector="{{FaqSectionSection.beverageCategory}}" userInput="Beverage" stepKey="seeBeverageFaqLabel"/>
+        <see selector="{{FaqSectionSection.industrialCategory}}" userInput="Industrial" stepKey="seeIndustrialFaqLabel"/>
+
+        <!-- FAQ CTA border colors -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{FaqSectionSection.medicalCta}}')).borderColor;" stepKey="getMedicalCtaBorderColor"/>
+        <assertEquals stepKey="assertMedicalCtaBorderColor">
+            <expectedResult type="string">rgb(0, 148, 153)</expectedResult>
+            <actualResult type="variable">getMedicalCtaBorderColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{FaqSectionSection.beverageCta}}')).borderColor;" stepKey="getBeverageCtaBorderColor"/>
+        <assertEquals stepKey="assertBeverageCtaBorderColor">
+            <expectedResult type="string">rgb(232, 69, 36)</expectedResult>
+            <actualResult type="variable">getBeverageCtaBorderColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{FaqSectionSection.industrialCta}}')).borderColor;" stepKey="getIndustrialCtaBorderColor"/>
+        <assertEquals stepKey="assertIndustrialCtaBorderColor">
+            <expectedResult type="string">rgb(245, 133, 33)</expectedResult>
+            <actualResult type="variable">getIndustrialCtaBorderColor</actualResult>
+        </assertEquals>
+
+        <!-- FAQ section white background with light-grey shadow -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{FaqSectionSection.container}}')).backgroundColor;" stepKey="getFaqSectionBackground"/>
+        <assertEquals stepKey="assertFaqSectionBackgroundWhite">
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+            <actualResult type="variable">getFaqSectionBackground</actualResult>
+        </assertEquals>
+
+        <!-- Process Section copy -->
+        <see selector="{{ProcessSectionSection.headline}}" userInput="Gas Supplied differently" stepKey="seeProcessHeadline"/>
+        <see selector="{{ProcessSectionSection.container}}" userInput="DETERMINE" stepKey="seeDetermineLabel"/>
+        <see selector="{{ProcessSectionSection.container}}" userInput="CONNECT" stepKey="seeConnectLabel"/>
+        <see selector="{{ProcessSectionSection.container}}" userInput="REDUCE" stepKey="seeReduceLabel"/>
+        <see selector="{{ProcessSectionSection.determineDescription}}" userInput="Assessment of your actual gas usage versus gas on-site" stepKey="seeDetermineDescription"/>
+        <see selector="{{ProcessSectionSection.connectDescription}}" userInput="A national network of the best suppliers in every market" stepKey="seeConnectDescription"/>
+        <see selector="{{ProcessSectionSection.reduceDescription}}" userInput="One contact, one invoice, one supplier makes your job simpler" stepKey="seeReduceDescription"/>
+
+        <!-- Process section grey background -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{ProcessSectionSection.container}}')).backgroundColor;" stepKey="getProcessSectionBackground"/>
+        <assertEquals stepKey="assertProcessSectionBackgroundGrey">
+            <expectedResult type="string">rgb(247, 247, 247)</expectedResult>
+            <actualResult type="variable">getProcessSectionBackground</actualResult>
+        </assertEquals>
+
+        <!-- Process icon color: Web Blue -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{ProcessSectionSection.determineIcon}}')).color;" stepKey="getDetermineIconColor"/>
+        <assertEquals stepKey="assertDetermineIconColor">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">getDetermineIconColor</actualResult>
+        </assertEquals>
+
+        <!-- Process description text color: Charcoal -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{ProcessSectionSection.determineDescription}}')).color;" stepKey="getDetermineDescriptionColor"/>
+        <assertEquals stepKey="assertDetermineDescriptionColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getDetermineDescriptionColor</actualResult>
+        </assertEquals>
+
+        <!-- Static Text Message Section -->
+        <see selector="{{StaticTextSectionSection.heading}}" userInput="We believe in simplicity" stepKey="seeStaticHeading"/>
+        <see selector="{{StaticTextSectionSection.paragraph}}" userInput="Combined with a data and a network model" stepKey="seeStaticParagraph"/>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{StaticTextSectionSection.container}}')).backgroundColor;" stepKey="getStaticSectionBackground"/>
+        <assertEquals stepKey="assertStaticSectionBackgroundWhite">
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+            <actualResult type="variable">getStaticSectionBackground</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{StaticTextSectionSection.heading}}')).color;" stepKey="getStaticHeadingColor"/>
+        <assertEquals stepKey="assertStaticHeadingColor">
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+            <actualResult type="variable">getStaticHeadingColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{StaticTextSectionSection.paragraph}}')).color;" stepKey="getStaticParagraphColor"/>
+        <assertEquals stepKey="assertStaticParagraphColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getStaticParagraphColor</actualResult>
+        </assertEquals>
+
+        <!-- Facilities Section: grey background, four feature blocks -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{FacilitiesSectionSection.container}}')).backgroundColor;" stepKey="getFacilitiesBackground"/>
+        <assertNotEquals stepKey="assertFacilitiesBackgroundNotWhite">
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+            <actualResult type="variable">getFacilitiesBackground</actualResult>
+        </assertNotEquals>
+
+        <seeNumberOfElements selector="{{FacilitiesSectionSection.featureBlock}}" userInput="4" stepKey="seeFourFeatureBlocks"/>
+
+        <executeJS function="return window.getComputedStyle(document.querySelectorAll('{{FacilitiesSectionSection.featureBlockMessage}}')[0]).color;" stepKey="getFacilityMessageColor"/>
+        <assertEquals stepKey="assertFacilityMessageColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getFacilityMessageColor</actualResult>
+        </assertEquals>
+
+        <!-- Bottom Section: link groups and colors -->
+        <see selector="{{BottomSectionSection.container}}" userInput="Contacts" stepKey="seeContactsLink"/>
+        <see selector="{{BottomSectionSection.container}}" userInput="Helps" stepKey="seeHelpsLink"/>
+        <see selector="{{BottomSectionSection.container}}" userInput="Company" stepKey="seeCompanyLink"/>
+        <see selector="{{BottomSectionSection.container}}" userInput="Services" stepKey="seeServicesLink"/>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{BottomSectionSection.contactsLink}}')).color;" stepKey="getContactsLinkColor"/>
+        <assertEquals stepKey="assertContactsLinkColor">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">getContactsLinkColor</actualResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('{{BottomSectionSection.sectionLabel}}')).color;" stepKey="getBottomLabelColor"/>
+        <assertEquals stepKey="assertBottomLabelColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getBottomLabelColor</actualResult>
+        </assertEquals>
+    </test>
+</tests>

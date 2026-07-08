@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CheckoutDisplaysOnboardingAddressAndCartItemsTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Post-onboarding checkout review"/>
+            <title value="Checkout page shows onboarding delivery address and correct product line items"/>
+            <description value="REC-0013/TI-0013 (decision=no_observation): verifies the checkout page displays the delivery address configured during onboarding and lists added products with accurate SKU/qty/price, with no missing or carried-over data. No cited OBS ids matched this flow."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="onboarding"/>
+        </annotations>
+
+        <!-- Log in as the primary onboarded user -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForLoginRedirect"/>
+        <seeElement selector="//a[@class='logout']|.customer-welcome" stepKey="seeLoggedInIndicator"/>
+
+        <!-- Navigate to checkout page (Mageplaza One Step Checkout route) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Assert the checkout page is not showing an empty cart -->
+        <dontSee selector=".cart-empty" userInput="You have no items in your shopping cart" stepKey="dontSeeEmptyCart"/>
+        <dontSeeElement selector=".message.notice[data-ui-id='messages-message-notice']" stepKey="dontSeeGenericErrorMessage"/>
+
+        <!-- Assert the delivery/shipping address block is rendered and populated -->
+        <waitForElementVisible selector=".opc-wrapper .shipping-address-item, #checkout-step-shipping .shipping-address-items .shipping-address-item" stepKey="waitForShippingAddressBlock" time="30"/>
+        <seeElement selector=".opc-wrapper .shipping-address-item, #checkout-step-shipping .shipping-address-items .shipping-address-item" stepKey="seeShippingAddressBlock"/>
+        <grabTextFrom selector=".opc-wrapper .shipping-address-item.selected-item, #checkout-step-shipping .shipping-address-items .shipping-address-item.selected-item" stepKey="grabShippingAddressText"/>
+        <assertNotEmpty stepKey="assertShippingAddressNotEmpty">
+            <actualResult type="variable">grabShippingAddressText</actualResult>
+        </assertNotEmpty>
+        <dontSee selector=".opc-wrapper .shipping-address-item.selected-item" userInput="No address" stepKey="dontSeeNoAddressPlaceholder"/>
+
+        <!-- Assert the order summary lists at least one accurate product line item -->
+        <waitForElementVisible selector=".opc-block-summary .minicart-items .product-item" stepKey="waitForCartItems" time="30"/>
+        <seeElement selector=".opc-block-summary .minicart-items .product-item" stepKey="seeAtLeastOneCartItem"/>
+        <grabTextFrom selector=".opc-block-summary .minicart-items .product-item:first-child .product-item-name" stepKey="grabFirstItemName"/>
+        <assertNotEmpty stepKey="assertFirstItemNameNotEmpty">
+            <actualResult type="variable">grabFirstItemName</actualResult>
+        </assertNotEmpty>
+        <seeElement selector=".opc-block-summary .minicart-items .product-item:first-child .details-qty .value" stepKey="seeFirstItemQty"/>
+        <seeElement selector=".opc-block-summary .minicart-items .product-item:first-child .price" stepKey="seeFirstItemPrice"/>
+
+        <!-- Guard against carried-over data from another account: ensure no placeholder/mismatch text appears -->
+        <dontSee selector=".opc-block-summary" userInput="undefined" stepKey="dontSeeUndefinedInSummary"/>
+        <dontSee selector=".opc-wrapper" userInput="undefined" stepKey="dontSeeUndefinedInAddress"/>
+    </test>
+</tests>

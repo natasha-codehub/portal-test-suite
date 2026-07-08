@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontWalletAddCardPerformanceTest">
+        <annotations>
+            <stories value="My Wallet - Add Card"/>
+            <title value="Add card in My Wallet completes within 2.3 seconds"/>
+            <description value="Verifies that adding a new payment card via the My Wallet 'Add' action completes (success confirmation visible) within a 2.3 second performance budget. REC-0279 / TI-0279 / decision=no_observation, no cited OBS ids (no matched observations)."/>
+            <severity value="MINOR"/>
+            <group value="wallet"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <actionGroup ref="StorefrontCustomerLoginActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerWalletPage.url}}" stepKey="amOnMyWalletPage"/>
+        <waitForPageLoad stepKey="waitForWalletPageLoad"/>
+        <seeElement selector="{{StorefrontWalletSection.addCardButton}}" stepKey="seeAddCardButton"/>
+
+        <click selector="{{StorefrontWalletSection.addCardButton}}" stepKey="clickAddCard"/>
+        <waitForElementVisible selector="{{StorefrontWalletSection.cardNumberField}}" time="10" stepKey="waitForCardForm"/>
+
+        <fillField selector="{{StorefrontWalletSection.cardNumberField}}" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="{{StorefrontWalletSection.cardExpiryField}}" userInput="12/30" stepKey="fillCardExpiry"/>
+        <fillField selector="{{StorefrontWalletSection.cardCvcField}}" userInput="123" stepKey="fillCardCvc"/>
+
+        <executeJS function="return Date.now();" stepKey="startTime"/>
+
+        <click selector="{{StorefrontWalletSection.submitAddCardButton}}" stepKey="clickSubmitAddCard"/>
+        <waitForElementVisible selector="{{StorefrontWalletSection.addCardSuccessMessage}}" time="5" stepKey="waitForSuccessMessage"/>
+
+        <executeJS function="return Date.now();" stepKey="endTime"/>
+
+        <see selector="{{StorefrontWalletSection.addCardSuccessMessage}}" userInput="You have successfully saved this payment method." stepKey="seeSuccessConfirmation"/>
+
+        <assertLessThanOrEqual stepKey="assertAddCardWithinPerformanceBudget">
+            <actualResult type="expression">{$endTime} - {$startTime}</actualResult>
+            <expectedResult type="int">2300</expectedResult>
+        </assertLessThanOrEqual>
+
+        <!-- Cleanup: remove the newly added card so wallet state is restored -->
+        <click selector="{{StorefrontWalletSection.deleteLastAddedCardButton}}" stepKey="deleteAddedCard"/>
+        <waitForElementVisible selector="{{StorefrontWalletSection.confirmDeleteButton}}" time="5" stepKey="waitForDeleteConfirm"/>
+        <click selector="{{StorefrontWalletSection.confirmDeleteButton}}" stepKey="confirmDeleteCard"/>
+        <waitForPageLoad stepKey="waitAfterDelete"/>
+    </test>
+</tests>

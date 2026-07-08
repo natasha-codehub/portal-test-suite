@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontOrdersSummaryLocationDropdownUpdatesMetricsTest">
+        <annotations>
+            <stories value="Orders Summary"/>
+            <title value="Orders Summary metrics update dynamically per selected location"/>
+            <description value="REC-0162 / TI-0162 (decision=no_observation, no cited OBS ids): Verifies that Total Orders, Open Orders, and Total Amount Due on the Orders Summary page reflect location-specific data and are not stale when the location dropdown selection changes."/>
+            <severity value="CRITICAL"/>
+            <group value="orders"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}orders/summary" stepKey="goToOrdersSummary"/>
+        <waitForPageLoad stepKey="waitForSummaryPage"/>
+        <waitForElementVisible selector=".location-dropdown select, #location-select, [data-role='location-select']" stepKey="waitForLocationDropdown"/>
+
+        <!-- Capture the currently selected (first) location's metrics as baseline -->
+        <grabTextFrom selector=".summary-total-orders, [data-role='total-orders']" stepKey="grabTotalOrdersBefore"/>
+        <grabTextFrom selector=".summary-open-orders, [data-role='open-orders']" stepKey="grabOpenOrdersBefore"/>
+        <grabTextFrom selector=".summary-total-amount-due, [data-role='total-amount-due']" stepKey="grabTotalDueBefore"/>
+
+        <!-- Determine the second available option in the dropdown and select it -->
+        <executeJS function="return document.querySelector(&quot;.location-dropdown select, #location-select, [data-role='location-select']&quot;).options[1].value;" stepKey="getSecondLocationValue"/>
+        <selectOption selector=".location-dropdown select, #location-select, [data-role='location-select']" userInput="$getSecondLocationValue" stepKey="selectSecondLocation"/>
+        <waitForPageLoad stepKey="waitForAjaxAfterSwitch"/>
+        <waitForElementVisible selector=".summary-total-orders, [data-role='total-orders']" stepKey="waitForMetricsRerender"/>
+
+        <!-- Capture metrics after switching to the second location -->
+        <grabTextFrom selector=".summary-total-orders, [data-role='total-orders']" stepKey="grabTotalOrdersAfter"/>
+        <grabTextFrom selector=".summary-open-orders, [data-role='open-orders']" stepKey="grabOpenOrdersAfter"/>
+        <grabTextFrom selector=".summary-total-amount-due, [data-role='total-amount-due']" stepKey="grabTotalDueAfter"/>
+
+        <!-- The metrics must not be stale copies of the previous location's values -->
+        <assertNotEquals stepKey="assertTotalOrdersChanged">
+            <actualResult type="variable">grabTotalOrdersAfter</actualResult>
+            <expectedResult type="variable">grabTotalOrdersBefore</expectedResult>
+        </assertNotEquals>
+        <assertNotEquals stepKey="assertOpenOrdersChanged">
+            <actualResult type="variable">grabOpenOrdersAfter</actualResult>
+            <expectedResult type="variable">grabOpenOrdersBefore</expectedResult>
+        </assertNotEquals>
+        <assertNotEquals stepKey="assertTotalDueChanged">
+            <actualResult type="variable">grabTotalDueAfter</actualResult>
+            <expectedResult type="variable">grabTotalDueBefore</expectedResult>
+        </assertNotEquals>
+
+        <!-- Sanity: metric fields must not render empty after the switch -->
+        <assertNotEmpty stepKey="assertTotalOrdersAfterNotEmpty">
+            <actualResult type="variable">grabTotalOrdersAfter</actualResult>
+        </assertNotEmpty>
+        <assertNotEmpty stepKey="assertOpenOrdersAfterNotEmpty">
+            <actualResult type="variable">grabOpenOrdersAfter</actualResult>
+        </assertNotEmpty>
+        <assertNotEmpty stepKey="assertTotalDueAfterNotEmpty">
+            <actualResult type="variable">grabTotalDueAfter</actualResult>
+        </assertNotEmpty>
+    </test>
+</tests>

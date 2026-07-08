@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyProfileEditPersistsFieldsTest">
+        <annotations>
+            <features value="My Profile"/>
+            <stories value="Edit user details on My Profile page"/>
+            <title value="Primary customer can edit and persist first name, last name, contact phone, mobile, and SMS opt-in on My Profile"/>
+            <description value="REC-0158 / TI-0158 / decision=no_observation / OBS=none. Verifies the My Profile page exposes editable fields for first name, last name, contact phone, contact mobile, and SMS opt-in toggle, and that saved values persist and render correctly on reload with no errors."/>
+            <severity value="CRITICAL"/>
+            <group value="profile"/>
+            <group value="smoke"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginRedirect"/>
+            <see userInput="My Account" stepKey="seeLoggedInAsMyAccount"/>
+        </before>
+        <!-- Navigate to My Profile edit page -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/edit" stepKey="goToMyProfileEditPage"/>
+        <waitForPageLoad stepKey="waitForEditPageLoad"/>
+
+        <!-- Confirm all required fields are present and editable -->
+        <seeElement selector="#firstname" stepKey="seeFirstNameField"/>
+        <seeElement selector="#lastname" stepKey="seeLastNameField"/>
+        <seeElement selector="input[name='contact_phone']" stepKey="seeContactPhoneField"/>
+        <seeElement selector="input[name='contact_mobile']" stepKey="seeContactMobileField"/>
+        <seeElement selector="input[name='sms_opt_in']" stepKey="seeSmsOptInToggle"/>
+
+        <!-- Edit fields with new values -->
+        <clearField selector="#firstname" stepKey="clearFirstName"/>
+        <fillField selector="#firstname" userInput="NatashaEdited" stepKey="fillFirstName"/>
+        <clearField selector="#lastname" stepKey="clearLastName"/>
+        <fillField selector="#lastname" userInput="AgarwalEdited" stepKey="fillLastName"/>
+        <clearField selector="input[name='contact_phone']" stepKey="clearContactPhone"/>
+        <fillField selector="input[name='contact_phone']" userInput="5551234567" stepKey="fillContactPhone"/>
+        <clearField selector="input[name='contact_mobile']" stepKey="clearContactMobile"/>
+        <fillField selector="input[name='contact_mobile']" userInput="5559876543" stepKey="fillContactMobile"/>
+
+        <!-- Toggle SMS opt-in on -->
+        <executeJS function="return document.querySelector('input[name=\'sms_opt_in\']').checked;" stepKey="getSmsOptInInitialState"/>
+        <conditionalClick selector="input[name='sms_opt_in']" dependentSelector="input[name='sms_opt_in']:not(:checked)" visible="true" stepKey="toggleSmsOptInOn"/>
+
+        <!-- Save changes -->
+        <click selector="button[title='Save']" stepKey="clickSaveProfile"/>
+        <waitForPageLoad stepKey="waitForSaveReload"/>
+
+        <!-- No error message shown -->
+        <dontSeeElement selector=".message-error" stepKey="dontSeeErrorMessage"/>
+        <see userInput="You saved the account information." stepKey="seeSuccessMessage"/>
+
+        <!-- Re-open My Profile page to confirm persisted values -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/edit" stepKey="reloadMyProfilePage"/>
+        <waitForPageLoad stepKey="waitForReloadPageLoad"/>
+        <seeInField selector="#firstname" userInput="NatashaEdited" stepKey="seePersistedFirstName"/>
+        <seeInField selector="#lastname" userInput="AgarwalEdited" stepKey="seePersistedLastName"/>
+        <seeInField selector="input[name='contact_phone']" userInput="5551234567" stepKey="seePersistedContactPhone"/>
+        <seeInField selector="input[name='contact_mobile']" userInput="5559876543" stepKey="seePersistedContactMobile"/>
+        <seeCheckboxIsChecked selector="input[name='sms_opt_in']" stepKey="seePersistedSmsOptIn"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeErrorOnReload"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

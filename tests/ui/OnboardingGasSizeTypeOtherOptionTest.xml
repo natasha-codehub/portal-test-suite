@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0204 | intent_id: TI-0204 | decision: no_observation | cited OBS: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingGasSizeTypeOtherOptionTest">
+        <annotations>
+            <stories value="Onboarding Wizard Additional Items"/>
+            <title value="Gas Size &amp; Type dropdown shows updated part numbers and enforces Other option validation"/>
+            <description value="REC-0204/TI-0204: Verify the six updated part numbers plus Other are listed, Other requires a &lt;=40 char Gas Size &amp; Type and a Quantity before Next is enabled, only one Other entry is allowed, and Review &amp; Submit renders both standard and Other line items correctly."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/wizard/step2" stepKey="amOnOnboardingStep2"/>
+            <waitForPageLoad stepKey="waitForStep2Load"/>
+        </before>
+
+        <!-- Dropdown shows only the six updated part numbers -->
+        <seeElement selector="select.gas-size-type-select option[value='231060']" stepKey="seePart231060"/>
+        <see selector="select.gas-size-type-select option[value='231060']" userInput="Food Grade Nitrogen 60 Content" stepKey="seeLabel231060"/>
+
+        <seeElement selector="select.gas-size-type-select option[value='231200B']" stepKey="seePart231200B"/>
+        <see selector="select.gas-size-type-select option[value='231200B']" userInput="Beverage Grade Nitrogen 200 Content" stepKey="seeLabel231200B"/>
+
+        <seeElement selector="select.gas-size-type-select option[value='231060M']" stepKey="seePart231060M"/>
+        <see selector="select.gas-size-type-select option[value='231060M']" userInput="Beer Gas Nitrogen 75%/CO2 25% 60 Content" stepKey="seeLabel231060M"/>
+
+        <seeElement selector="select.gas-size-type-select option[value='231200']" stepKey="seePart231200"/>
+        <see selector="select.gas-size-type-select option[value='231200']" userInput="Beer Gas Nitrogen 75%/CO2 25% 200 Content" stepKey="seeLabel231200"/>
+
+        <see selector="select.gas-size-type-select" userInput="Beverage Grade Carbon Dioxide 20 Content" stepKey="seeSmallCo2Replacement"/>
+        <see selector="select.gas-size-type-select" userInput="Beverage Grade Carbon Dioxide 50 Content" stepKey="seeLargeCo2Replacement"/>
+
+        <dontSee selector="select.gas-size-type-select" userInput="Small CO2" stepKey="dontSeeOldSmallCo2Label"/>
+        <dontSee selector="select.gas-size-type-select" userInput="Large CO2" stepKey="dontSeeOldLargeCo2Label"/>
+
+        <seeElement selector="select.gas-size-type-select option[value='other']" stepKey="seeOtherOption"/>
+
+        <!-- Select a standard part number, verify quantity field usable and Next enabled -->
+        <selectOption selector="select.gas-size-type-select" userInput="231060" stepKey="selectStandardPart"/>
+        <fillField selector="input.gas-item-quantity" userInput="3" stepKey="fillStandardQuantity"/>
+        <seeElement selector="button.action-next:not([disabled])" stepKey="nextEnabledForStandardPart"/>
+
+        <!-- Add second gas line and choose Other -->
+        <click selector="button.add-gas-item-line" stepKey="clickAddSecondLine"/>
+        <waitForElementVisible selector="select.gas-size-type-select-1" stepKey="waitForSecondLine"/>
+        <selectOption selector="select.gas-size-type-select-1" userInput="other" stepKey="selectOtherOption"/>
+
+        <!-- Next must be disabled until Gas Size & Type text and Quantity are supplied -->
+        <seeElement selector="button.action-next[disabled]" stepKey="nextDisabledBeforeOtherFilled"/>
+
+        <!-- Boundary: entering more than 40 characters should not be accepted / keeps Next disabled -->
+        <fillField selector="input.gas-other-type-1" userInput="This custom gas description is definitely over forty characters long" stepKey="fillOtherTooLong"/>
+        <fillField selector="input.gas-item-quantity-1" userInput="2" stepKey="fillOtherQuantityForTooLong"/>
+        <seeElement selector="button.action-next[disabled]" stepKey="nextStillDisabledForTooLongInput"/>
+        <seeElement selector=".gas-other-type-1-error" stepKey="seeCharLimitError"/>
+
+        <!-- Valid case: <=40 chars plus quantity enables Next -->
+        <clearField selector="input.gas-other-type-1" stepKey="clearOtherTooLong"/>
+        <fillField selector="input.gas-other-type-1" userInput="Custom Blend Nitrogen 40 Content" stepKey="fillOtherValid"/>
+        <fillField selector="input.gas-item-quantity-1" userInput="2" stepKey="fillOtherQuantityValid"/>
+        <seeElement selector="button.action-next:not([disabled])" stepKey="nextEnabledForValidOther"/>
+
+        <!-- Only one Other entry permitted: adding a third line and selecting Other again should be blocked -->
+        <click selector="button.add-gas-item-line" stepKey="clickAddThirdLine"/>
+        <waitForElementVisible selector="select.gas-size-type-select-2" stepKey="waitForThirdLine"/>
+        <selectOption selector="select.gas-size-type-select-2" userInput="other" stepKey="attemptSecondOtherSelection"/>
+        <seeElement selector=".gas-other-duplicate-error" stepKey="seeDuplicateOtherError"/>
+        <dontSeeElement selector="select.gas-size-type-select-2 option[value='other']:checked" stepKey="secondOtherNotActuallySelected"/>
+
+        <!-- Remove the invalid third line to proceed cleanly -->
+        <click selector="button.remove-gas-item-line-2" stepKey="removeThirdLine"/>
+
+        <!-- Proceed to Review & Submit -->
+        <click selector="button.action-next" stepKey="clickNextToReview"/>
+        <waitForPageLoad stepKey="waitForReviewSubmitPage"/>
+        <see selector="h1" userInput="Review" stepKey="seeReviewHeading"/>
+
+        <!-- Standard part number line renders correctly -->
+        <see selector=".review-gas-items-table" userInput="231060" stepKey="seeStandardItemNumberOnReview"/>
+        <see selector=".review-gas-items-table" userInput="3" stepKey="seeStandardQuantityOnReview"/>
+
+        <!-- Other line displays entered text as Item # and entered quantity -->
+        <see selector=".review-gas-items-table" userInput="Custom Blend Nitrogen 40 Content" stepKey="seeOtherItemNumberOnReview"/>
+        <see selector=".review-gas-items-table" userInput="2" stepKey="seeOtherQuantityOnReview"/>
+    </test>
+</tests>

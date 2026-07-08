@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="ActivateCompanyUserPerformanceTest">
+        <annotations>
+            <stories value="Company My Users - Activate User"/>
+            <title value="Activate a deactivated company sub-user completes within 0.7s"/>
+            <description value="REC-0291 / TI-0291 (decision: no_observation, no cited OBS ids -- matched_observations is empty). Verifies that triggering 'Activate a user' from the storefront My Users page on Magento 2.4.6-p9 activates the target sub-user and completes within the 0.7 second performance threshold defined in the reconciled behavior."/>
+            <severity value="MAJOR"/>
+            <group value="users"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoggedIn"/>
+        </before>
+
+        <!-- Navigate to the storefront My Users (Company Users) page -->
+        <amOnPage url="company/accounts/users" stepKey="goToMyUsersPage"/>
+        <waitForPageLoad stepKey="waitForMyUsersGrid"/>
+
+        <!-- Confirm a deactivated sub-user row is present with an Activate control before measuring -->
+        <waitForElementVisible selector="//tr[contains(., 'Inactive')]//a[contains(., 'Activate')]" time="30" stepKey="waitForDeactivatedUserRow"/>
+
+        <!-- Capture start timestamp (ms) immediately before triggering the Activate action -->
+        <executeJS function="return window.performance.now();" stepKey="grabStartTime"/>
+
+        <click selector="//tr[contains(., 'Inactive')]//a[contains(., 'Activate')]" stepKey="clickActivateUser"/>
+
+        <!-- Wait for the grid row to reflect the Active status after the ajax action completes -->
+        <waitForElementVisible selector="//tr[contains(., 'Active') and not(contains(., 'Inactive'))]" time="30" stepKey="waitForActiveStatus"/>
+
+        <!-- Capture end timestamp (ms) right after the Active status is rendered -->
+        <executeJS function="return window.performance.now();" stepKey="grabEndTime"/>
+
+        <!-- Compute elapsed time in milliseconds -->
+        <executeJS function="return {$grabEndTime} - {$grabStartTime};" stepKey="grabElapsedTime"/>
+
+        <!-- Assert the user is now Active -->
+        <see selector="//tr[contains(@class, 'data-row')][1]" userInput="Active" stepKey="seeUserActive"/>
+
+        <!-- Assert the operation completed within the 0.7s (700ms) performance threshold from REC-0291 -->
+        <assertLessThanOrEqual stepKey="assertActivateWithinThreshold">
+            <expectedResult type="int">700</expectedResult>
+            <actualResult type="variable">grabElapsedTime</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

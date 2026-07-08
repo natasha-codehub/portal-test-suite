@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="OnboardingWizardSection">
+        <!-- Best-effort: #json-tabs-nav is grounded (aramark_form_poc.phtml), li structure is JS-rendered and not visible in source -->
+        <element name="tabNav" type="button" selector="(//*[@id='json-tabs-nav']//li)[{{tabNumber}}]" parameterized="true"/>
+        <!-- Best-effort: #json-tabs-contents is grounded, tab-pane/active markup assumed via Bootstrap convention -->
+        <element name="activeTabPanel" type="block" selector="(//*[@id='json-tabs-contents']//*[contains(@class,'tab-pane')])[{{tabNumber}}][contains(@class,'active')]" parameterized="true"/>
+        <!-- Best-effort: nav-pills li active state, li structure not shown in source -->
+        <element name="stepIndicatorActive" type="block" selector="(//*[@id='json-tabs-nav']//li)[{{stepNumber}}][contains(@class,'active')]" parameterized="true"/>
+        <!-- Grounded: matches name=attributeCode convention (e.g. name="company_name") from aramark_form.phtml / avendra_form.phtml -->
+        <element name="companyNameField" type="input" selector="input[name='company_name']"/>
+        <!-- Best-effort: field name inferred from attributeCode convention, not directly visible in truncated source -->
+        <element name="contactNameField" type="input" selector="input[name='contact_name']"/>
+        <!-- Best-effort: field name inferred from attributeCode convention, not directly visible in truncated source -->
+        <element name="contactEmailField" type="input" selector="input[name='contact_email']"/>
+        <!-- Grounded: 'contact_phone' confirmed via fieldByName('contact_phone') usage in test + name=attributeCode convention -->
+        <element name="contactPhoneField" type="input" selector="input[name='contact_phone']"/>
+        <!-- Grounded: generic name-attribute lookup, matches the name=attributeCode convention seen throughout onboarding forms -->
+        <element name="fieldByName" type="input" selector="//input[@name='{{fieldName}}'] | //select[@name='{{fieldName}}'] | //textarea[@name='{{fieldName}}']" parameterized="true"/>
+        <!-- Grounded: matches 'form-group field &lt;code&gt; required' class pattern in aramark_form.phtml/avendra_form.phtml -->
+        <element name="requiredLabel" type="text" selector="//div[contains(concat(' ', normalize-space(@class), ' '), ' field ') and contains(concat(' ', normalize-space(@class), ' '), ' required ')][.//*[@name='{{fieldName}}']]" parameterized="true"/>
+        <!-- Grounded: based on 'div.mage-error[generated]' CSS hook present in aramark_form.phtml / aramark_form_poc.phtml -->
+        <element name="validationErrorFor" type="text" selector="//*[@name='{{fieldName}}']/following::div[contains(@class,'mage-error')][1]" parameterized="true"/>
+        <!-- Grounded: 'div.mage-error[generated]' CSS class present in provided templates -->
+        <element name="validationErrorMessage" type="text" selector=".mage-error[generated]"/>
+        <!-- Best-effort: no explicit layout/global error banner markup found in provided source; standard Magento message-error convention assumed -->
+        <element name="layoutErrorBanner" type="block" selector=".messages .message-error, .message.error"/>
+        <!-- Grounded: #json-tab-next button in aramark_form_poc.phtml -->
+        <element name="nextButton" type="button" selector="#json-tab-next"/>
+    </section>
+</sections>

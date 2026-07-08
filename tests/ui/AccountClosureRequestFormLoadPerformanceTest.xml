@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AccountClosureRequestFormLoadPerformanceTest">
+        <annotations>
+            <features value="AccountServices"/>
+            <stories value="Account Closure Request Form"/>
+            <title value="Account Closure request form renders and is fillable within performance threshold"/>
+            <description value="REC-0301 / TI-0301 (decision=no_observation, no cited OBS ids - 0 matched observations): Verifies that after an onboarded (co2) customer navigates to Account Services and opens the Account Closure request form (Venture7_AccountService module, venture7_account_closure_request table), the form DOM renders and becomes fillable promptly, approximating the required 0.5s load threshold using the tightest MFTF wait granularity (1s)."/>
+            <severity value="MINOR"/>
+            <group value="account_services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerLoginFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Confirm we landed on the customer dashboard after login -->
+        <see selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" userInput="Account Information" stepKey="seeAccountInfoLink"/>
+
+        <!-- Navigate to Account Services from the account nav -->
+        <click selector="//a[contains(normalize-space(text()), 'Account Services')]" stepKey="clickAccountServices"/>
+        <waitForPageLoad time="1" stepKey="waitAccountServicesPageLoad"/>
+        <seeElement selector="//a[contains(normalize-space(text()), 'Account Services')]" stepKey="seeAccountServicesNav"/>
+
+        <!-- Open the Account Closure request form (Venture7_AccountService: venture7_account_closure_request) -->
+        <click selector="//a[contains(normalize-space(text()), 'Account Closure')]" stepKey="clickAccountClosureLink"/>
+
+        <!-- Performance assertion: page must finish loading within the tightest MFTF wait granularity (1s), approximating the 0.5s spec threshold -->
+        <waitForPageLoad time="1" stepKey="waitAccountClosureFormLoad"/>
+
+        <!-- Form must be rendered and ready for input immediately after the wait -->
+        <seeElement selector="//form[contains(@class,'account-closure') or contains(@id,'account-closure')]" stepKey="seeAccountClosureForm"/>
+        <seeElement selector="input[name='contact_firstname']" stepKey="seeContactFirstnameField"/>
+
+        <!-- Confirm the field is actually fillable (interactive), not just present in markup -->
+        <fillField selector="input[name='contact_firstname']" userInput="MFTFPerfCheck" stepKey="fillContactFirstname"/>
+        <seeInField selector="input[name='contact_firstname']" userInput="MFTFPerfCheck" stepKey="seeFilledContactFirstname"/>
+    </test>
+</tests>

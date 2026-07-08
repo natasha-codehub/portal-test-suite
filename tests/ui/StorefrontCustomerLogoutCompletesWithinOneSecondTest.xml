@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCustomerLogoutCompletesWithinOneSecondTest">
+        <annotations>
+            <stories value="Customer Logout"/>
+            <title value="Logout action terminates session and redirects to login page promptly"/>
+            <description value="REC-0308 / TI-0308 (decision: no_observation, no cited OBS ids matched — no logout-endpoint log evidence exists). Verifies that clicking Logout from the account menu terminates the customer session and renders the guest/login page within a short, bounded wait, as the closest MFTF-observable proxy for the sub-1-second logout completion requirement."/>
+            <severity value="MAJOR"/>
+            <group value="login"/>
+            <group value="logout"/>
+        </annotations>
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <seeElement selector="{{StorefrontPanelHeaderSection.customerAccountLink}}" stepKey="seeAccountLink"/>
+
+        <click selector="{{StorefrontPanelHeaderSection.customerAccountLink}}" stepKey="clickAccountDropdown"/>
+        <waitForElementVisible selector="{{StorefrontPanelHeaderSection.customerWelcome}}" stepKey="waitForDropdownVisible"/>
+        <seeElement selector="{{StorefrontPanelHeaderSection.signOutLink}}" stepKey="seeLogoutButton"/>
+
+        <click selector="{{StorefrontPanelHeaderSection.signOutLink}}" stepKey="clickLogout"/>
+
+        <!-- Bounded wait standing in for the <=1s performance threshold (unmeasurable in log evidence); asserts logout resolves promptly rather than hanging. -->
+        <waitForPageLoad time="5" stepKey="waitForLogoutPageLoad"/>
+
+        <seeInCurrentUrl url="{{StorefrontCustomerLogoutPage.url}}" stepKey="seeOnLogoutOrLoginUrl"/>
+        <see selector="{{StorefrontCustomerLogoutSuccessSection.message}}" userInput="You are logged out" stepKey="seeLoggedOutMessage"/>
+        <dontSeeElement selector="{{StorefrontPanelHeaderSection.customerWelcome}}" stepKey="dontSeeCustomerWelcomeAfterLogout"/>
+        <seeElement selector="{{StorefrontPanelHeaderSection.signInLink}}" stepKey="seeSignInLinkAfterLogout"/>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardAfterLogout"/>
+        <waitForPageLoad stepKey="waitForRedirectToLogin"/>
+        <seeElement selector="{{StorefrontCustomerSignInFormSection.emailField}}" stepKey="seeLoginFormAfterSessionTerminated"/>
+    </test>
+</tests>

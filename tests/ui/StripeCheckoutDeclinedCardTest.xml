@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripeCheckoutDeclinedCardTest">
+        <annotations>
+            <stories value="Stripe Payment Decline Handling"/>
+            <title value="Declined Stripe test card blocks order placement and shows error"/>
+            <description value="REC-0173 / TI-0173 (decision: agree; OBS-0013, OBS-0006, OBS-0007). Submitting Stripe test card 4000 0000 0000 0002 at the payment step must surface a card-declined message via StripeIntegration/Payments/Model/PaymentElement.php, must NOT create/confirm an order, and must leave the checkout payment step active for retry."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+            <seeElement selector=".page-title-wrapper .logged-in, .customer-welcome, .panel.header .logged-in" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Add any purchasable in-stock product to the cart via the storefront quick-add form on the category/product grid -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=a" stepKey="goToSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <click selector=".products-grid .product-item:nth-of-type(1) .action.tocart" stepKey="clickAddFirstResultToCart"/>
+        <waitForElementVisible selector=".message-success" timeout="30" stepKey="waitAddToCartSuccess"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <!-- Proceed through shipping step (logged-in B2B account has a saved address) -->
+        <waitForElementVisible selector="button.button.action.continue.primary" timeout="30" stepKey="waitShippingContinueButton"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Select Stripe as the payment method -->
+        <waitForElementVisible selector="input[value='stripe_payments']" timeout="30" stepKey="waitStripeRadio"/>
+        <click selector="input[value='stripe_payments']" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitForStripeElementLoad"/>
+
+        <!-- Enter Stripe test card 4000 0000 0000 0002 (generic decline) inside the Stripe Payment Element iframe -->
+        <waitForElementVisible selector="iframe[title='Secure payment input frame']" timeout="30" stepKey="waitStripeIframe"/>
+        <switchToIFrame selector="iframe[title='Secure payment input frame']" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='number']" userInput="4000000000000002" stepKey="fillCardNumber"/>
+        <fillField selector="input[name='expiry']" userInput="12/30" stepKey="fillCardExpiry"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCardCvc"/>
+        <switchToIFrame stepKey="switchOutOfStripeIframe"/>
+
+        <!-- Attempt to place the order -->
+        <waitForElementVisible selector="button.action.primary.checkout" timeout="30" stepKey="waitPlaceOrderButton"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrder"/>
+
+        <!-- Assert the decline error is surfaced and the order was NOT placed -->
+        <waitForElementVisible selector=".message-error, .message.error, div[data-role='checkout-messages']" timeout="30" stepKey="waitDeclineMessage"/>
+        <see selector=".message-error, .message.error, div[data-role='checkout-messages']" userInput="declined" stepKey="seeDeclineMessage"/>
+
+        <!-- Checkout payment page remains active with Place Order still available for retry -->
+        <seeElement selector="button.action.primary.checkout" stepKey="seePlaceOrderStillVisible"/>
+        <dontSeeElement selector=".checkout-success .order-number" stepKey="dontSeeOrderSuccessNumber"/>
+        <dontSee userInput="Thank you for your order" stepKey="dontSeeThankYouText"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitCartCleanupLoad"/>
+            <conditionalClick selector="#empty_cart_button" dependentSelector="#empty_cart_button" visible="true" stepKey="emptyCartIfPresent"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

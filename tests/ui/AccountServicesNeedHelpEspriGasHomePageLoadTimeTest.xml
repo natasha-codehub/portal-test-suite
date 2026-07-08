@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AccountServicesNeedHelpEspriGasHomePageLoadTimeTest">
+        <annotations>
+            <stories value="Account Services Navigation"/>
+            <title value="Need Help link loads EspriGas home page within performance baseline"/>
+            <description value="REC-0307 / TI-0307 (decision=no_observation, no cited OBS ids): Verify that clicking the 'Need Help' link in the Account Services navigation bar as an onboarded co2 user loads the EspriGas home page within the 3.92 second performance baseline."/>
+            <severity value="MINOR"/>
+            <group value="account_services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <seeInCurrentUrl url="customer/account" stepKey="seeCustomerAccountDashboard"/>
+
+        <!-- Locate the Account Services navigation bar and its 'Need Help' link -->
+        <waitForElementVisible selector="//nav[contains(@class,'account-services') or contains(@class,'account-nav')]//a[contains(text(),'Need Help')]" stepKey="waitForNeedHelpLink"/>
+        <seeElement selector="//nav[contains(@class,'account-services') or contains(@class,'account-nav')]//a[contains(text(),'Need Help')]" stepKey="seeNeedHelpLink"/>
+
+        <!-- Reset the browser navigation timing baseline immediately before triggering navigation -->
+        <executeJS function="window.__mftfNavStart = Date.now();" stepKey="captureNavStart"/>
+
+        <click selector="//nav[contains(@class,'account-services') or contains(@class,'account-nav')]//a[contains(text(),'Need Help')]" stepKey="clickNeedHelpLink"/>
+        <waitForPageLoad stepKey="waitForEspriGasHomeLoad"/>
+
+        <!-- Confirm we landed on the EspriGas home page and it is fully rendered -->
+        <dontSee selector="//nav[contains(@class,'account-services') or contains(@class,'account-nav')]//a[contains(text(),'Need Help')]" stepKey="dontSeeNeedHelpLinkOnHomePage"/>
+        <seeElement selector="body" stepKey="seeBodyRendered"/>
+
+        <!-- Measure the elapsed navigation/load time via native browser Navigation Timing API -->
+        <executeJS function="return (window.performance &amp;&amp; window.performance.timing &amp;&amp; window.performance.timing.loadEventEnd &amp;gt; 0) ? (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart) : (Date.now() - window.__mftfNavStart);" stepKey="grabPageLoadTimeMs"/>
+
+        <assertLessThanOrEqual stepKey="assertPageLoadWithinThreshold">
+            <expectedResult type="int">3920</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

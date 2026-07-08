@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0098
+  intent_id: TI-0098
+  decision: no_observation
+  cited_obs_ids: none (OBS-0001 explicitly ruled out as unrelated in reconciliation reasoning)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CompassAffiliateOnboardingFourTabFlowTest">
+        <annotations>
+            <features value="Customer Onboarding - Compass"/>
+            <stories value="Coke Compass affiliate registration and onboarding"/>
+            <title value="Compass affiliate onboarding completes with correct BP records, pricing, and delivery fees"/>
+            <description value="Register via Coke Compass affiliate path (main URL and vanity URL), complete all four onboarding tabs, and verify Compass pricing and delivery fees at checkout."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0098"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <generateDate date="now" format="YmdHis" stepKey="generateUniqueSuffix"/>
+        </before>
+
+        <!-- Step 1: Begin registration via main affiliate URL -->
+        <amOnUrl url="https://order.esprigas.com/" stepKey="amOnMainRegistrationUrl"/>
+        <waitForPageLoad stepKey="waitForRegistrationPageLoad1"/>
+        <see selector="{{StorefrontCustomerRegistrationSection.affiliateOptionCokeCompass}}" userInput="Coke Compass" stepKey="seeCokeCompassOption"/>
+        <click selector="{{StorefrontCustomerRegistrationSection.affiliateOptionCokeCompass}}" stepKey="selectCokeCompassAffiliate"/>
+
+        <fillField selector="{{StorefrontCustomerRegistrationSection.pcNumberField}}" userInput="PC10023456" stepKey="fillPcNumber"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.zipCodeField}}" userInput="30301" stepKey="fillZipCode"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.emailField}}" userInput="compass.qa.Sentinel001@example.com" stepKey="fillRegistrationEmail"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.passwordField}}" userInput="P@ssw0rd123!" stepKey="fillRegistrationPassword"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.passwordConfirmField}}" userInput="P@ssw0rd123!" stepKey="fillRegistrationPasswordConfirm"/>
+        <click selector="{{StorefrontCustomerRegistrationSection.submitButton}}" stepKey="submitCompassRegistration"/>
+        <waitForPageLoad stepKey="waitAfterRegistrationSubmit"/>
+        <see selector="{{StorefrontOnboardingSection.successMessage}}" userInput="registration" stepKey="seeRegistrationSuccess"/>
+
+        <!-- Step 2: Onboarding Tab 1 - Business Info, prefilled and editable -->
+        <see selector="{{StorefrontOnboardingSection.tabBusinessInfo}}" userInput="Business Info" stepKey="seeTab1Active"/>
+        <seeElement selector="{{StorefrontOnboardingSection.businessNameFieldEditable}}" stepKey="seeBusinessNamePrefilledEditable"/>
+        <click selector="{{StorefrontOnboardingSection.nextTabButton}}" stepKey="proceedToTab2"/>
+        <waitForPageLoad stepKey="waitForTab2Load"/>
+
+        <!-- Step 3: Onboarding Tab 2 - Business CO2 Operations -> Case created for Bottler Setups -->
+        <see selector="{{StorefrontOnboardingSection.tabCo2Operations}}" userInput="CO2 Operations" stepKey="seeTab2Active"/>
+        <click selector="{{StorefrontOnboardingSection.nextTabButton}}" stepKey="proceedToTab3"/>
+        <waitForPageLoad stepKey="waitForCaseCreation"/>
+        <see selector="{{StorefrontOnboardingSection.caseCreatedNotice}}" userInput="Case" stepKey="seeCaseCreatedNotice"/>
+        <see selector="{{StorefrontOnboardingSection.caseAssignedTeam}}" userInput="Bottler Setups" stepKey="seeCaseAssignedBottlerSetups"/>
+
+        <!-- Step 4: Onboarding Tab 3 - Service Options: Avendra/Compass pricing -->
+        <see selector="{{StorefrontOnboardingSection.tabServiceOptions}}" userInput="Service Options" stepKey="seeTab3Active"/>
+        <see selector="{{StorefrontOnboardingSection.pricingProfileLabel}}" userInput="Avendra" stepKey="seeAvendraPricingLabel"/>
+        <see selector="{{StorefrontOnboardingSection.pricingProfileLabel}}" userInput="Compass" stepKey="seeCompassPricingLabel"/>
+        <click selector="{{StorefrontOnboardingSection.nextTabButton}}" stepKey="proceedToTab4"/>
+        <waitForPageLoad stepKey="waitForTab4Load"/>
+
+        <!-- Step 5: Onboarding Tab 4 - Payment Info: Leasing accepted -->
+        <see selector="{{StorefrontOnboardingSection.tabPaymentInfo}}" userInput="Payment Info" stepKey="seeTab4Active"/>
+        <seeElement selector="{{StorefrontOnboardingSection.paymentMethodOptionLeasing}}" stepKey="seeLeasingOptionAvailable"/>
+        <click selector="{{StorefrontOnboardingSection.paymentMethodOptionLeasing}}" stepKey="selectLeasingPaymentMethod"/>
+        <click selector="{{StorefrontOnboardingSection.submitAndActivateButton}}" stepKey="submitAndActivateOnboarding"/>
+        <waitForPageLoad stepKey="waitForActivationComplete"/>
+        <see selector="{{StorefrontOnboardingSection.activationSuccessMessage}}" userInput="Activ" stepKey="seeActivationSuccess"/>
+
+        <!-- Step 6: Products page shows only COMPASS price-profile products -->
+        <amOnUrl url="https://order.esprigas.com/catalog/products" stepKey="amOnProductsPage"/>
+        <waitForPageLoad stepKey="waitForProductsPageLoad"/>
+        <see selector="{{StorefrontProductGridSection.priceProfileBadge}}" userInput="COMPASS" stepKey="seeCompassPriceProfileBadge"/>
+        <dontSee selector="{{StorefrontProductGridSection.priceProfileBadge}}" userInput="STANDARD" stepKey="dontSeeNonCompassProducts"/>
+
+        <!-- Step 7: Checkout displays correct Compass delivery fees -->
+        <amOnUrl url="https://order.esprigas.com/checkout" stepKey="amOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutPageLoad"/>
+        <see selector="{{CheckoutDeliveryFeeSection.standardDeliveryFee}}" userInput="$47.25" stepKey="seeStandardDeliveryFee"/>
+        <see selector="{{CheckoutDeliveryFeeSection.emergencyDeliveryFee}}" userInput="$175" stepKey="seeEmergencyDeliveryFee"/>
+
+        <!-- Step 8: Repeat identical flow via vanity URL -->
+        <amOnUrl url="https://order.esprigas.com/compass" stepKey="amOnVanityCompassUrl"/>
+        <waitForPageLoad stepKey="waitForVanityPageLoad"/>
+        <see selector="{{StorefrontCustomerRegistrationSection.affiliateOptionCokeCompass}}" userInput="Coke Compass" stepKey="seeCokeCompassPreselectedOnVanity"/>
+
+        <fillField selector="{{StorefrontCustomerRegistrationSection.pcNumberField}}" userInput="PC10099887" stepKey="fillPcNumberVanity"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.zipCodeField}}" userInput="30301" stepKey="fillZipCodeVanity"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.emailField}}" userInput="compass.vanity.qa.Sentinel001@example.com" stepKey="fillRegistrationEmailVanity"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.passwordField}}" userInput="P@ssw0rd123!" stepKey="fillRegistrationPasswordVanity"/>
+        <fillField selector="{{StorefrontCustomerRegistrationSection.passwordConfirmField}}" userInput="P@ssw0rd123!" stepKey="fillRegistrationPasswordConfirmVanity"/>
+        <click selector="{{StorefrontCustomerRegistrationSection.submitButton}}" stepKey="submitCompassRegistrationVanity"/>
+        <waitForPageLoad stepKey="waitAfterRegistrationSubmitVanity"/>
+        <see selector="{{StorefrontOnboardingSection.successMessage}}" userInput="registration" stepKey="seeRegistrationSuccessVanity"/>
+    </test>
+</tests>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PrimaryUserLoginDashboardAccessTest">
+        <annotations>
+            <stories value="Primary User Login"/>
+            <title value="Primary User logs in and has full visibility of Primary dashboard features"/>
+            <description value="REC-0026 / TI-0026 / decision=agree / OBS-0042. Verifies that a valid Primary User login redirects to the Primary dashboard with full visibility of orders/invoices, business info, wallet balance, and Pay Now, with no hidden/restricted/error states."/>
+            <severity value="CRITICAL"/>
+            <group value="login"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="ensureLoggedOut"/>
+            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+        </before>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickLogin"/>
+        <waitForPageLoad time="30" stepKey="waitForDashboardLoad"/>
+
+        <!-- Confirm successful redirect to the Primary dashboard (customer account area) -->
+        <seeInCurrentUrl url="customer/account" stepKey="seeOnDashboardUrl"/>
+        <dontSeeElement selector=".message-error" stepKey="dontSeeLoginError"/>
+        <dontSee userInput="Invalid login or password" stepKey="dontSeeInvalidCredsMsg"/>
+
+        <!-- Orders and invoices list visibility -->
+        <seeElement selector="a[href*='sales/order/history'], a[href*='orders'], .block-dashboard-orders" stepKey="seeOrdersLink"/>
+        <seeElement selector="a[href*='invoice'], .block-dashboard-invoices" stepKey="seeInvoicesLink"/>
+
+        <!-- Business information visibility -->
+        <seeElement selector=".box-information, .block-dashboard-info, [data-ui-id*='business-information']" stepKey="seeBusinessInfoBlock"/>
+
+        <!-- Wallet balance/details visibility -->
+        <seeElement selector=".block-dashboard-wallet, [data-ui-id*='wallet'], .wallet-balance" stepKey="seeWalletBlock"/>
+
+        <!-- Pay Now option visibility -->
+        <seeElement selector="button:contains('Pay Now'), a:contains('Pay Now'), [data-ui-id*='pay-now']" stepKey="seePayNowOption"/>
+
+        <!-- Ensure no restricted/hidden-feature or error indicators are present on the dashboard -->
+        <dontSee userInput="Access Denied" stepKey="dontSeeAccessDenied"/>
+        <dontSee userInput="You do not have permission" stepKey="dontSeeNoPermission"/>
+        <dontSeeElement selector=".page-layout-1column .message-error, .messages .error" stepKey="dontSeeAnyDashboardError"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogoutAfterLoad"/>
+        </after>
+    </test>
+</tests>

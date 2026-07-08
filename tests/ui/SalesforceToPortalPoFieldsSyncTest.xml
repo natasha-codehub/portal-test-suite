@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="SalesforceToPortalPoFieldsSyncTest">
+        <annotations>
+            <features value="Salesforce Portal Sync"/>
+            <stories value="PO Format and PO Required for Content sync from Salesforce to Portal"/>
+            <title value="Verify PO Format and PO Required for Content values sync from Salesforce to Portal for parent account and location"/>
+            <description value="rec_id=REC-0234 intent_id=TI-0234 decision=no_observation cited_obs=none. Verifies that PO Format and PO Required for Content values entered in Salesforce for a parent account and its location are reflected exactly in the Portal admin Company/Location records, with no stale or mismatched values remaining."/>
+            <severity value="CRITICAL"/>
+            <group value="salesforce"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+        </after>
+
+        <!-- Navigate to Companies grid and open the parent account whose PO Format / PO Required for Content values were set in Salesforce -->
+        <amOnPage url="admin/company/index/index" stepKey="goToCompanyGrid"/>
+        <waitForPageLoad stepKey="waitForCompanyGrid"/>
+        <fillField selector="input[name='company_name']" userInput="{{_ENV.TEST_SF_PARENT_ACCOUNT_NAME}}" stepKey="fillCompanyNameFilter"/>
+        <click selector="button[data-action='grid-filter-apply']" stepKey="applyCompanyFilter"/>
+        <waitForPageLoad stepKey="waitForFilteredCompanyGrid"/>
+        <click selector="tbody tr:nth-child(1) td.col-name a" stepKey="openParentCompany"/>
+        <waitForPageLoad stepKey="waitForCompanyEditPage"/>
+
+        <!-- Assert PO Format value on the parent account matches Salesforce, no stale value retained -->
+        <seeElement selector="//label[contains(normalize-space(text()),'PO Format')]/following::input[1][@value='{{_ENV.TEST_SF_PO_FORMAT_VALUE}}']" stepKey="seeParentPoFormatValue"/>
+        <dontSeeElement selector="//label[contains(normalize-space(text()),'PO Format')]/following::input[1][@value='{{_ENV.TEST_SF_STALE_PO_FORMAT_VALUE}}']" stepKey="dontSeeParentStalePoFormat"/>
+
+        <!-- Assert PO Required for Content value on the parent account matches Salesforce -->
+        <seeElement selector="//label[contains(normalize-space(text()),'PO Required for Content')]/following::select[1]/option[@selected='selected' and normalize-space(text())='{{_ENV.TEST_SF_PO_REQUIRED_VALUE}}']" stepKey="seeParentPoRequiredValue"/>
+
+        <!-- Navigate to the location (customer) record created under the parent in Salesforce -->
+        <amOnPage url="admin/customer/index/" stepKey="goToCustomerGrid"/>
+        <waitForPageLoad stepKey="waitForCustomerGrid"/>
+        <fillField selector="input[name='email']" userInput="{{_ENV.TEST_SF_LOCATION_EMAIL}}" stepKey="fillLocationEmailFilter"/>
+        <click selector="button[data-action='grid-filter-apply']" stepKey="applyLocationFilter"/>
+        <waitForPageLoad stepKey="waitForFilteredCustomerGrid"/>
+        <click selector="tbody tr:nth-child(1) td.col-name a" stepKey="openLocationCustomer"/>
+        <waitForPageLoad stepKey="waitForCustomerEditPage"/>
+
+        <!-- Assert PO Format value on the location matches Salesforce exactly, no data loss/mismatch -->
+        <seeElement selector="//label[contains(normalize-space(text()),'PO Format')]/following::input[1][@value='{{_ENV.TEST_SF_PO_FORMAT_VALUE}}']" stepKey="seeLocationPoFormatValue"/>
+        <dontSeeElement selector="//label[contains(normalize-space(text()),'PO Format')]/following::input[1][@value='{{_ENV.TEST_SF_STALE_PO_FORMAT_VALUE}}']" stepKey="dontSeeLocationStalePoFormat"/>
+
+        <!-- Assert PO Required for Content value on the location matches Salesforce exactly -->
+        <seeElement selector="//label[contains(normalize-space(text()),'PO Required for Content')]/following::select[1]/option[@selected='selected' and normalize-space(text())='{{_ENV.TEST_SF_PO_REQUIRED_VALUE}}']" stepKey="seeLocationPoRequiredValue"/>
+    </test>
+</tests>

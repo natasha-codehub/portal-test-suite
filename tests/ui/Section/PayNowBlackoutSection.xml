@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="PayNowBlackoutSection">
+        <element name="blackoutOverlay" type="block" selector="#paynow-processing-overlay.active"/>
+        <element name="cardNumberFieldMasked" type="block" selector="#stripe-payments-card-number"/>
+    </section>
+</sections>

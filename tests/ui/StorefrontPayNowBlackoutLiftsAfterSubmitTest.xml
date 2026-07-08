@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  REC-0266 / TI-0266 / decision=no_observation / cited OBS: none
+  Verifies that the session-replay blackout overlay used to mask sensitive
+  payment fields on the PayNow screen is lifted once the Payment
+  Confirmation page loads, and that the entered card number is not present
+  in the rendered DOM before or after the blackout phase.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPayNowBlackoutLiftsAfterSubmitTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PayNow session-replay blackout lifecycle"/>
+            <title value="Blackout overlay lifts and no sensitive card data leaks into DOM after PayNow submission"/>
+            <description value="REC-0266/TI-0266: While entering card details on the PayNow screen the blackout/mask overlay must be present and the raw card number must not appear in the page. After Submit Payment, the Payment Confirmation page must show no blackout overlay and must not contain the card number that was entered."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="paynow"/>
+            <group value="session_replay"/>
+        </annotations>
+
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!-- Navigate to My Orders and open the PayNow screen for an outstanding order -->
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersGrid"/>
+        <click selector="{{StorefrontCustomerOrderViewSection.viewOrderLinkByOrderNumber('1')}}" stepKey="clickPayableOrderRow"/>
+        <waitForPageLoad stepKey="waitForOrderView"/>
+        <click selector="#pay-now-button" stepKey="clickPayNowButton"/>
+        <waitForPageLoad stepKey="waitForPayNowScreen"/>
+
+        <!-- Assert blackout/mask overlay is active on the sensitive payment screen -->
+        <seeElement selector="{{PayNowBlackoutSection.blackoutOverlay}}" stepKey="seeBlackoutOverlayOnPayScreen"/>
+        <seeElement selector="{{PayNowBlackoutSection.cardNumberFieldMasked}}" stepKey="seeCardFieldIsUnderMask"/>
+
+        <!-- Enter card details -->
+        <fillField selector="{{PayNowPaymentSection.cardNumber}}" userInput="4111111111111111" stepKey="fillCardNumber"/>
+        <fillField selector="{{PayNowPaymentSection.cardExpiry}}" userInput="12/30" stepKey="fillCardExpiry"/>
+        <fillField selector="{{PayNowPaymentSection.cardCvv}}" userInput="123" stepKey="fillCardCvv"/>
+
+        <!-- While in the blackout phase, the raw card number must not be observable in the rendered page -->
+        <dontSee userInput="4111111111111111" selector="body" stepKey="dontSeeCardNumberDuringBlackout"/>
+        <seeElement selector="{{PayNowBlackoutSection.blackoutOverlay}}" stepKey="blackoutStillActiveBeforeSubmit"/>
+
+        <!-- Submit payment -->
+        <click selector="{{PayNowPaymentSection.submitPaymentButton}}" stepKey="clickSubmitPayment"/>
+        <waitForPageLoad stepKey="waitForConfirmationPage"/>
+
+        <!-- On/after the Payment Confirmation page, the blackout overlay must be gone -->
+        <dontSeeElement selector="{{PayNowBlackoutSection.blackoutOverlay}}" stepKey="noBlackoutOverlayOnConfirmation"/>
+        <dontSeeElement selector="{{PayNowBlackoutSection.cardNumberFieldMasked}}" stepKey="noMaskedCardFieldOnConfirmation"/>
+
+        <!-- The card number entered during the blacked-out phase must never appear anywhere in the confirmation page -->
+        <dontSee userInput="4111111111111111" selector="body" stepKey="dontSeeCardNumberOnConfirmation"/>
+
+        <!-- Sanity: confirmation page actually rendered as expected (recording resumed on a real subsequent page) -->
+        <seeElement selector="{{PayNowConfirmationSection.confirmationHeading}}" stepKey="seeConfirmationHeading"/>
+    </test>
+</tests>

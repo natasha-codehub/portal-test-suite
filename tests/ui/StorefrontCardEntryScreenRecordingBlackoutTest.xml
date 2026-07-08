@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCardEntryScreenRecordingBlackoutTest">
+        <annotations>
+            <stories value="Checkout Payment Privacy"/>
+            <title value="Screen recording blacks out while Card Number field is focused"/>
+            <description value="Verifies that as soon as the Card Number input is focused during checkout, a privacy-redaction indicator (used by screen/voice recording blackout tooling) is applied to the card entry region, and that it is removed once the user exits the card entry context. Covers REC-0260 / TI-0260 (decision: no_observation, no matched OBS ids)."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="payment_privacy"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the primary test customer -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+
+            <!-- Add a simple product to cart via storefront search/quick add is environment-specific;
+                 assume a known SKU exists in the catalog for checkout smoke coverage -->
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goHome"/>
+            <waitForPageLoad stepKey="waitForHome"/>
+        </before>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+        </after>
+
+        <!-- Navigate directly to checkout (cart is expected to already contain at least one item
+             from a prior step in the suite / precondition fixture) -->
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <!-- Proceed through shipping step if present (best-effort, tolerant of already-collapsed step) -->
+        <conditionalClick selector="button.button.action.continue" dependentSelector="button.button.action.continue" visible="true" stepKey="clickContinueShipping"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="30"/>
+
+        <!-- Select the credit card payment method to reveal the Card Number field -->
+        <waitForElementVisible selector="#checkout-payment-method-load" stepKey="waitForPaymentMethods" time="30"/>
+        <conditionalClick selector="input[value='braintree']" dependentSelector="input[value='braintree']" visible="true" stepKey="selectCreditCardMethod"/>
+        <waitForPageLoad stepKey="waitForCcFormRender"/>
+
+        <!-- BEFORE focus: the card entry region must NOT be flagged for privacy redaction -->
+        <dontSeeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertNoBlackoutBeforeFocus"/>
+
+        <!-- Focus the Card Number input and begin typing -->
+        <click selector="input[name='cc_number'], #card-number, input[data-container='cc_number'] input" stepKey="focusCardNumberField"/>
+        <typeInPopup userInput="" stepKey="noopPopupGuard" before="focusCardNumberField" skip="true"/>
+        <fillField selector="input[name='cc_number'], #card-number, input[data-container='cc_number'] input" userInput="4242" stepKey="typePartialCardNumber"/>
+
+        <!-- DURING entry: the privacy-redaction / blackout indicator must be applied to the card region -->
+        <waitForElementVisible selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertBlackoutDuringEntry" time="10"/>
+        <seeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="seeBlackoutOverlayActive"/>
+
+        <!-- Exit the card entry context by moving focus to an unrelated field -->
+        <click selector="#checkout-step-shipping, .payment-method-title" stepKey="blurCardNumberField"/>
+        <waitForPageLoad stepKey="waitForBlurSettle"/>
+
+        <!-- AFTER exiting card entry: the blackout indicator must be lifted -->
+        <dontSeeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertBlackoutLiftedAfterBlur"/>
+    </test>
+</tests>

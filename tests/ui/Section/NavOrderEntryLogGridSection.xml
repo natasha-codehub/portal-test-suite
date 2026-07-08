@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="NavOrderEntryLogGridSection">
+        <!-- Grid is Magento_Ui listing 'venture7_naventry_index_listing'; row/column DOM (.data-grid-tr, [data-column]) follows core Magento UI grid KO templates, not shown in provided module source -->
+        <element name="firstRowBpOrderNumberUpdatedIndicator" type="text" selector=".data-grid-tr:nth-of-type(1) [data-column='bp_order_number'] .updated-indicator"/>
+        <element name="firstRowEditSoAction" type="button" selector=".data-grid-tr:nth-of-type(1) [data-action='edit_so_number']"/>
+        <element name="firstRowOrderStatus" type="text" selector=".data-grid-tr:nth-of-type(1) [data-column='success']"/>
+        <element name="saveSoNumberButton" type="button" selector=".so-number-edit-modal .action-save-so-number"/>
+        <element name="soNumberManualEntryField" type="input" selector=".so-number-edit-modal input[name='so_number']"/>
+        <element name="soNumberValidationError" type="text" selector=".so-number-edit-modal .mage-error[for='so_number']"/>
+        <element name="soSavedSuccessMessage" type="text" selector=".message-success"/>
+    </section>
+</sections>

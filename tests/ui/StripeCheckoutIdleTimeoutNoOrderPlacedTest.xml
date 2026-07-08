@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0197
+  intent_id: TI-0197
+  decision: no_observation
+  cited_obs: none (no matching production log cluster; OBS-0031 is a login-scope session expiry, not this Stripe checkout idle-timeout path)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripeCheckoutIdleTimeoutNoOrderPlacedTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment - Idle Timeout Handling"/>
+            <title value="Idle timeout during Stripe card entry gracefully blocks order placement"/>
+            <description value="Verifies that leaving the Stripe card form idle mid-entry until session/PaymentIntent timeout results in a session-expired/error message, no order placed, no charge, and no reuse of the stale PaymentIntent."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="negative"/>
+        </annotations>
+
+        <before>
+            <!-- Log the approved customer in to the storefront -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoginToComplete"/>
+            <seeElement selector="a.logout" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Ensure there is at least one eligible product in the cart -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="amOnCartPage"/>
+        <waitForPageLoad stepKey="waitForCartLoad"/>
+        <seeElement selector="#shopping-cart-table" stepKey="seeCartTable"/>
+
+        <!-- Proceed to checkout -->
+        <click selector="button#top-cart-btn-checkout, button.checkout-methods-items button" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="60"/>
+
+        <!-- Advance through shipping step if displayed -->
+        <waitForElementVisible selector="li.checkout-shipping-method" time="30" stepKey="waitForShippingStep"/>
+        <waitForElementVisible selector="button.button.action.continue.primary" time="30" stepKey="waitForContinueButton"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStepLoad" time="60"/>
+
+        <!-- Select the Stripe payment method -->
+        <waitForElementVisible selector="div.payment-method[data-index*='stripe']" time="30" stepKey="waitForStripeMethod"/>
+        <click selector="div.payment-method[data-index*='stripe'] label" stepKey="selectStripeMethod"/>
+        <waitForPageLoad stepKey="waitForStripeFormRender" time="30"/>
+
+        <!-- Begin entering card details, then abandon mid-entry (simulate switching into the Stripe iframe and typing a partial card number) -->
+        <waitForElementVisible selector="div.stripe-payments-hosted-fields iframe, div[id*='stripe-card-element'] iframe" time="30" stepKey="waitForStripeIframe"/>
+        <switchToIFrame selector="div.stripe-payments-hosted-fields iframe, div[id*='stripe-card-element'] iframe" stepKey="switchToStripeIframe"/>
+        <fillField selector="input[name='cardnumber'], input[name='card_number']" userInput="4242 4242" stepKey="fillPartialCardNumber"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+
+        <!-- Idle to trigger the configured session / PaymentIntent timeout window without any further user interaction -->
+        <wait time="90" stepKey="waitForTimeoutToElapse"/>
+
+        <!-- Attempt to complete the purchase against the now-stale/expired session or PaymentIntent -->
+        <waitForElementVisible selector="button.action.primary.checkout, button.checkout.action.primary" time="15" stepKey="waitForPlaceOrderButton"/>
+        <click selector="button.action.primary.checkout, button.checkout.action.primary" stepKey="clickPlaceOrderAfterTimeout"/>
+        <waitForPageLoad stepKey="waitForPlaceOrderResponse" time="30"/>
+
+        <!-- Assert: the system surfaces a graceful session/timeout error, not a crash and not a silent success -->
+        <seeElement selector="div.message-error, .messages .message.error, div[data-bind*='error']" stepKey="seeGracefulErrorMessage"/>
+
+        <!-- Assert: no order confirmation / success page was reached -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+        <dontSee selector="h1.page-title" userInput="Thank you for your order" stepKey="dontSeeThankYouTitle"/>
+
+        <!-- Assert: the cart/quote still has items, i.e. no ghost order silently consumed it -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="returnToCartAfterFailedTimeout"/>
+        <waitForPageLoad stepKey="waitForCartReload"/>
+        <seeElement selector="#shopping-cart-table tbody tr" stepKey="seeCartStillHasItems"/>
+
+        <!-- Assert the user can restart the payment flow: checkout page is reachable again without corruption -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/" stepKey="reAmOnCheckoutPage"/>
+        <waitForPageLoad stepKey="waitForCheckoutReload" time="60"/>
+        <seeElement selector="div.payment-method[data-index*='stripe']" stepKey="seeStripeMethodAvailableAgain"/>
+    </test>
+</tests>

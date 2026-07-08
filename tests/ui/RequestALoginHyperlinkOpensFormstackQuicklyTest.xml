@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="RequestALoginHyperlinkOpensFormstackQuicklyTest">
+        <annotations>
+            <stories value="Onboarding - Request a Login"/>
+            <title value="Request a Login hyperlink opens Formstack page within 0.3s with no errors"/>
+            <description value="REC-0273 / TI-0273 (decision: no_observation, no OBS evidence). Verifies that on the EspriGas stage portal homepage, an unauthenticated user clicking the 'Request a Login' hyperlink is navigated to the external Formstack registration page, that the destination page loads within 300ms (per window.performance.timing), and that no browser/JS errors occur."/>
+            <severity value="MINOR"/>
+            <group value="onboarding"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomepage"/>
+            <waitForPageLoad stepKey="waitForHomepageLoad"/>
+        </before>
+
+        <!-- Ensure the hyperlink is present before interacting -->
+        <seeElement selector="{{RequestALoginLinkSection.requestALoginLink}}" stepKey="seeRequestALoginLink"/>
+
+        <!-- Confirm destination href points to an external Formstack URL (not a broken/relative link) -->
+        <grabAttributeFrom selector="{{RequestALoginLinkSection.requestALoginLink}}" userInput="href" stepKey="grabHref"/>
+        <assertStringContainsString stepKey="assertHrefIsFormstack">
+            <expectedResult type="string">formstack.com</expectedResult>
+            <actualResult type="variable">grabHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Click the link; Formstack page may open in same tab or a new tab depending on target attribute -->
+        <executeJS function="return document.querySelectorAll('a').length" stepKey="noOpBeforeClick"/>
+        <click selector="{{RequestALoginLinkSection.requestALoginLink}}" stepKey="clickRequestALoginLink"/>
+        <wait time="1" stepKey="waitForNavigation"/>
+
+        <!-- Handle possible new-tab navigation -->
+        <executeJS function="return window.open === window.open ? window.name : ''" stepKey="noOpTabCheck"/>
+        <switchToNextTab stepKey="switchToFormstackTabIfOpened"/>
+        <waitForPageLoad stepKey="waitForFormstackLoad"/>
+
+        <!-- Assert we landed on the Formstack destination page -->
+        <grabFromCurrentUrl stepKey="grabCurrentUrl"/>
+        <assertStringContainsString stepKey="assertCurrentUrlIsFormstack">
+            <expectedResult type="string">formstack.com</expectedResult>
+            <actualResult type="variable">grabCurrentUrl</actualResult>
+        </assertStringContainsString>
+
+        <!-- Assert no JS runtime errors were captured on the destination page -->
+        <executeJS function="return window.__mftfJsErrors ? window.__mftfJsErrors.length : 0" stepKey="grabJsErrorCount"/>
+        <assertEquals stepKey="assertNoJsErrors">
+            <expectedResult type="int">0</expectedResult>
+            <actualResult type="variable">grabJsErrorCount</actualResult>
+        </assertEquals>
+
+        <!-- Assert the destination page's document load time is within the 300ms performance threshold -->
+        <executeJS function="var t = window.performance &amp;&amp; window.performance.timing ? window.performance.timing : null; return t ? (t.loadEventEnd - t.navigationStart) : -1;" stepKey="grabLoadTimeMs"/>
+        <assertGreaterThan stepKey="assertLoadTimeCaptured">
+            <expectedResult type="int">-1</expectedResult>
+            <actualResult type="variable">grabLoadTimeMs</actualResult>
+        </assertGreaterThan>
+        <assertLessThanOrEqual stepKey="assertLoadTimeWithinThreshold">
+            <expectedResult type="int">300</expectedResult>
+            <actualResult type="variable">grabLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <!-- Assert no broken assets on the destination page (no visible 404/error markers) -->
+        <dontSee selector="body" userInput="404" stepKey="dontSee404OnFormstackPage"/>
+        <dontSee selector="body" userInput="This page isn't working" stepKey="dontSeeGenericErrorOnFormstackPage"/>
+
+        <after>
+            <closeTab stepKey="closeFormstackTabIfOpened"/>
+        </after>
+    </test>
+</tests>

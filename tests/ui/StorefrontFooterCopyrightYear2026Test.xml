@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontFooterCopyrightYear2026Test">
+        <annotations>
+            <features value="Navigation"/>
+            <stories value="Copyright Year Update"/>
+            <title value="Storefront footer displays copyright year 2026"/>
+            <description value="REC-0143 / TI-0143 (decision=no_observation, no cited OBS ids): Verifies the EspriGas portal storefront footer renders the updated copyright year 2026 and no longer shows the stale 2025 year, with the footer region rendering without breakage."/>
+            <severity value="MINOR"/>
+            <group value="navigation"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomepage"/>
+            <waitForPageLoad stepKey="waitForHomepageLoad"/>
+        </before>
+
+        <!-- Footer container must be present and render without breakage -->
+        <seeElement selector="{{StorefrontFooterSection.footer}}" stepKey="seeFooterElement"/>
+
+        <!-- Copyright year must read 2026 -->
+        <see selector="{{StorefrontFooterSection.footer}}" userInput="2026" stepKey="seeCopyright2026"/>
+
+        <!-- Stale copyright year must not be present -->
+        <dontSee selector="{{StorefrontFooterSection.footer}}" userInput="2025" stepKey="dontSeeStaleCopyright2025"/>
+
+        <!-- Sanity check: footer text is not empty/broken -->
+        <assertNotEmpty stepKey="assertFooterTextNotEmpty">
+            <actualResult type="variable">grabTextFromFooter</actualResult>
+        </assertNotEmpty>
+
+        <grabTextFrom selector="{{StorefrontFooterSection.footer}}" stepKey="grabTextFromFooter"/>
+    </test>
+</tests>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontGuestHomepageFooterUiAndLinksTest">
+        <annotations>
+            <features value="Navigation"/>
+            <stories value="Footer UI and Links"/>
+            <title value="Verify Footer Section UI and Links for Unlogged Users"/>
+            <description value="Guest lands on EspriGas homepage, scrolls to footer, and verifies brand colors, social icons, and Company/Resources/Help footer links redirect correctly. Covers REC-0076 / TI-0076 (decision: no_observation, no cited OBS ids)."/>
+            <severity value="MINOR"/>
+            <group value="navigation"/>
+            <group value="footer"/>
+            <group value="regression"/>
+        </annotations>
+
+        <!-- Guest session: no login actions performed -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomepage"/>
+        <waitForPageLoad stepKey="waitHomepageLoad"/>
+
+        <!-- Scroll to footer -->
+        <scrollTo selector="footer.page-footer" stepKey="scrollToFooter"/>
+        <waitForElementVisible selector="footer.page-footer" stepKey="waitFooterVisible"/>
+
+        <!-- Top divider line color: EspriGas Action Blue #1061FF = rgb(16, 97, 255) -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('footer.page-footer')).borderTopColor;" stepKey="getDividerColor"/>
+        <assertEquals stepKey="assertDividerColor">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">getDividerColor</actualResult>
+        </assertEquals>
+
+        <!-- Address block color: EspriGas Charcoal #666666 = rgb(102, 102, 102) -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('footer address')).color;" stepKey="getAddressColor"/>
+        <assertEquals stepKey="assertAddressColor">
+            <expectedResult type="string">rgb(102, 102, 102)</expectedResult>
+            <actualResult type="variable">getAddressColor</actualResult>
+        </assertEquals>
+
+        <!-- Address accent (link portion) color: Action Blue #1061FF -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('footer address a')).color;" stepKey="getAddressLinkColor"/>
+        <assertEquals stepKey="assertAddressLinkColor">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">getAddressLinkColor</actualResult>
+        </assertEquals>
+
+        <!-- Social icons visible -->
+        <seeElement selector="footer a.social-linkedin" stepKey="seeLinkedInIcon"/>
+        <seeElement selector="footer a.social-facebook" stepKey="seeFacebookIcon"/>
+
+        <!-- Social icon hover state color: Action Blue #1061FF = rgb(16, 97, 255) -->
+        <executeJS function="var el = document.querySelector('footer a.social-linkedin'); el.classList.add('hover'); return window.getComputedStyle(el).color;" stepKey="getLinkedInHoverColor"/>
+        <assertEquals stepKey="assertLinkedInHoverColor">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">getLinkedInHoverColor</actualResult>
+        </assertEquals>
+
+        <!-- Company section: About -->
+        <grabAttributeFrom selector="footer a[data-footer-link='about']" userInput="href" stepKey="grabAboutHref"/>
+        <assertStringContainsString stepKey="assertAboutHref">
+            <expectedResult type="string">about</expectedResult>
+            <actualResult type="variable">grabAboutHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Company section: Privacy -->
+        <grabAttributeFrom selector="footer a[data-footer-link='privacy']" userInput="href" stepKey="grabPrivacyHref"/>
+        <assertStringContainsString stepKey="assertPrivacyHref">
+            <expectedResult type="string">privacy</expectedResult>
+            <actualResult type="variable">grabPrivacyHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Company section: Sitemap -->
+        <grabAttributeFrom selector="footer a[data-footer-link='sitemap']" userInput="href" stepKey="grabSitemapHref"/>
+        <assertStringContainsString stepKey="assertSitemapHref">
+            <expectedResult type="string">sitemap</expectedResult>
+            <actualResult type="variable">grabSitemapHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Resources section: Espri Resource Center -> exact external URL -->
+        <grabAttributeFrom selector="footer a[data-footer-link='resource-center']" userInput="href" stepKey="grabResourceCenterHref"/>
+        <assertEquals stepKey="assertResourceCenterHref">
+            <expectedResult type="string">https://esprigas.com/resource-center</expectedResult>
+            <actualResult type="variable">grabResourceCenterHref</actualResult>
+        </assertEquals>
+
+        <!-- Resources section: SDS Sheets -->
+        <grabAttributeFrom selector="footer a[data-footer-link='sds-sheets']" userInput="href" stepKey="grabSdsSheetsHref"/>
+        <assertStringContainsString stepKey="assertSdsSheetsHref">
+            <expectedResult type="string">sds</expectedResult>
+            <actualResult type="variable">grabSdsSheetsHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Resources section: Customer Service Request -->
+        <grabAttributeFrom selector="footer a[data-footer-link='customer-service-request']" userInput="href" stepKey="grabCsrHref"/>
+        <assertStringContainsString stepKey="assertCsrHref">
+            <expectedResult type="string">customer-service</expectedResult>
+            <actualResult type="variable">grabCsrHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Help section: CO2 Troubleshooting Guide -->
+        <grabAttributeFrom selector="footer a[data-footer-link='co2-troubleshooting-guide']" userInput="href" stepKey="grabCo2TroubleshootingHref"/>
+        <assertStringContainsString stepKey="assertCo2TroubleshootingHref">
+            <expectedResult type="string">troubleshooting</expectedResult>
+            <actualResult type="variable">grabCo2TroubleshootingHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Help section: CO2 FAQ -->
+        <grabAttributeFrom selector="footer a[data-footer-link='co2-faq']" userInput="href" stepKey="grabCo2FaqHref"/>
+        <assertStringContainsString stepKey="assertCo2FaqHref">
+            <expectedResult type="string">faq</expectedResult>
+            <actualResult type="variable">grabCo2FaqHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Help section: Medical FAQ -->
+        <grabAttributeFrom selector="footer a[data-footer-link='medical-faq']" userInput="href" stepKey="grabMedicalFaqHref"/>
+        <assertStringContainsString stepKey="assertMedicalFaqHref">
+            <expectedResult type="string">medical</expectedResult>
+            <actualResult type="variable">grabMedicalFaqHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Help section: Industrial FAQ -->
+        <grabAttributeFrom selector="footer a[data-footer-link='industrial-faq']" userInput="href" stepKey="grabIndustrialFaqHref"/>
+        <assertStringContainsString stepKey="assertIndustrialFaqHref">
+            <expectedResult type="string">industrial</expectedResult>
+            <actualResult type="variable">grabIndustrialFaqHref</actualResult>
+        </assertStringContainsString>
+
+        <!-- Company/Resources/Help link text renders in Action Blue #1061FF -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('footer a[data-footer-link=\'about\']')).color;" stepKey="getAboutLinkColor"/>
+        <assertEquals stepKey="assertAboutLinkColor">
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+            <actualResult type="variable">getAboutLinkColor</actualResult>
+        </assertEquals>
+    </test>
+</tests>

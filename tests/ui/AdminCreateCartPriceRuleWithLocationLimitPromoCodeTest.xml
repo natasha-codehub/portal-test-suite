@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateCartPriceRuleWithLocationLimitPromoCodeTest">
+        <annotations>
+            <features value="Pricing"/>
+            <stories value="Cart Price Rule Creation"/>
+            <title value="Admin can create a Cart Price Rule with a Specific Coupon Code and a per-location usage limit"/>
+            <description value="REC-0144 / TI-0144 (decision=no_observation, no cited OBS ids): Verifies Admin is able to create a Cart Price Rule with Promo Code LOC_PROMO_2026, targeting NOT LOGGED IN / Wholesale / Retailer customer groups on Main Website, with a 'Uses per Location' limit of 1, and that the rule saves successfully, shows a confirmation message, and appears correctly in the Cart Price Rules grid and on re-open."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0144"/>
+            <group value="pricing"/>
+            <group value="cart_price_rule"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{AdminLoginPage.url}}" stepKey="goToAdminLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#username" userInput="{{_ENV.MAGENTO_ADMIN_USERNAME}}" stepKey="fillAdminUser"/>
+            <fillField selector="#login" userInput="{{_ENV.MAGENTO_ADMIN_PASSWORD}}" stepKey="fillAdminPass"/>
+            <click selector="#send2" stepKey="clickAdminLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+
+        <!-- Navigate to New Cart Price Rule form -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/sales_rule/promo_quote/new" stepKey="goToNewCartPriceRule"/>
+        <waitForPageLoad stepKey="waitForNewRuleForm"/>
+
+        <!-- Rule Information -->
+        <fillField selector="input#rule_name" userInput="Location Based Promo Code Rule" stepKey="fillRuleName"/>
+
+        <!-- Customer Groups: NOT LOGGED IN, Wholesale, Retailer -->
+        <selectOption selector="select#customer_group_ids" userInput="NOT LOGGED IN" stepKey="selectGroupNotLoggedIn"/>
+        <selectOption selector="select#customer_group_ids" userInput="Wholesale" stepKey="selectGroupWholesale"/>
+        <selectOption selector="select#customer_group_ids" userInput="Retailer" stepKey="selectGroupRetailer"/>
+
+        <!-- Coupon: Specific Coupon type + code -->
+        <selectOption selector="select#rule_coupon_type" userInput="Specific Coupon" stepKey="selectSpecificCoupon"/>
+        <waitForPageLoad stepKey="waitForCouponFieldsToAppear"/>
+        <fillField selector="input#rule_coupon_code" userInput="LOC_PROMO_2026" stepKey="fillCouponCode"/>
+
+        <!-- Active -->
+        <selectOption selector="select#rule_is_active" userInput="Yes" stepKey="selectActiveYes"/>
+
+        <!-- Websites: Main Website -->
+        <selectOption selector="select#website_ids" userInput="Main Website" stepKey="selectMainWebsite"/>
+
+        <!-- Dates -->
+        <fillField selector="input#rule_from_date" userInput="6/30/2026" stepKey="fillFromDate"/>
+        <fillField selector="input#rule_to_date" userInput="12/31/2026" stepKey="fillToDate"/>
+
+        <!-- Custom per-location usage limit field -->
+        <fillField selector="input[name='uses_per_location']" userInput="1" stepKey="fillUsesPerLocation"/>
+
+        <!-- Expand Actions tab and set a discount type/value so the rule is a valid, saveable promo -->
+        <click selector="div[data-index='actions'] div.title" stepKey="openActionsTab"/>
+        <waitForPageLoad stepKey="waitForActionsTab"/>
+        <selectOption selector="select#simple_action" userInput="Percent of product price discount" stepKey="selectDiscountType"/>
+        <fillField selector="input#discount_amount" userInput="10" stepKey="fillDiscountValue"/>
+
+        <!-- Save the rule -->
+        <scrollToTopOfPage stepKey="scrollUpBeforeSave"/>
+        <click selector="#save-split-button-save" stepKey="clickSaveRule"/>
+        <waitForPageLoad stepKey="waitForSaveToComplete"/>
+
+        <!-- Assert success confirmation message -->
+        <see selector=".message-success" userInput="You saved the rule." stepKey="seeSuccessMessage"/>
+
+        <!-- Assert the rule now appears in the Cart Price Rules grid with its coupon code -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/sales_rule/promo_quote/" stepKey="goToCartPriceRulesGrid"/>
+        <waitForPageLoad stepKey="waitForGridLoad"/>
+        <fillField selector="input[data-ui-id='rule-search-input'], input.admin__control-text[name='fulltext']" userInput="Location Based Promo Code Rule" stepKey="searchForRuleInGrid"/>
+        <click selector="button.action-default.search" stepKey="clickSearchGrid"/>
+        <waitForPageLoad stepKey="waitForGridSearchResults"/>
+        <see selector="table.data-grid tbody tr:nth-of-type(1)" userInput="Location Based Promo Code Rule" stepKey="seeRuleNameInGrid"/>
+        <see selector="table.data-grid tbody tr:nth-of-type(1)" userInput="LOC_PROMO_2026" stepKey="seeCouponCodeInGrid"/>
+
+        <!-- Re-open the saved rule and confirm persisted values -->
+        <click selector="table.data-grid tbody tr:nth-of-type(1) td.col-name a" stepKey="reopenSavedRule"/>
+        <waitForPageLoad stepKey="waitForRuleEditPage"/>
+        <seeInField selector="input#rule_coupon_code" userInput="LOC_PROMO_2026" stepKey="seeCouponCodePersisted"/>
+        <seeInField selector="input[name='uses_per_location']" userInput="1" stepKey="seeUsesPerLocationPersisted"/>
+        <seeOptionIsSelected selector="select#rule_is_active" userInput="Yes" stepKey="seeRuleActive"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/admin/auth/logout/" stepKey="adminLogout"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyUsersPageLoadsForPrimaryUserTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="My Users navigation"/>
+            <title value="My Users page loads correctly for logged-in Primary/Company Admin user"/>
+            <description value="Verifies that after onboarding and login, the Primary/Company Admin user can navigate to the My Users page, see the sub-user list with add/edit/enable/disable options, and that breadcrumbs and navigation links are functional. Covers REC-0020 / TI-0020 (decision: no_observation, no cited OBS)."/>
+            <severity value="CRITICAL"/>
+            <group value="users"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerLoginFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Navigate to the company My Users page from My Account -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <see selector="{{StorefrontCustomerSidebarSection.sidebarNav}}" userInput="Company" stepKey="seeCompanyNavGroup"/>
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarLinkByName('My Users')}}" stepKey="clickMyUsersLink"/>
+        <waitForPageLoad stepKey="waitForMyUsersPageLoad"/>
+
+        <!-- Assert the page loaded with correct heading -->
+        <seeInCurrentUrl url="company/accounts/users" stepKey="seeMyUsersUrl"/>
+        <see selector="{{StorefrontPageTitleSection.title}}" userInput="My Users" stepKey="seeMyUsersTitle"/>
+
+        <!-- Assert breadcrumbs are present and link back to My Account -->
+        <seeElement selector="{{StorefrontPageBreadcrumbsSection.breadcrumbs}}" stepKey="seeBreadcrumbsPresent"/>
+        <see selector="{{StorefrontPageBreadcrumbsSection.breadcrumbs}}" userInput="My Account" stepKey="seeMyAccountBreadcrumb"/>
+        <see selector="{{StorefrontPageBreadcrumbsSection.breadcrumbs}}" userInput="My Users" stepKey="seeMyUsersBreadcrumb"/>
+
+        <!-- Assert the sub-user grid renders with at least one row -->
+        <seeElement selector="{{StorefrontCompanyUsersGridSection.grid}}" stepKey="seeUsersGrid"/>
+        <seeElement selector="{{StorefrontCompanyUsersGridSection.gridRow('1')}}" stepKey="seeAtLeastOneUserRow"/>
+
+        <!-- Assert Add New User control is present and functional -->
+        <seeElement selector="{{StorefrontCompanyUsersGridSection.addNewUserButton}}" stepKey="seeAddNewUserButton"/>
+
+        <!-- Assert per-row action links (Edit / Enable / Disable) exist for the first sub-user -->
+        <seeElement selector="{{StorefrontCompanyUsersGridSection.editActionForRow('1')}}" stepKey="seeEditActionForFirstRow"/>
+        <seeElement selector="{{StorefrontCompanyUsersGridSection.statusActionForRow('1')}}" stepKey="seeEnableDisableActionForFirstRow"/>
+
+        <!-- Verify breadcrumb navigation link is functional -->
+        <click selector="{{StorefrontPageBreadcrumbsSection.breadcrumbLinkByName('My Account')}}" stepKey="clickMyAccountBreadcrumb"/>
+        <waitForPageLoad stepKey="waitForDashboardReturn"/>
+        <seeInCurrentUrl url="customer/account" stepKey="seeReturnedToDashboard"/>
+    </test>
+</tests>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CcciSureServeServiceOptionSelectionTest">
+        <annotations>
+            <stories value="Modify Service Options for Coca Cola Consolidated Affiliate"/>
+            <title value="CCCI SureServe and CO2 Pay-As-You-Go service option selection, link/tooltip behavior, and API code mapping"/>
+            <description value="REC-0269 / TI-0269 / decision=no_observation / OBS=none. Verifies SureServe rendering, program-details hyperlink new-tab behavior, tooltip text, CO2 Pay-As-You-Go price profile link, back-navigation, and that selecting each option sends the correct service option code (COKMEMSSSM for SureServe, CCCINONMEM for CO2 Pay-As-You-Go)."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="ccci"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitLogin"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPass"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitLogout"/>
+        </after>
+
+        <!-- Navigate to the Service Option Selection screen for the CCCI affiliate account -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}account-services/service-option/select" stepKey="goToServiceOptionScreen"/>
+        <waitForPageLoad stepKey="waitServiceOptionScreen"/>
+        <seeElement selector=".service-option-selection" stepKey="seeSelectionScreen"/>
+
+        <!-- SureServe option renders correctly for CCCI customers -->
+        <seeElement selector="[data-option-code='sureserve']" stepKey="seeSureServeOption"/>
+        <see selector="[data-option-code='sureserve']" userInput="SureServe" stepKey="seeSureServeLabel"/>
+
+        <!-- SureServe hyperlink opens program details page in a new tab with HTML content -->
+        <click selector="[data-option-code='sureserve'] .sureserve-program-details-link" stepKey="clickSureServeLink"/>
+        <switchToNextTab stepKey="switchToProgramDetailsTab"/>
+        <waitForPageLoad stepKey="waitProgramDetailsPage"/>
+        <seeElement selector="body" stepKey="seeProgramDetailsBody"/>
+        <see selector="body" userInput="SureServe" stepKey="seeProgramDetailsContent"/>
+        <closeTab stepKey="closeProgramDetailsTab"/>
+        <switchToPreviousTab stepKey="switchBackToMainTab"/>
+        <waitForPageLoad stepKey="waitBackOnMainTab"/>
+
+        <!-- Tooltip content -->
+        <click selector="[data-option-code='sureserve'] .tooltip-trigger" stepKey="clickTooltipTrigger"/>
+        <waitForElementVisible selector="[data-option-code='sureserve'] .tooltip-content" stepKey="waitTooltipVisible"/>
+        <see selector="[data-option-code='sureserve'] .tooltip-content" userInput="Your monthly rental invoice is based on the number of cylinders you currently have." stepKey="seeTooltipText"/>
+
+        <!-- Bottom-of-page link navigates to CCCI CO2 Pay-As-You-Go price profile page -->
+        <click selector=".co2-payg-price-profile-link" stepKey="clickCo2PricingLink"/>
+        <waitForPageLoad stepKey="waitCo2PricingPage"/>
+        <seeInCurrentUrl url="co2-pay-as-you-go" stepKey="seeCo2PricingUrl"/>
+        <see selector="body" userInput="CO2 Pay-As-You-Go" stepKey="seeCo2PricingContent"/>
+
+        <!-- Clear navigation back to the Subscription/Service Option selection screen -->
+        <moveBack stepKey="navigateBackFromPricingPage"/>
+        <waitForPageLoad stepKey="waitBackOnSelectionScreen"/>
+        <seeElement selector=".service-option-selection" stepKey="seeSelectionScreenAgain"/>
+
+        <!-- Selecting SureServe and proceeding sends code COKMEMSSSM -->
+        <click selector="[data-option-code='sureserve'] input[type='radio']" stepKey="selectSureServeOption"/>
+        <click selector=".service-option-proceed-button" stepKey="proceedWithSureServe"/>
+        <waitForPageLoad stepKey="waitAfterSureServeProceed"/>
+        <seeElement selector="[data-submitted-service-code='COKMEMSSSM']" stepKey="seeSureServeCodeConfirmation"/>
+
+        <!-- Navigate back and select CO2 Pay-As-You-Go, proceeding sends code CCCINONMEM -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}account-services/service-option/select" stepKey="returnToSelectionScreen"/>
+        <waitForPageLoad stepKey="waitReturnToSelectionScreen"/>
+        <click selector="[data-option-code='co2-payg'] input[type='radio']" stepKey="selectCo2PaygOption"/>
+        <click selector=".service-option-proceed-button" stepKey="proceedWithCo2Payg"/>
+        <waitForPageLoad stepKey="waitAfterCo2PaygProceed"/>
+        <seeElement selector="[data-submitted-service-code='CCCINONMEM']" stepKey="seeCo2PaygCodeConfirmation"/>
+    </test>
+</tests>

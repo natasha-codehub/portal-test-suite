@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPoRequiredLocationOverridesParentFallbackTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Purchase Order Requirement Validation"/>
+            <title value="Location-level PO Required=Yes overrides Parent-level PO Required=No on blank PO submission"/>
+            <description value="REC-0246 / TI-0246 (decision=no_observation): With parent-level PO Required=No and location-level PO Required=Yes (preconditions assumed pre-configured on the test account/location per TI-0246), leaving the Purchase Order field blank at checkout must block submission and display 'Purchase Order is mandatory.'."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0246"/>
+            <group value="checkout"/>
+            <group value="po_validation"/>
+        </annotations>
+
+        <before>
+            <!-- Log in as the primary test customer/user whose account location has PO Required = Yes -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navToSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignedIn"/>
+        </before>
+
+        <!-- Add a product to cart so checkout has content -->
+        <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goHome"/>
+        <waitForPageLoad stepKey="waitHome"/>
+
+        <!-- Go straight to the checkout page for the current logged-in user's location -->
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckout" time="30"/>
+
+        <!-- Ensure shipping step is passed / proceed to the step containing the PO field and payment/submit action -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.checkoutStepTitle}}" stepKey="waitPaymentStep" time="60"/>
+
+        <!-- Leave the Purchase Order field blank explicitly (clear any pre-filled value) -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitPoField" time="30"/>
+        <clearField selector="input[name='po_number']" stepKey="clearPoField"/>
+
+        <!-- Attempt to place the order with PO blank -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrderButton}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrderButton}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt" time="30"/>
+
+        <!-- Assert submission was blocked: exact mandatory PO error text is displayed -->
+        <see selector="body" userInput="Purchase Order is mandatory." stepKey="seePoMandatoryError"/>
+
+        <!-- Assert order was NOT placed: still on checkout page, not on success page -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeSuccessUrl"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Your order number is" stepKey="dontSeeOrderConfirmation"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitLogout"/>
+        </after>
+    </test>
+</tests>

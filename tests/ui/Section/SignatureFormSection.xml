@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="SignatureFormSection">
+        <!-- BEST-EFFORT: no signature-related markup found in provided Venture7/CustomOsc or Mageplaza/Osc source files. Selectors follow common Magento/MFTF naming conventions for a signature capture form and MUST be verified against the real onboarding tabs template/DOM. -->
+        <element name="formContainer" type="block" selector="#signature-form-container"/>
+        <element name="nameField" type="input" selector="input[name='signature_name']"/>
+        <element name="signaturePad" type="block" selector="#signature-pad canvas"/>
+        <element name="submitButton" type="button" selector="#signature-form-container button.action.submit"/>
+    </section>
+</sections>

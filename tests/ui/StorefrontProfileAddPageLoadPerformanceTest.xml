@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontProfileAddPageLoadPerformanceTest">
+        <annotations>
+            <features value="Profile"/>
+            <stories value="Profile page performance"/>
+            <title value="Adding to my Profile page loads within 1.86 seconds"/>
+            <description value="REC-0298 / TI-0298 (decision=no_observation, no cited OBS ids - no matching production observations found for this performance benchmark). Verifies that an onboarded customer navigating to the 'Adding to my Profile' page experiences a full page load of no more than 1.86 seconds, per the Magento 2.4.6-p9 Compatibility &amp; Performance benchmark."/>
+            <severity value="MINOR"/>
+            <group value="profile"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navigateToSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+        </before>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Log in as the onboarded customer -->
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <see selector="{{StorefrontCustomerSidebarSection.sidebarBlock}}" userInput="Account Information" stepKey="assertLoggedIn"/>
+
+        <!-- Navigate to the 'Adding to my Profile' page -->
+        <click selector="//a[contains(normalize-space(text()), 'Add to my Profile') or contains(normalize-space(text()), 'Adding to my Profile')]" stepKey="clickAddToMyProfileLink"/>
+        <waitForPageLoad stepKey="waitForProfilePageLoad"/>
+
+        <!-- Measure page load time via the browser Navigation Timing API -->
+        <executeJS function="return window.performance.timing.loadEventEnd - window.performance.timing.navigationStart;" stepKey="measureProfilePageLoadTimeMs"/>
+
+        <assertLessThanOrEqual stepKey="assertLoadTimeWithinBenchmark">
+            <actualResult type="variable">measureProfilePageLoadTimeMs</actualResult>
+            <expectedResult type="const">1860</expectedResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

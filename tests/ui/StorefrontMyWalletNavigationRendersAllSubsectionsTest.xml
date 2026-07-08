@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyWalletNavigationRendersAllSubsectionsTest">
+        <annotations>
+            <stories value="My Wallet Navigation"/>
+            <title value="My Wallet page loads and all sub-sections render without errors (REC-0022 / TI-0022)"/>
+            <description value="Verifies that a logged in, onboarded Primary user can navigate to the My Wallet section of the portal and that wallet balance, transaction history, and top-up sub-sections load and render correctly with no error messaging. Reconciliation: REC-0022, Intent: TI-0022, decision: no_observation, cited OBS: none (all cited wallet ERROR observations were Stripe top-up payment declines, unrelated to page rendering/navigation)."/>
+            <severity value="MAJOR"/>
+            <group value="wallet"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+            <seeElement selector=".page-title" stepKey="seeAccountLoaded"/>
+        </before>
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Navigate to My Wallet from the customer account navigation menu -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="noErrorOnDashboard"/>
+
+        <seeElement selector="{{StorefrontCustomerSidebarSection.walletLink}}" stepKey="seeWalletLinkInNav"/>
+        <click selector="{{StorefrontCustomerSidebarSection.walletLink}}" stepKey="clickWalletLink"/>
+        <waitForPageLoad stepKey="waitForWalletPageLoad"/>
+
+        <!-- My Wallet page loads successfully -->
+        <see selector=".page-title" userInput="My Wallet" stepKey="seeWalletPageTitle"/>
+        <dontSeeElement selector=".message-error" stepKey="noErrorOnWalletPage"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeGenericErrorText"/>
+
+        <!-- Wallet balance sub-section renders -->
+        <seeElement selector=".wallet-balance, [data-role='wallet-balance']" stepKey="seeWalletBalanceSection"/>
+
+        <!-- Transaction history sub-section renders -->
+        <seeElement selector=".wallet-transaction-history, [data-role='wallet-transaction-history']" stepKey="seeTransactionHistorySection"/>
+
+        <!-- Top-up options sub-section renders -->
+        <seeElement selector=".wallet-topup, [data-role='wallet-topup']" stepKey="seeTopUpSection"/>
+
+        <!-- Navigate into the Transaction History sub-view and confirm it renders cleanly -->
+        <click selector=".wallet-transaction-history a, .wallet-transaction-history button, [data-role='wallet-transaction-history'] a" stepKey="clickIntoTransactionHistory"/>
+        <waitForPageLoad stepKey="waitForTransactionHistoryLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="noErrorOnTransactionHistoryView"/>
+        <seeElement selector="table.wallet-transactions, .wallet-transaction-history table" stepKey="seeTransactionHistoryTable"/>
+
+        <!-- Navigate back to the main wallet view and confirm clean re-render -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="backToDashboard"/>
+        <waitForPageLoad stepKey="waitForBackToDashboard"/>
+        <click selector="{{StorefrontCustomerSidebarSection.walletLink}}" stepKey="clickWalletLinkAgain"/>
+        <waitForPageLoad stepKey="waitForWalletReload"/>
+        <dontSeeElement selector=".message-error" stepKey="noErrorOnWalletReload"/>
+        <seeElement selector=".wallet-balance, [data-role='wallet-balance']" stepKey="seeWalletBalanceSectionAgain"/>
+    </test>
+</tests>

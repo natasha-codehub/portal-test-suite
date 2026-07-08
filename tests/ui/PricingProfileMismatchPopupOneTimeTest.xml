@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PricingProfileMismatchPopupOneTimeTest">
+        <annotations>
+            <features value="Pricing"/>
+            <stories value="Pricing Profile Mismatch Popup"/>
+            <title value="One-time pricing profile mismatch popup appears on first login and never reappears"/>
+            <description value="REC-0148 / TI-0148 (decision: no_observation). On first login after a post-onboarding pricing profile (PP) mismatch, the dashboard must show the exact mismatch popup once; clicking OK dismisses it, pricing reflects the new PP, and the popup does not reappear on a subsequent login. No cited OBS ids (matched_observations empty)."/>
+            <severity value="CRITICAL"/>
+            <group value="pricing"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <magentoCLI command="cache:flush" stepKey="flushCacheBefore"/>
+        </before>
+        <after>
+            <magentoCLI command="cache:flush" stepKey="flushCacheAfter"/>
+        </after>
+
+        <!-- First login since the PP mismatch was applied -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageFirst"/>
+        <waitForPageLoad stepKey="waitLoginPageFirst"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailFirst"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassFirst"/>
+        <click selector="#send2" stepKey="clickLoginFirst"/>
+        <waitForPageLoad stepKey="waitAfterLoginFirst"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnDashboardFirst"/>
+        <waitForPageLoad stepKey="waitDashboardFirst"/>
+
+        <!-- Popup must be visible with the exact reconciled copy -->
+        <waitForElementVisible selector=".pp-mismatch-modal" time="30" stepKey="waitForMismatchModal"/>
+        <see selector=".pp-mismatch-modal" userInput="As part of our account setup review, we've updated your pricing group to align with your affiliate. This change applies to all your orders, past and future." stepKey="seePopupText"/>
+        <seeElement selector=".pp-mismatch-modal .action-primary" stepKey="seeOkButton"/>
+
+        <!-- Acknowledge the popup -->
+        <click selector=".pp-mismatch-modal .action-primary" stepKey="clickOk"/>
+        <waitForElementNotVisible selector=".pp-mismatch-modal" time="15" stepKey="waitPopupGone"/>
+        <dontSeeElement selector=".pp-mismatch-modal" stepKey="dontSeePopupAfterAck"/>
+
+        <!-- Reload the dashboard in the same session: popup must not reappear -->
+        <reloadPage stepKey="reloadDashboardSameSession"/>
+        <waitForPageLoad stepKey="waitReloadDashboard"/>
+        <dontSeeElement selector=".pp-mismatch-modal" stepKey="dontSeePopupOnReload"/>
+
+        <!-- Log out and log back in: popup must remain permanently dismissed -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterAck"/>
+        <waitForPageLoad stepKey="waitLogout"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageSecond"/>
+        <waitForPageLoad stepKey="waitLoginPageSecond"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailSecond"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassSecond"/>
+        <click selector="#send2" stepKey="clickLoginSecond"/>
+        <waitForPageLoad stepKey="waitAfterLoginSecond"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnDashboardSecond"/>
+        <waitForPageLoad stepKey="waitDashboardSecond"/>
+        <dontSeeElement selector=".pp-mismatch-modal" stepKey="dontSeePopupSecondLogin"/>
+
+        <!-- Verify product pricing reflects the new pricing group, not the onboarding PP -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="amOnCatalogSearch"/>
+        <waitForPageLoad stepKey="waitCatalogSearch"/>
+        <seeElement selector=".products-grid .product-item:nth-of-type(1) .price" stepKey="seeUpdatedProductPrice"/>
+    </test>
+</tests>

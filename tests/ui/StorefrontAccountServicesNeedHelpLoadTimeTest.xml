@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAccountServicesNeedHelpLoadTimeTest">
+        <annotations>
+            <stories value="Account Services - Need Help"/>
+            <title value="Need Help section loads within 4 seconds"/>
+            <description value="REC-0305 / TI-0305 (decision=no_observation, no cited OBS ids): Verifies that a co2 onboarded customer can navigate to the Need Help section within Account Services and that it fully loads within a 4-second threshold on Magento 2.4.6-p9."/>
+            <severity value="MINOR"/>
+            <group value="account_services"/>
+            <group value="performance"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCo2Customer">
+                <argument name="Customer" value="$$createCo2Customer$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <!--
+            NOTE: This customer entity must be an onboarded co2 customer fixture (e.g. Co2OnboardedCustomer) configured
+            in the test's data pool; referenced here via $$createCo2Customer$$ created in the suite's <before> block
+            of the enclosing test group, per repository conventions for co2-onboarded fixtures.
+        -->
+
+        <amOnPage url="{{StorefrontCustomerAccountPage.url}}" stepKey="goToCustomerAccount"/>
+        <waitForPageLoad stepKey="waitForAccountDashboard"/>
+
+        <seeElement selector="{{StorefrontCustomerSidebarSection.accountServicesLink}}" stepKey="seeAccountServicesNav"/>
+        <click selector="{{StorefrontCustomerSidebarSection.accountServicesLink}}" stepKey="clickAccountServices"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+
+        <seeElement selector="{{StorefrontAccountServicesSection.needHelpLink}}" stepKey="seeNeedHelpLink"/>
+
+        <!-- Capture a start timestamp client-side immediately before triggering navigation to Need Help -->
+        <executeJS function="window.__needHelpStart = performance.now();" stepKey="captureStartTime"/>
+
+        <click selector="{{StorefrontAccountServicesSection.needHelpLink}}" stepKey="clickNeedHelp"/>
+        <waitForPageLoad time="4" stepKey="waitForNeedHelpSection"/>
+
+        <seeElement selector="{{StorefrontAccountServicesSection.needHelpContent}}" stepKey="seeNeedHelpContentVisible"/>
+
+        <!-- Capture end timestamp and compute elapsed ms; grab the value into a variable for assertion -->
+        <executeJS function="return Math.round(performance.now() - window.__needHelpStart);" stepKey="getElapsedMs"/>
+
+        <assertLessThanOrEqual stepKey="assertLoadTimeUnder4Seconds">
+            <actualResult type="variable">getElapsedMs</actualResult>
+            <expectedResult type="int">4000</expectedResult>
+        </assertLessThanOrEqual>
+
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorMessage"/>
+    </test>
+</tests>

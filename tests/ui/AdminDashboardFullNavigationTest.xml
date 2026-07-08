@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0025
+  intent_id: TI-0025
+  decision: no_observation
+  cited OBS: none (matched_observations empty)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDashboardFullNavigationTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Admin login and full dashboard navigation"/>
+            <title value="Admin logs in and navigates User Management, Orders, Invoices, Catalog"/>
+            <description value="Verifies that an Admin user authenticates successfully, lands on the Admin dashboard, and that User Management, Orders, Invoices, and Catalog menus are visible, accessible, and render without permission errors or blank screens. Covers REC-0025 / TI-0025."/>
+            <severity value="CRITICAL"/>
+            <group value="login"/>
+            <group value="admin_dashboard"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{AdminLoginPage.url}}" stepKey="amOnAdminLoginPage"/>
+            <waitForPageLoad stepKey="waitForAdminLoginPageLoad"/>
+        </before>
+
+        <!-- Step 1: Login with valid Admin credentials -->
+        <fillField selector="{{AdminLoginFormSection.username}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillAdminUsername"/>
+        <fillField selector="{{AdminLoginFormSection.password}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillAdminPassword"/>
+        <click selector="{{AdminLoginFormSection.signInButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Step 2: Assert landing on Admin dashboard -->
+        <seeElement selector="{{AdminMenuSection.dashboard}}" stepKey="seeDashboardMenuItem"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="Dashboard" stepKey="seeDashboardTitle"/>
+        <dontSeeElement selector="{{AdminMessagesSection.errorMessage}}" stepKey="noErrorOnDashboard"/>
+
+        <!-- Step 3: Navigate to User Management (System > All Users) and verify render -->
+        <amOnPage url="{{AdminUserIndexPage.url}}" stepKey="goToUserManagement"/>
+        <waitForPageLoad stepKey="waitForUserGridLoad"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="All Users" stepKey="seeUserManagementTitle"/>
+        <seeElement selector="{{AdminUserGridSection.userGrid}}" stepKey="seeUserGridRendered"/>
+        <dontSee userInput="Area unavailable" stepKey="noBlankScreenOnUsers"/>
+        <dontSeeElement selector="{{AdminMessagesSection.errorMessage}}" stepKey="noErrorOnUsers"/>
+
+        <!-- Step 4: Navigate to Orders and verify render -->
+        <amOnPage url="{{AdminOrdersPage.url}}" stepKey="goToOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersGridLoad"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="Orders" stepKey="seeOrdersTitle"/>
+        <seeElement selector="{{AdminOrdersGridSection.dataGrid}}" stepKey="seeOrdersGridRendered"/>
+        <dontSeeElement selector="{{AdminMessagesSection.errorMessage}}" stepKey="noErrorOnOrders"/>
+
+        <!-- Step 5: Navigate to Invoices and verify render -->
+        <amOnPage url="{{AdminInvoicesPage.url}}" stepKey="goToInvoices"/>
+        <waitForPageLoad stepKey="waitForInvoicesGridLoad"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="Invoices" stepKey="seeInvoicesTitle"/>
+        <seeElement selector="{{AdminInvoicesGridSection.dataGrid}}" stepKey="seeInvoicesGridRendered"/>
+        <dontSeeElement selector="{{AdminMessagesSection.errorMessage}}" stepKey="noErrorOnInvoices"/>
+
+        <!-- Step 6: Navigate to Catalog > Products and verify render -->
+        <amOnPage url="{{AdminProductIndexPage.url}}" stepKey="goToCatalog"/>
+        <waitForPageLoad stepKey="waitForCatalogGridLoad"/>
+        <see selector="{{AdminHeaderSection.pageTitle}}" userInput="Products" stepKey="seeCatalogTitle"/>
+        <seeElement selector="{{AdminProductGridSection.grid}}" stepKey="seeCatalogGridRendered"/>
+        <dontSeeElement selector="{{AdminMessagesSection.errorMessage}}" stepKey="noErrorOnCatalog"/>
+
+        <after>
+            <amOnPage url="{{AdminLogoutPage.url}}" stepKey="logoutAdmin"/>
+        </after>
+    </test>
+</tests>

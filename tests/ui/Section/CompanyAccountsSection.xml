@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="CompanyAccountsSection">
+        <!-- NOT GROUNDED: no storefront company-edit template was supplied; best-effort id based on
+             common Magento/Amasty company-account edit form naming conventions -->
+        <element name="companyEditForm" type="block" selector="#company-edit-form"/>
+        <!-- NOT GROUNDED: no storefront company-structure template was supplied; best-effort class
+             following Amasty '.amcompany-*' / Magento '.block-company-*' naming patterns -->
+        <element name="companyStructureContainer" type="block" selector=".block-company-structure, #company-structure-container"/>
+        <!-- NOT GROUNDED: real markup not shown; admin form (amcompany_company_form.xml) defines a
+             button named 'delete' (Amasty\CompanyAccount\Block\Adminhtml\Edit\DeleteButton) which
+             Magento typically renders with id/class matching the button name -->
+        <element name="deleteCompanyButton" type="button" selector="#delete, .action-delete"/>
+        <!-- NOT GROUNDED: no reference to a structure-edit control found anywhere in supplied
+             sources; best-effort selector by semantic name -->
+        <element name="editCompanyStructureButton" type="button" selector="#edit-company-structure, .action.edit-structure"/>
+    </section>
+</sections>

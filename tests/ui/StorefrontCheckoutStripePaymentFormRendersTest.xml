@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutStripePaymentFormRendersTest">
+        <annotations>
+            <stories value="Checkout Payment Step"/>
+            <title value="Stripe payment form renders completely on checkout without JS errors or fallback"/>
+            <description value="REC-0170 / TI-0170 (decision=no_observation): verifies the Stripe payment iFrame renders with card number, expiry, and CVC fields on the checkout payment step, with no fallback to an alternative payment method and no visible JS-error banner. No cited OBS ids apply (matched_observations=[]); this guards the currently-passing behavior."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="payment"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="amOnProductPage">
+            <arguments>
+                <argument name="url" value="$$createProduct.custom_attributes[url_key]$$"/>
+            </arguments>
+        </amOnPage>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
+
+        <!-- Proceed through shipping step if it is the active step -->
+        <conditionalClick selector="{{CheckoutShippingSection.next}}" dependentSelector="{{CheckoutShippingSection.next}}" visible="true" stepKey="clickNextIfShippingVisible"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="30"/>
+
+        <!-- Payment step should be showing, and Stripe should be a selectable method -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.checksRadioOption('stripe_payments')}}" time="30" stepKey="waitForStripeRadio"/>
+        <click selector="{{CheckoutPaymentSection.checksRadioOption('stripe_payments')}}" stepKey="selectStripePaymentMethod"/>
+        <waitForPageLoad stepKey="waitAfterSelectingStripe"/>
+
+        <!-- The Stripe Elements card container and its iFrame must be present -->
+        <waitForElementVisible selector="#stripe-payments-card-element" time="30" stepKey="waitForStripeCardContainer"/>
+        <waitForElementVisible selector="#stripe-payments-card-element iframe" time="30" stepKey="waitForStripeIframe"/>
+        <seeElement selector="#stripe-payments-card-element iframe" stepKey="seeStripeIframeRendered"/>
+
+        <!-- No fallback: the checkout must not have silently switched to another payment method after selecting Stripe -->
+        <dontSeeElement selector="{{CheckoutPaymentSection.checksRadioOptionChecked('checkmo')}}" stepKey="dontSeeFallbackToCheckMo"/>
+        <dontSeeElement selector="{{CheckoutPaymentSection.checksRadioOptionChecked('banktransfer')}}" stepKey="dontSeeFallbackToBankTransfer"/>
+
+        <!-- No broken UI / JS error surfaced in place of the payment form -->
+        <dontSee selector="#payment" userInput="Unable to initialize payment" stepKey="dontSeeInitErrorText"/>
+        <dontSee selector="#payment" userInput="An error occurred" stepKey="dontSeeGenericErrorText"/>
+        <dontSeeElement selector="#payment .message-error" stepKey="dontSeeErrorMessageBlock"/>
+
+        <!-- Verify the Stripe iFrame content itself exposes the card fields (number/expiry/cvc) -->
+        <switchToIFrame selector="#stripe-payments-card-element iframe" stepKey="switchToStripeIframe"/>
+        <waitForElementVisible selector="input[name='cardnumber']" time="15" stepKey="seeCardNumberField"/>
+        <waitForElementVisible selector="input[name='exp-date']" time="15" stepKey="seeExpiryField"/>
+        <waitForElementVisible selector="input[name='cvc']" time="15" stepKey="seeCvcField"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+    </test>
+</tests>

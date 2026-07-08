@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/sectionSchema.xsd">
+    <section name="StaticTextSectionSection">
+        <!-- BEST-EFFORT: no matching homepage static-text markup found in provided Mageplaza_Osc/Venture7_CustomOsc sources. Verify against live DOM. -->
+        <element name="container" type="block" selector=".static-text-section"/>
+        <element name="heading" type="text" selector=".static-text-section h2"/>
+        <element name="paragraph" type="text" selector=".static-text-section p"/>
+    </section>
+</sections>

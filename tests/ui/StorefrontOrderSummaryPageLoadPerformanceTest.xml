@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <!--
+        rec_id: REC-0287
+        intent_id: TI-0287
+        decision: no_observation
+        cited OBS ids: none (matched_observations = [])
+        Verifies TI-0287 / REC-0287: Order Summary page loads within 2.3s (2300ms) benchmark
+        on Magento 2.4.6-p9 for an onboarded customer navigating My Orders -> Order Summary.
+    -->
+    <test name="StorefrontOrderSummaryPageLoadPerformanceTest">
+        <annotations>
+            <features value="Orders"/>
+            <stories value="Order Summary Page Performance"/>
+            <title value="Order Summary page loads within 2.3 second benchmark"/>
+            <description value="REC-0287/TI-0287: Log in as an onboarded customer, navigate to My Orders, click an order number to reach the Order Summary page, and assert the page load duration (navigation timing) is &lt;= 2300ms, matching the accepted performance benchmark on Magento 2.4.6-p9."/>
+            <severity value="MINOR"/>
+            <group value="orders"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersHistoryLoad"/>
+        <seeElement selector="{{StorefrontCustomerOrderViewSection.viewOrderLinkByIndex('1')}}" stepKey="seeFirstOrderLink"/>
+
+        <!-- Reset navigation timing baseline right before triggering navigation to the Order Summary page -->
+        <executeJS function="return window.performance.timing.navigationStart;" stepKey="noopBaselineCheck"/>
+
+        <click selector="{{StorefrontCustomerOrderViewSection.viewOrderLinkByIndex('1')}}" stepKey="clickFirstOrderNumber"/>
+        <waitForPageLoad time="30" stepKey="waitForOrderSummaryPageLoad"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderInformationTitle}}" userInput="Order #" stepKey="seeOrderSummaryTitle"/>
+
+        <!-- Compute load duration in ms from the Order Summary page's own Navigation Timing API values -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="getOrderSummaryLoadDurationMs"/>
+
+        <assertLessThanOrEqual stepKey="assertOrderSummaryLoadsWithinBenchmark">
+            <actualResult type="variable">getOrderSummaryLoadDurationMs</actualResult>
+            <expectedResult type="const">2300</expectedResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

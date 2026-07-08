@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPoRequiredValidationBlocksOrderTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Format Validation - Location Level"/>
+            <title value="Blank PO field on PO-Required location blocks order submission"/>
+            <description value="REC-0239 / TI-0239 (decision=no_observation): Leaving the PO field blank on a location with PO Required=Yes must display 'Purchase Order is mandatory for this location.' and block order submission; no order is created."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="po_validation"/>
+        </annotations>
+        <before>
+            <magentoCLI command="config:show web/secure/base_url" stepKey="noop"/>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitLogin"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterSignIn"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitLogout"/>
+        </after>
+
+        <!-- Navigate to checkout with an item already in cart for the PO-Required location -->
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad" time="30"/>
+
+        <!-- Proceed to the shipping/payment step where PO field is rendered for this B2B location -->
+        <waitForElementVisible selector="#purchase-order-number" time="30" stepKey="waitForPoField"/>
+
+        <!-- Ensure the PO field is left blank -->
+        <clearField selector="#purchase-order-number" stepKey="clearPoField"/>
+
+        <!-- Attempt to submit the order -->
+        <scrollTo selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="scrollToPlaceOrder"/>
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt" time="15"/>
+
+        <!-- Assert the validation error message is shown -->
+        <see selector="{{CheckoutPaymentSection.messageError}}" userInput="Purchase Order is mandatory for this location." stepKey="seePoRequiredError"/>
+
+        <!-- Assert order submission was blocked: still on checkout, not redirected to success page -->
+        <seeInCurrentUrl url="checkout" stepKey="stillOnCheckout"/>
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="noSuccessPage"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="noOrderNumberShown"/>
+    </test>
+</tests>

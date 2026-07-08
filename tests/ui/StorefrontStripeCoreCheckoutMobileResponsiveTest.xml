@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0194
+  intent_id: TI-0194
+  decision: no_observation
+  cited_OBS: none (OBS-0002, OBS-0006, OBS-0007, OBS-0015 evaluated as not relevant to mobile responsive layout)
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontStripeCoreCheckoutMobileResponsiveTest">
+        <annotations>
+            <features value="Compatibility"/>
+            <stories value="Cross-Device Responsive Checkout"/>
+            <title value="Stripe-Core payment flow is responsive and usable on iOS and Android mobile viewports"/>
+            <description value="Verifies the Stripe-Core payment step renders without overflow/clipping and can be completed end-to-end at both iPhone (375px) and Android (360px) viewport widths."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0194"/>
+            <group value="compatibility"/>
+            <group value="checkout"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="createProduct"/>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <resizeWindow width="1280" height="1024" stepKey="restoreDesktopViewport"/>
+        </after>
+
+        <!-- Login as B2B customer -->
+        <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+            <argument name="Customer" value="$$createCustomer$$"/>
+        </actionGroup>
+
+        <!-- === iOS viewport (iPhone 14, 375px wide) === -->
+        <resizeWindow width="375" height="812" stepKey="resizeToIphoneViewport"/>
+
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPageIos"/>
+        <waitForPageLoad stepKey="waitProductPageIos"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addToCartIos">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutIos"/>
+        <waitForPageLoad stepKey="waitCheckoutIos"/>
+
+        <!-- No horizontal scroll/overflow at 375px -->
+        <executeJS function="return document.documentElement.scrollWidth &lt;= window.innerWidth + 1;" stepKey="checkNoOverflowIos"/>
+        <assertEquals stepKey="assertNoOverflowIos">
+            <expectedResult type="boolean">true</expectedResult>
+            <actualResult type="variable">checkNoOverflowIos</actualResult>
+        </assertEquals>
+
+        <waitForElementVisible selector="input[value='stripe_payments']" stepKey="waitStripeRadioIos" timeout="30"/>
+        <seeElement selector="input[value='stripe_payments']" stepKey="seeStripeRadioIos"/>
+        <click selector="input[value='stripe_payments']" stepKey="clickStripeRadioIos"/>
+        <waitForElementVisible selector="#stripe-payments-card-element" stepKey="waitStripeCardFieldIos" timeout="30"/>
+        <seeElement selector="#stripe-payments-card-element" stepKey="seeStripeCardFieldIos"/>
+        <seeElement selector="button.action.primary.checkout" stepKey="seePlaceOrderButtonIos"/>
+
+        <!-- Fill Stripe test card inside its iframe -->
+        <switchToIFrame selector="#stripe-payments-card-element iframe" stepKey="switchToStripeIframeIos"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumberIos"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpIos"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvcIos"/>
+        <switchToIFrame stepKey="switchBackFromStripeIframeIos"/>
+
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrderIos"/>
+        <waitForPageLoad stepKey="waitOrderSuccessIos" timeout="60"/>
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeSuccessMessageIos"/>
+
+        <!-- === Android viewport (Pixel 6, 360px wide) === -->
+        <amOnPage url="{{StorefrontProductPage.url($$createProduct.custom_attributes[url_key]$$)}}" stepKey="goToProductPageAndroid"/>
+        <resizeWindow width="360" height="800" stepKey="resizeToAndroidViewport"/>
+        <waitForPageLoad stepKey="waitProductPageAndroid"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addToCartAndroid">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckoutAndroid"/>
+        <waitForPageLoad stepKey="waitCheckoutAndroid"/>
+
+        <executeJS function="return document.documentElement.scrollWidth &lt;= window.innerWidth + 1;" stepKey="checkNoOverflowAndroid"/>
+        <assertEquals stepKey="assertNoOverflowAndroid">
+            <expectedResult type="boolean">true</expectedResult>
+            <actualResult type="variable">checkNoOverflowAndroid</actualResult>
+        </assertEquals>
+
+        <waitForElementVisible selector="input[value='stripe_payments']" stepKey="waitStripeRadioAndroid" timeout="30"/>
+        <seeElement selector="input[value='stripe_payments']" stepKey="seeStripeRadioAndroid"/>
+        <click selector="input[value='stripe_payments']" stepKey="clickStripeRadioAndroid"/>
+        <waitForElementVisible selector="#stripe-payments-card-element" stepKey="waitStripeCardFieldAndroid" timeout="30"/>
+        <seeElement selector="#stripe-payments-card-element" stepKey="seeStripeCardFieldAndroid"/>
+        <seeElement selector="button.action.primary.checkout" stepKey="seePlaceOrderButtonAndroid"/>
+
+        <switchToIFrame selector="#stripe-payments-card-element iframe" stepKey="switchToStripeIframeAndroid"/>
+        <fillField selector="input[name='cardnumber']" userInput="4242424242424242" stepKey="fillCardNumberAndroid"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpAndroid"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvcAndroid"/>
+        <switchToIFrame stepKey="switchBackFromStripeIframeAndroid"/>
+
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrderAndroid"/>
+        <waitForPageLoad stepKey="waitOrderSuccessAndroid" timeout="60"/>
+        <see selector=".checkout-success" userInput="Thank you for your order" stepKey="seeSuccessMessageAndroid"/>
+    </test>
+</tests>

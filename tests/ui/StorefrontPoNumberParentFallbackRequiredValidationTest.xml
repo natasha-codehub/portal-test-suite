@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPoNumberParentFallbackRequiredValidationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="PO Number Required Validation"/>
+            <title value="Blank PO Number blocked when Parent-level PO Required=Yes and Location-level PO Required=No (fallback)"/>
+            <description value="REC-0245 / TI-0245 (decision=no_observation): With Parent-level Purchase Order Required toggle enabled and Location-level toggle disabled (fallback to parent), leaving PO Number blank and submitting checkout must be blocked with inline error 'Purchase Order is mandatory.'"/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0245"/>
+            <group value="checkout"/>
+            <group value="po_number_validation"/>
+        </annotations>
+
+        <before>
+            <!-- Preconditions: Parent-level PO Required = Yes, Location-level PO Required = No (fallback to parent).
+                 This configuration is assumed to be seeded by test data / fixture setup outside this file,
+                 as required by intent TI-0245 preconditions. -->
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsB2BUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goToHome"/>
+            <waitForPageLoad stepKey="waitHome"/>
+        </before>
+
+        <!-- Add a product to cart and go to checkout -->
+        <amOnPage url="{{StorefrontProductPage.url(_defaultProduct.sku)}}" stepKey="goToProductPage"/>
+        <waitForPageLoad stepKey="waitProductPage"/>
+        <click selector="{{StorefrontProductPageSection.addToCart}}" stepKey="addProductToCart"/>
+        <waitForPageLoad stepKey="waitAddToCart"/>
+
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitCheckoutLoad"/>
+
+        <!-- Ensure PO Number field is present (rendered because parent-level toggle=Yes fallback applies) -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField" time="30"/>
+
+        <!-- Leave PO Number blank explicitly -->
+        <clearField selector="input[name='po_number']" stepKey="clearPoField"/>
+
+        <!-- Attempt to submit the order without entering a PO number -->
+        <click selector="button.checkout-submit, button[data-role='opc-continue'], #checkout-payment-continue" stepKey="clickSubmitOrder"/>
+        <waitForPageLoad stepKey="waitAfterSubmitAttempt"/>
+
+        <!-- Assert the inline validation error is displayed -->
+        <see selector="div.field-error, div.mage-error, .po-number-error" userInput="Purchase Order is mandatory." stepKey="seePoMandatoryError"/>
+
+        <!-- Assert order was NOT placed: success page text must not appear -->
+        <dontSeeElement selector=".checkout-success" stepKey="dontSeeCheckoutSuccess"/>
+        <dontSee selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Your order # was placed" stepKey="dontSeeOrderPlacedText"/>
+
+        <!-- Assert we remain on the checkout page (submission blocked) -->
+        <seeInCurrentUrl url="checkout" stepKey="stillOnCheckoutPage"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutUser"/>
+        </after>
+    </test>
+</tests>

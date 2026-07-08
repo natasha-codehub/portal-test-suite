@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontHomepageLoadTimeWithinThresholdTest">
+        <annotations>
+            <features value="Navigation"/>
+            <stories value="Homepage Performance"/>
+            <title value="Guest homepage fully loads within 18 seconds"/>
+            <description value="REC-0271 / TI-0271 (decision=no_observation): Verifies that the EspriGas homepage at {{_ENV.MAGENTO_BASE_URL}} fully loads (DOMContentLoaded/Load event, all HTML/CSS/JS/images resolved) within 18 seconds for an unauthenticated guest session, measured via the browser Navigation Timing API. No cited OBS ids apply (matched_observations is empty)."/>
+            <severity value="MAJOR"/>
+            <group value="performance"/>
+            <group value="navigation"/>
+            <group value="homepage"/>
+        </annotations>
+        <before>
+            <!-- Ensure guest/unauthenticated session: clear cookies before navigating -->
+            <clearCookiesForAllDomains stepKey="clearCookiesBeforeTest"/>
+        </before>
+        <after>
+            <clearCookiesForAllDomains stepKey="clearCookiesAfterTest"/>
+        </after>
+
+        <!-- Navigate to the storefront homepage as a guest -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToHomepage"/>
+        <waitForPageLoad time="20" stepKey="waitForHomepageLoad"/>
+
+        <!-- Sanity check: page rendered a real storefront body, not an error page -->
+        <dontSee selector="body" userInput="There has been an error processing your request" stepKey="dontSeeFatalError"/>
+        <seeElement selector="{{StorefrontHeaderSection.logo}}" stepKey="seeHeaderLogoRendered"/>
+        <seeElement selector="footer.page-footer" stepKey="seeFooterRendered"/>
+
+        <!-- Measure full page load using the Navigation Timing Level 2 API (Load event completion relative to navigation start) -->
+        <executeJS function="return (function(){ var nav = performance.getEntriesByType('navigation')[0]; if (nav) { return Math.round(nav.loadEventEnd); } var t = performance.timing; return Math.round(t.loadEventEnd - t.navigationStart); })();" stepKey="grabHomepageLoadTimeMs"/>
+
+        <!-- Assert full page load (Load event) completed within the 18 second (18000 ms) threshold -->
+        <assertLessThanOrEqual stepKey="assertLoadTimeWithinThreshold">
+            <actualResult type="variable">grabHomepageLoadTimeMs</actualResult>
+            <expectedResult type="const">18000</expectedResult>
+        </assertLessThanOrEqual>
+
+        <!-- Sanity floor: load time must be a real positive measurement, not a JS/timing failure returning 0 -->
+        <assertGreaterThan stepKey="assertLoadTimeIsPositive">
+            <actualResult type="variable">grabHomepageLoadTimeMs</actualResult>
+            <expectedResult type="const">0</expectedResult>
+        </assertGreaterThan>
+    </test>
+</tests>

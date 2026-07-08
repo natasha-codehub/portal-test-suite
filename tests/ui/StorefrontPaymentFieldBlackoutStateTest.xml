@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0265
+  intent_id: TI-0265
+  decision: no_observation
+  cited_obs: none (no server-side observations apply to this client/device-level behavior)
+
+  NOTE: True OS-level screen-recording blackout and microphone muting cannot be observed
+  through a browser-driven functional test (MFTF has no access to the OS screen-capture
+  or audio pipeline). This test asserts the storefront's web-observable proxy for that
+  privacy behavior: a secure-input state marker that the payment form is expected to set
+  on entry into the Card Number field (and unset on exit from all sensitive payment
+  fields), which is the mechanism a native/webview host would key off of to trigger the
+  device-level blackout+mute. If this marker/attribute does not exist in the real DOM,
+  this test will fail, surfacing that the client-side hook the OS integration depends on
+  is missing.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPaymentFieldBlackoutStateTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Blackout When Clicking Pay Now"/>
+            <title value="Card Number field focus toggles secure-input blackout state on Pay Now modal"/>
+            <description value="Verifies that clicking into the Card Number field on the My Orders Pay Now payment modal marks the payment form as a secure-input context (the web hook a native/OS shell uses to trigger screen-recording blackout and microphone mute), and that the marker clears once the user leaves all sensitive payment fields. REC-0265 / TI-0265, decision=no_observation."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="payment"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+                <argument name="password" value="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="goToMyOrders"/>
+        <waitForPageLoad stepKey="waitForOrdersGrid"/>
+
+        <!-- Locate a payable order and open the Pay Now payment modal -->
+        <seeElement selector="{{StorefrontCustomerOrderViewSection.payNowButton}}" stepKey="seePayNowButton"/>
+        <click selector="{{StorefrontCustomerOrderViewSection.payNowButton}}" stepKey="clickPayNow"/>
+        <waitForElementVisible selector="#payment-modal .payment-method" timeout="30" stepKey="waitForPaymentModal"/>
+
+        <!-- Precondition: no secure-input blackout state is active before touching the card fields -->
+        <dontSeeElementInDOM selector="#payment-modal .payment-method[data-secure-input='true']" stepKey="assertNoSecureStateBeforeFocus"/>
+
+        <!-- Click into the Card Number field -->
+        <waitForElementVisible selector="#payment-modal input[name='cc_number'], #payment-modal iframe[name*='card-number']" timeout="30" stepKey="waitForCardNumberField"/>
+        <click selector="#payment-modal input[name='cc_number'], #payment-modal iframe[name*='card-number']" stepKey="clickCardNumberField"/>
+
+        <!-- Assert the secure-input blackout marker is applied immediately on focus -->
+        <waitForElementVisible selector="#payment-modal .payment-method[data-secure-input='true']" timeout="10" stepKey="assertSecureStateOnFocus"/>
+        <seeElement selector="#payment-modal .payment-method[data-secure-input='true']" stepKey="seeSecureStateOnFocus"/>
+
+        <!-- Move focus into another sensitive field (expiry) - marker must remain active -->
+        <click selector="#payment-modal input[name='cc_expiry'], #payment-modal iframe[name*='card-expiry']" stepKey="clickExpiryField"/>
+        <seeElement selector="#payment-modal .payment-method[data-secure-input='true']" stepKey="seeSecureStateRemainsOnExpiry"/>
+
+        <!-- Leave all sensitive payment fields (click a neutral element in the modal) -->
+        <click selector="#payment-modal .modal-header" stepKey="clickOutsideSensitiveFields"/>
+
+        <!-- Assert the secure-input blackout marker is cleared once no sensitive field is focused -->
+        <dontSeeElementInDOM selector="#payment-modal .payment-method[data-secure-input='true']" stepKey="assertSecureStateClearedAfterExit"/>
+    </test>
+</tests>

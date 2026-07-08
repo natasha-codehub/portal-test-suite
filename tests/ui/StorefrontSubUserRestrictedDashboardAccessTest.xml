@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontSubUserRestrictedDashboardAccessTest">
+        <annotations>
+            <stories value="Sub-user Role-Based Access Control"/>
+            <title value="Sub-user can view orders/invoices but cannot access Pay Now"/>
+            <description value="REC-0027 / TI-0027 (decision: no_observation, no cited OBS ids). Verifies a Sub-user account authenticates successfully, can view Orders and Invoices on the B2B dashboard, and does not see or have access to the 'Pay Now' action which is reserved for Primary/Admin roles."/>
+            <severity value="CRITICAL"/>
+            <group value="login"/>
+            <group value="b2b"/>
+            <group value="rbac"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnStorefrontLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutSubUser"/>
+            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+        </after>
+
+        <!-- Step 1: Log in with valid Sub-user credentials -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_SUBUSER_EMAIL}}" stepKey="fillSubUserEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_SUBUSER_PASSWORD}}" stepKey="fillSubUserPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardAfterLogin"/>
+
+        <!-- Confirm authentication succeeded -->
+        <seeInCurrentUrl url="customer/account" stepKey="seeOnAccountDashboard"/>
+        <dontSee selector=".message-error" userInput="invalid" stepKey="dontSeeLoginError"/>
+
+        <!-- Step 2: Navigate to My Orders and confirm visibility -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="amOnOrderHistoryPage"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryLoad"/>
+        <seeInCurrentUrl url="sales/order/history" stepKey="seeOnOrderHistoryUrl"/>
+        <seeElement selector=".table.orders-history" stepKey="seeOrdersTablePresent"/>
+        <seeElement selector=".table.orders-history tbody tr" stepKey="seeAtLeastOneOrderRow"/>
+
+        <!-- Step 3: Navigate to My Invoices and confirm visibility -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/invoices/" stepKey="amOnInvoicesPage"/>
+        <waitForPageLoad stepKey="waitForInvoicesLoad"/>
+        <seeInCurrentUrl url="sales/order/invoices" stepKey="seeOnInvoicesUrl"/>
+        <seeElement selector=".table.invoices" stepKey="seeInvoicesTablePresent"/>
+        <seeElement selector=".table.invoices tbody tr" stepKey="seeAtLeastOneInvoiceRow"/>
+
+        <!-- Step 4: Confirm 'Pay Now' is NOT visible/accessible to the Sub-user on invoices page -->
+        <dontSeeElement selector="//button[contains(., 'Pay Now')]" stepKey="dontSeePayNowButtonOnInvoices"/>
+        <dontSeeElement selector="//a[contains(., 'Pay Now')]" stepKey="dontSeePayNowLinkOnInvoices"/>
+        <dontSee userInput="Pay Now" stepKey="dontSeePayNowTextOnInvoices"/>
+
+        <!-- Step 5: Confirm 'Pay Now' is also absent from the main dashboard -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnDashboardAgain"/>
+        <waitForPageLoad stepKey="waitForDashboardReload"/>
+        <dontSeeElement selector="//button[contains(., 'Pay Now')]" stepKey="dontSeePayNowButtonOnDashboard"/>
+        <dontSee userInput="Pay Now" stepKey="dontSeePayNowTextOnDashboard"/>
+    </test>
+</tests>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontSetDefaultStripeCardPersistsTest">
+        <annotations>
+            <features value="Wallet"/>
+            <stories value="Saved Cards &amp; Tokenization"/>
+            <title value="Setting a saved Stripe card as default persists selection and pre-selects it at checkout"/>
+            <description value="Verifies REC-0189/TI-0189: selecting a saved card as default marks it default in the saved-cards list, deselects any previous default, pre-selects it at checkout, and persists across a logout/login session."/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+        <after>
+            <amOnPage url="customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitAfterLogout"/>
+        </after>
+
+        <!-- Step 1: Navigate to the Stored Payment Methods (saved cards) page -->
+        <amOnPage url="vault/cards/listAction" stepKey="goToStoredPaymentMethods"/>
+        <waitForPageLoad stepKey="waitForStoredPaymentMethodsPage"/>
+
+        <!-- Precondition sanity: at least two saved cards are present -->
+        <seeElement selector="{{StorefrontVaultSection.cardEndingIn('4242')}}" stepKey="seeVisaCard"/>
+        <seeElement selector="{{StorefrontVaultSection.cardEndingIn('5555')}}" stepKey="seeMastercard"/>
+
+        <!-- Step 2: Mark the Mastercard (5555) as the new default, deselecting any existing default -->
+        <click selector="{{StorefrontVaultSection.makeDefaultButtonForCard('5555')}}" stepKey="clickMakeDefaultOnMastercard"/>
+        <waitForPageLoad stepKey="waitAfterSetDefault"/>
+
+        <!-- Step 3: Assert new default is marked, old default is no longer marked -->
+        <seeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('5555')}}" stepKey="seeMastercardIsDefault"/>
+        <dontSeeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('4242')}}" stepKey="dontSeeVisaAsDefault"/>
+
+        <!-- Step 4: Reload the saved-cards list to confirm the preference is persisted server-side, not just in-page state -->
+        <reloadPage stepKey="reloadStoredPaymentMethodsPage"/>
+        <waitForPageLoad stepKey="waitAfterReload"/>
+        <seeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('5555')}}" stepKey="seeMastercardStillDefaultAfterReload"/>
+        <dontSeeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('4242')}}" stepKey="dontSeeVisaDefaultAfterReload"/>
+
+        <!-- Step 5: Verify the default card is pre-selected on the checkout payment step -->
+        <amOnPage url="checkout/" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        <seeElement selector="{{CheckoutPaymentSection.checkedPaymentRadioForCard('5555')}}" stepKey="seeMastercardPreselectedAtCheckout"/>
+
+        <!-- Step 6: Log out and back in to confirm persistence of the default preference across sessions -->
+        <amOnPage url="customer/account/logout/" stepKey="logoutForPersistenceCheck"/>
+        <waitForPageLoad stepKey="waitForLogoutPage"/>
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPageAgain"/>
+        <waitForPageLoad stepKey="waitForLoginPageAgain"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailAgain"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordAgain"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignInAgain"/>
+        <waitForPageLoad stepKey="waitAfterSecondLogin"/>
+
+        <amOnPage url="vault/cards/listAction" stepKey="goToStoredPaymentMethodsAfterRelogin"/>
+        <waitForPageLoad stepKey="waitForStoredPaymentMethodsPageAfterRelogin"/>
+        <seeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('5555')}}" stepKey="seeMastercardStillDefaultAfterRelogin"/>
+        <dontSeeElement selector="{{StorefrontVaultSection.defaultBadgeForCard('4242')}}" stepKey="dontSeeVisaDefaultAfterRelogin"/>
+    </test>
+</tests>

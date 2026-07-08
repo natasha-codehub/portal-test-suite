@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontUpdateDeliveryAddressPageLoadTimeTest">
+        <annotations>
+            <stories value="Account Services - Update delivery address"/>
+            <title value="Update delivery address page loads within 6.4 seconds"/>
+            <description value="REC-0304 / TI-0304 (decision: no_observation, no cited OBS ids): Verifies that the 'Update delivery address' page under Account Services fully loads within the 6.4s performance acceptance threshold on the Magento 2.4.6-p9 environment, for the onboarded (co2) customer account."/>
+            <severity value="MINOR"/>
+            <group value="account_services"/>
+            <group value="performance"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector=".action.login.primary" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForDashboard"/>
+            <seeElement selector=".page-title" stepKey="seeDashboardLoaded"/>
+        </before>
+
+        <!-- Navigate via the account navigation bar: Account Services > Update delivery address -->
+        <click selector="//a[contains(., 'Account Services')]" stepKey="clickAccountServices"/>
+        <waitForPageLoad stepKey="waitForAccountServicesPage"/>
+        <seeElement selector="//a[contains(., 'Update delivery address')]" stepKey="seeUpdateDeliveryAddressLink"/>
+
+        <!-- Reset navigation timing baseline right before triggering the navigation under measurement -->
+        <executeJS function="window.performance.clearResourceTimings &amp;&amp; window.performance.clearResourceTimings(); return true;" stepKey="clearTimingBaseline"/>
+
+        <click selector="//a[contains(., 'Update delivery address')]" stepKey="clickUpdateDeliveryAddress"/>
+        <waitForPageLoad stepKey="waitForUpdateDeliveryAddressPage" timeout="15"/>
+
+        <!-- Assert the target page actually rendered -->
+        <seeElement selector=".page-title" stepKey="seeUpdateDeliveryAddressHeading"/>
+        <dontSee selector=".message-error" userInput="error" stepKey="dontSeePageError"/>
+
+        <!-- Measure full page load time via the Navigation Timing API -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="grabPageLoadTimeMs"/>
+
+        <assertLessThanOrEqual stepKey="assertPageLoadWithinThreshold">
+            <expectedResult type="int">6400</expectedResult>
+            <actualResult type="variable">grabPageLoadTimeMs</actualResult>
+        </assertLessThanOrEqual>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

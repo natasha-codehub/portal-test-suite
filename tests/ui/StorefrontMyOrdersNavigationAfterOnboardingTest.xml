@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyOrdersNavigationAfterOnboardingTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Portal navigation - My Orders"/>
+            <title value="My Orders navigation link is visible and functional after onboarding"/>
+            <description value="REC-0019 / TI-0019 (decision=no_observation): verifies the My Orders nav item is present in the module/sidebar menu for a newly onboarded, approved Primary user, and that navigating to it loads the order history page (or empty state) without error. No cited OBS ids matched this behavior."/>
+            <severity value="CRITICAL"/>
+            <group value="navigation"/>
+            <group value="onboarding"/>
+        </annotations>
+        <before>
+            <amOnPage url="/customer/account/login" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForDashboardLoad"/>
+            <see userInput="My Account" stepKey="seeMyAccountAfterLogin"/>
+        </before>
+
+        <!-- Assert the My Orders nav link is present and visible in the account/module sidebar menu -->
+        <seeElement selector="{{AccountNavOrdersLinkSection.OrdersLink}}" stepKey="seeMyOrdersNavLink"/>
+
+        <!-- Navigate via the nav menu link (not by direct URL) to validate functional navigation -->
+        <click selector="{{AccountNavOrdersLinkSection.OrdersLink}}" stepKey="clickMyOrdersNavLink"/>
+        <waitForPageLoad stepKey="waitForOrdersPageLoad"/>
+
+        <!-- Assert the page loaded the correct route -->
+        <seeInCurrentUrl url="{{StorefrontCustomerOrdersHistoryPage.url}}" stepKey="seeOrdersHistoryUrl"/>
+
+        <!-- Assert the page rendered successfully: either an order history table row exists, or the empty-state message is shown -->
+        <executeJS function="return document.querySelectorAll('.my-orders-table, .order-products-toolbar, table#my-orders-table').length + (document.body.innerText.includes('You have not placed any orders yet') || document.body.innerText.includes('You have placed no orders') ? 1 : 0);" stepKey="getOrdersOrEmptyStateIndicator"/>
+        <assertGreaterThanOrEqual stepKey="assertOrdersOrEmptyStateRendered">
+            <expectedResult type="int">1</expectedResult>
+            <actualResult type="variable">getOrdersOrEmptyStateIndicator</actualResult>
+        </assertGreaterThanOrEqual>
+
+        <!-- Assert no server error page was rendered -->
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeErrorMessage"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.ErrorMessage}}" stepKey="dontSeeErrorBanner"/>
+
+        <after>
+            <amOnPage url="/customer/account/logout" stepKey="logoutAfterTest"/>
+        </after>
+    </test>
+</tests>

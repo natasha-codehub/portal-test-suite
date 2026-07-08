@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutInvalidCustomerPODisplaysPortalErrorMessageTest">
+        <annotations>
+            <stories value="Error Message and Feedback Validation"/>
+            <title value="Invalid Customer PO shows portal-branded error, not raw Business Central text"/>
+            <description value="Verifies that when an invalid Customer PO number is entered during checkout, the raw Business Central response ('Customer PO must be in the format of ##########.') is intercepted and replaced with portal-branded copy. Covers REC-0252 / TI-0252 (decision=no_observation, no matched OBS ids)."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="error_messaging"/>
+        </annotations>
+        <before>
+            <!-- Log in as the primary test customer -->
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+            <!-- Navigate directly to the checkout / order flow that requires a PO number -->
+            <amOnPage url="{{StorefrontCheckoutPage.url}}" stepKey="goToCheckout"/>
+            <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+        </before>
+
+        <!-- Enter an invalid (non 10-digit numeric) Customer PO number -->
+        <waitForElementVisible selector="#po_number" time="30" stepKey="waitForPoField"/>
+        <fillField selector="#po_number" userInput="PO-INVALID-1" stepKey="fillInvalidPoNumber"/>
+
+        <!-- Attempt to proceed / submit the step that triggers Business Central PO validation -->
+        <click selector="button.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForValidationResponse"/>
+
+        <!-- The raw Business Central error string must never reach the shopper -->
+        <dontSee selector="body" userInput="Customer PO must be in the format of ##########." stepKey="dontSeeRawBcError"/>
+
+        <!-- A portal-branded validation message must be rendered near the PO field instead -->
+        <waitForElementVisible selector=".po-number-error, #po_number-error, .field-error[data-for='po_number']" time="10" stepKey="waitForPortalErrorMessage"/>
+        <seeElement selector=".po-number-error, #po_number-error, .field-error[data-for='po_number']" stepKey="seePortalErrorElement"/>
+
+        <!-- Sanity: the portal-branded message text does not equal the raw BC copy -->
+        <grabTextFrom selector=".po-number-error, #po_number-error, .field-error[data-for='po_number']" stepKey="grabPortalErrorText"/>
+        <assertNotEquals stepKey="assertMessageIsNotRawBcText">
+            <expectedResult type="string">Customer PO must be in the format of ##########.</expectedResult>
+            <actualResult type="variable">grabPortalErrorText</actualResult>
+        </assertNotEquals>
+    </test>
+</tests>

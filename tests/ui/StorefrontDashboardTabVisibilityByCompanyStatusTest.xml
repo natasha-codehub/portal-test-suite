@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardTabVisibilityByCompanyStatusTest">
+        <annotations>
+            <stories value="Company Onboarding"/>
+            <title value="Dashboard tab visible only after company status is Approved"/>
+            <description value="REC-0112 / TI-0112 (decision=no_observation, no cited OBS): When company status is 'New' the Dashboard tab must not be visible in the portal account navigation. After the company status transitions to 'Approved', the Dashboard tab must appear for the same logged-in user."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <!-- TEST_PRIMARY_USER is expected fixture: a self-registered company account whose status starts as 'New' -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToStorefrontLoginBefore"/>
+            <waitForPageLoad stepKey="waitLoginPageBefore"/>
+        </before>
+
+        <!-- Step 1: Log in as the newly registered ('New' status) company user and confirm Dashboard tab absent -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmailNew"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassNew"/>
+        <click selector="#send2" stepKey="clickLoginNew"/>
+        <waitForPageLoad stepKey="waitAfterLoginNew"/>
+        <see selector=".page-title" userInput="My Account" stepKey="seeAccountPageAfterLoginNew"/>
+
+        <dontSeeElement selector="//nav[contains(@class,'account-nav')]//a[contains(normalize-space(.),'Dashboard')]" stepKey="dontSeeDashboardTabWhenNew"/>
+
+        <!-- Step 2: Log out storefront customer -->
+        <click selector="//a[contains(@class,'authorization-link') or contains(text(),'Sign Out')]" stepKey="clickSignOutNew"/>
+        <waitForPageLoad stepKey="waitAfterSignOutNew"/>
+
+        <!-- Step 3: Log in to Admin and approve the company (transition status New -> Approved) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin" stepKey="goToAdminLogin"/>
+        <waitForPageLoad stepKey="waitAdminLoginPage"/>
+        <fillField selector="#username" userInput="{{_ENV.MAGENTO_ADMIN_USERNAME}}" stepKey="fillAdminUser"/>
+        <fillField selector="#login" userInput="{{_ENV.MAGENTO_ADMIN_PASSWORD}}" stepKey="fillAdminPass"/>
+        <click selector="#send2" stepKey="clickAdminLogin"/>
+        <waitForPageLoad stepKey="waitAfterAdminLogin"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/company/index/index" stepKey="goToCompanyGrid"/>
+        <waitForPageLoad stepKey="waitCompanyGrid"/>
+        <conditionalClick selector="button.action-clear" dependentSelector="button.action-clear" visible="true" stepKey="clearGridFilters"/>
+        <click selector="button[data-action='grid-filter-expand']" stepKey="openGridFilters"/>
+        <waitForPageLoad stepKey="waitFiltersOpen"/>
+        <fillField selector="input[name='email']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillCompanyEmailFilter"/>
+        <click selector="button[data-action='grid-filter-apply']" stepKey="applyCompanyEmailFilter"/>
+        <waitForPageLoad stepKey="waitFilteredGrid"/>
+        <click selector="table.data-grid tbody tr:first-child td.col-email" stepKey="openFilteredCompanyRow"/>
+        <waitForPageLoad stepKey="waitCompanyEditPage"/>
+
+        <selectOption selector="#company_status" userInput="Approved" stepKey="selectApprovedStatus"/>
+        <click selector="button.save" stepKey="clickSaveCompany"/>
+        <waitForPageLoad stepKey="waitAfterSaveCompany"/>
+        <see selector=".message-success" userInput="You saved the company." stepKey="seeCompanySavedSuccess"/>
+
+        <!-- Step 4: Log out of Admin -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/admin/auth/logout" stepKey="logoutAdmin"/>
+        <waitForPageLoad stepKey="waitAdminLogout"/>
+
+        <!-- Step 5: Log back in as the same customer and confirm Dashboard tab now visible -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToStorefrontLoginAfter"/>
+        <waitForPageLoad stepKey="waitLoginPageAfter"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmailApproved"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassApproved"/>
+        <click selector="#send2" stepKey="clickLoginApproved"/>
+        <waitForPageLoad stepKey="waitAfterLoginApproved"/>
+        <see selector=".page-title" userInput="My Account" stepKey="seeAccountPageAfterLoginApproved"/>
+
+        <seeElement selector="//nav[contains(@class,'account-nav')]//a[contains(normalize-space(.),'Dashboard')]" stepKey="seeDashboardTabWhenApproved"/>
+
+        <after>
+            <click selector="//a[contains(@class,'authorization-link') or contains(text(),'Sign Out')]" stepKey="finalSignOut"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontOnboardingFlowUiStylingVerificationTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Onboarding UI and Styling Verification"/>
+            <title value="Onboarding Flow renders correct EspriGas brand styling across all steps"/>
+            <description value="REC-0079 / TI-0079 (decision=no_observation, no cited OBS ids apply to onboarding UI styling). Verifies EspriGas Web Blue (#0120a0), Action Blue (#1061FF), and Grey (#f7f7f7) brand colors, hover transitions, button variants, and the Is-This-You modal render correctly through account creation, the 5 onboarding tabs, delivery address box, and checkout/catalog price accents."/>
+            <severity value="MINOR"/>
+            <testCaseId value="REC-0079"/>
+            <group value="onboarding"/>
+            <group value="ui"/>
+        </annotations>
+        <before>
+            <amOnPage url="/customer/account/create" stepKey="navigateToOnboardingRegistration"/>
+            <waitForPageLoad stepKey="waitForRegistrationPageLoad"/>
+        </before>
+        <after>
+            <amOnPage url="/customer/account/logout" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Step 1: create a new account via the onboarding registration entry point -->
+        <fillField selector="#firstname" userInput="Natasha" stepKey="fillFirstName"/>
+        <fillField selector="#lastname" userInput="Agarwal" stepKey="fillLastName"/>
+        <fillField selector="input[name='email']" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#password" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <fillField selector="#password-confirmation" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordConfirm"/>
+        <click selector="button[title='Create an Account']" stepKey="submitAccountCreation"/>
+        <waitForPageLoad stepKey="waitForAccountCreated"/>
+
+        <!-- Step 2: 'Is This You?' modal -->
+        <waitForElementVisible selector=".modal-popup.is-this-you-modal" stepKey="waitForIsThisYouModal"/>
+        <see selector=".modal-popup.is-this-you-modal" userInput="Coke customer number" stepKey="seeCokeNumberPrompt"/>
+        <see selector=".modal-popup.is-this-you-modal" userInput="Location Zip Code" stepKey="seeZipPrompt"/>
+        <seeElement selector=".modal-popup.is-this-you-modal button.action-retrieve-info" stepKey="seeRetrieveInfoButton"/>
+        <seeElement selector=".modal-popup.is-this-you-modal button.action-fill-form-manually" stepKey="seeFillFormManuallyButton"/>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('.modal-popup.is-this-you-modal button.action-retrieve-info')).backgroundColor;" stepKey="grabRetrieveInfoBgColor"/>
+        <assertEquals stepKey="assertRetrieveInfoBgColorIsGrey">
+            <actualResult type="variable">grabRetrieveInfoBgColor</actualResult>
+            <expectedResult type="string">rgb(247, 247, 247)</expectedResult>
+        </assertEquals>
+
+        <executeJS function="document.querySelector('.modal-popup.is-this-you-modal button.action-retrieve-info').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}));" stepKey="hoverRetrieveInfo"/>
+        <wait time="1" stepKey="waitForHoverTransition"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.modal-popup.is-this-you-modal button.action-retrieve-info')).backgroundColor;" stepKey="grabRetrieveInfoHoverColor"/>
+        <assertEquals stepKey="assertRetrieveInfoHoverColorIsWebBlue">
+            <actualResult type="variable">grabRetrieveInfoHoverColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+
+        <click selector=".modal-popup.is-this-you-modal button.action-fill-form-manually" stepKey="dismissIsThisYouModal"/>
+        <waitForPageLoad stepKey="waitAfterDismissModal"/>
+
+        <!-- Step 3: extreme-left navigation bar -->
+        <executeJS function="return window.getComputedStyle(document.querySelector('.onboarding-nav-left, .nav-sidebar')).backgroundColor;" stepKey="grabNavBarColor"/>
+        <assertEquals stepKey="assertNavBarIsWebBlue">
+            <actualResult type="variable">grabNavBarColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.onboarding-nav-left, .nav-sidebar')).color;" stepKey="grabNavBarTextColor"/>
+        <assertEquals stepKey="assertNavBarTextIsWhite">
+            <actualResult type="variable">grabNavBarTextColor</actualResult>
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+        </assertEquals>
+
+        <!-- Dashboard: My Business Info / My Wallet primary buttons + hover -->
+        <seeElement selector="a.action-my-business-info.button-primary" stepKey="seeMyBusinessInfoButton"/>
+        <seeElement selector="a.action-my-wallet.button-primary" stepKey="seeMyWalletButton"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('a.action-my-business-info.button-primary')).backgroundColor;" stepKey="grabBusinessInfoBtnColor"/>
+        <assertEquals stepKey="assertBusinessInfoBtnIsWebBlue">
+            <actualResult type="variable">grabBusinessInfoBtnColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+        <executeJS function="document.querySelector('a.action-my-business-info.button-primary').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}));" stepKey="hoverBusinessInfoBtn"/>
+        <wait time="1" stepKey="waitForBusinessInfoHover"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('a.action-my-business-info.button-primary')).backgroundColor;" stepKey="grabBusinessInfoBtnHoverColor"/>
+        <assertEquals stepKey="assertBusinessInfoBtnHoverIsActionBlue">
+            <actualResult type="variable">grabBusinessInfoBtnHoverColor</actualResult>
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+        </assertEquals>
+
+        <!-- Step 4: the 5 section tabs render as Primary buttons with white text -->
+        <seeElement selector=".onboarding-tabs .tab-item:nth-child(1).button-primary" stepKey="seeTab1Primary"/>
+        <seeElement selector=".onboarding-tabs .tab-item:nth-child(2).button-primary" stepKey="seeTab2Primary"/>
+        <seeElement selector=".onboarding-tabs .tab-item:nth-child(3).button-primary" stepKey="seeTab3Primary"/>
+        <seeElement selector=".onboarding-tabs .tab-item:nth-child(4).button-primary" stepKey="seeTab4Primary"/>
+        <seeElement selector=".onboarding-tabs .tab-item:nth-child(5).button-primary" stepKey="seeTab5Primary"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.onboarding-tabs .tab-item.filled')).color;" stepKey="grabFilledTabTextColor"/>
+        <assertEquals stepKey="assertFilledTabTextIsWhite">
+            <actualResult type="variable">grabFilledTabTextColor</actualResult>
+            <expectedResult type="string">rgb(255, 255, 255)</expectedResult>
+        </assertEquals>
+        <seeElement selector="button.action-next.button-primary" stepKey="seeNextButtonPrimary"/>
+
+        <!-- Business CO2 Operations tab -->
+        <click selector=".onboarding-tabs .tab-item[data-tab='business-co2-operations']" stepKey="clickBusinessCo2OperationsTab"/>
+        <waitForPageLoad stepKey="waitForBusinessCo2Tab"/>
+        <seeElement selector="a.privacy-policy-link" stepKey="seePrivacyPolicyLink"/>
+        <seeElement selector="a.terms-services-link" stepKey="seeTermsServicesLink"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('a.privacy-policy-link')).color;" stepKey="grabPrivacyPolicyLinkColor"/>
+        <assertEquals stepKey="assertPrivacyPolicyLinkIsActionBlue">
+            <actualResult type="variable">grabPrivacyPolicyLinkColor</actualResult>
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+        </assertEquals>
+        <seeElement selector="button.action-previous.button-secondary" stepKey="seePreviousButtonSecondary"/>
+
+        <!-- Service Options tab: CO2 Owned Asset Pricing box border + checkmark -->
+        <click selector=".onboarding-tabs .tab-item[data-tab='service-options']" stepKey="clickServiceOptionsTab"/>
+        <waitForPageLoad stepKey="waitForServiceOptionsTab"/>
+        <seeElement selector=".co2-owned-asset-pricing.option-box" stepKey="seeCo2OwnedAssetPricingBox"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.co2-owned-asset-pricing.option-box')).borderColor;" stepKey="grabCo2BoxBorderColor"/>
+        <assertEquals stepKey="assertCo2BoxBorderIsWebBlue">
+            <actualResult type="variable">grabCo2BoxBorderColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+        <seeElement selector=".co2-owned-asset-pricing.option-box .icon-checkmark" stepKey="seeCo2Checkmark"/>
+
+        <!-- Payment Info tab -->
+        <click selector=".onboarding-tabs .tab-item[data-tab='payment-info']" stepKey="clickPaymentInfoTab"/>
+        <waitForPageLoad stepKey="waitForPaymentInfoTab"/>
+        <seeElement selector="button.action-payment-info.button-primary" stepKey="seePaymentInfoButtonPrimary"/>
+        <seeElement selector="button.action-add.button-primary" stepKey="seeAddButtonPrimary"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.payment-method-checkbox')).borderColor;" stepKey="grabPaymentCheckboxColor"/>
+        <assertEquals stepKey="assertPaymentCheckboxIsActionBlue">
+            <actualResult type="variable">grabPaymentCheckboxColor</actualResult>
+            <expectedResult type="string">rgb(16, 97, 255)</expectedResult>
+        </assertEquals>
+
+        <!-- Review tab: Submit button primary -->
+        <click selector=".onboarding-tabs .tab-item[data-tab='review']" stepKey="clickReviewTab"/>
+        <waitForPageLoad stepKey="waitForReviewTab"/>
+        <seeElement selector="button.action-submit.button-primary" stepKey="seeSubmitButtonPrimary"/>
+
+        <!-- Step 5: delivery address box border + checkout subtotal + catalog price -->
+        <amOnPage url="/sales/order/address" stepKey="navigateToDeliveryAddress"/>
+        <waitForPageLoad stepKey="waitForDeliveryAddressPage"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.delivery-address-box')).borderColor;" stepKey="grabDeliveryAddressBorderColor"/>
+        <assertEquals stepKey="assertDeliveryAddressBorderIsWebBlue">
+            <actualResult type="variable">grabDeliveryAddressBorderColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+
+        <amOnPage url="/checkout/cart" stepKey="navigateToCheckoutCart"/>
+        <waitForPageLoad stepKey="waitForCheckoutCartPage"/>
+        <executeJS function="return window.getComputedStyle(document.querySelector('.cart-totals .grand.totals .price, .cart-totals .sub.totals .price')).color;" stepKey="grabSubtotalColor"/>
+        <assertEquals stepKey="assertSubtotalIsWebBlue">
+            <actualResult type="variable">grabSubtotalColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+
+        <executeJS function="return window.getComputedStyle(document.querySelector('.product-info-price .price')).color;" stepKey="grabProductPriceColor"/>
+        <assertEquals stepKey="assertProductPriceIsWebBlue">
+            <actualResult type="variable">grabProductPriceColor</actualResult>
+            <expectedResult type="string">rgb(1, 32, 160)</expectedResult>
+        </assertEquals>
+    </test>
+</tests>

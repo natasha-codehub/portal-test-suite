@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StripeCore3DSChallengeCancelReturnsToPaymentStepTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe 3DS Payment Challenge"/>
+            <title value="Cancelling Stripe 3DS challenge returns customer to payment step without partial charge"/>
+            <description value="REC-0180 / TI-0180 (decision=no_observation, no OBS cited): After a customer initiates a Stripe 3DS challenge and cancels/dismisses it, the session and cart must remain intact, the customer is returned to the Payment step with an appropriate message, and Place Order remains available to retry."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <!-- Log in as an existing customer -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+
+            <!-- Add a simple product to cart via storefront quick-add so cart is non-empty -->
+            <amOnPage url="catalogsearch/result/?q=test" stepKey="amOnSearchPage"/>
+            <waitForPageLoad stepKey="waitForSearchResults"/>
+            <conditionalClick selector="{{StorefrontCategoryMainSection.addToCartBtn}}" dependentSelector="{{StorefrontCategoryMainSection.addToCartBtn}}" visible="true" stepKey="addFirstResultToCart"/>
+            <waitForPageLoad stepKey="waitAfterAddToCart"/>
+        </before>
+        <after>
+            <!-- Empty the cart to leave environment clean regardless of outcome -->
+            <amOnPage url="checkout/cart/" stepKey="goToCartAfter"/>
+            <waitForPageLoad stepKey="waitCartAfter"/>
+            <conditionalClick selector="{{StorefrontMinicartSection.removeItemButton}}" dependentSelector="{{StorefrontMinicartSection.removeItemButton}}" visible="true" stepKey="removeItemIfPresent"/>
+            <amOnPage url="customer/account/logout/" stepKey="logout"/>
+        </after>
+
+        <!-- Proceed to checkout -->
+        <amOnPage url="checkout/cart/" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitForCartLoad"/>
+        <click selector="{{CheckoutCartSummarySection.proceedToCheckoutButton}}" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad" time="60"/>
+
+        <!-- Advance through shipping step if shown (defaults may auto-select saved address) -->
+        <conditionalClick selector="{{CheckoutShippingSection.next}}" dependentSelector="{{CheckoutShippingSection.next}}" visible="true" stepKey="clickShippingNext"/>
+        <waitForPageLoad stepKey="waitForPaymentStep" time="60"/>
+        <see selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="Payment Method" stepKey="seePaymentStepInitial"/>
+
+        <!-- Select Stripe payment method -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentMethodByCode('stripe_payments')}}" time="30" stepKey="waitForStripeOption"/>
+        <click selector="{{CheckoutPaymentSection.paymentMethodByCode('stripe_payments')}}" stepKey="selectStripePayment"/>
+        <waitForPageLoad stepKey="waitForStripeFormLoad"/>
+
+        <!-- Enter Stripe test card that triggers a 3DS challenge -->
+        <waitForElementVisible selector="#stripe-payments-card-number-element iframe" time="30" stepKey="waitForCardIframe"/>
+        <switchToIFrame selector="#stripe-payments-card-number-element iframe" stepKey="switchToCardNumberFrame"/>
+        <fillField selector="input[name='cardnumber']" userInput="4000000000003220" stepKey="fillCardNumber"/>
+        <switchToIFrame stepKey="switchBackFromCardNumber"/>
+        <switchToIFrame selector="#stripe-payments-card-expiry-element iframe" stepKey="switchToExpiryFrame"/>
+        <fillField selector="input[name='exp-date']" userInput="1230" stepKey="fillExpiry"/>
+        <switchToIFrame stepKey="switchBackFromExpiry"/>
+        <switchToIFrame selector="#stripe-payments-card-cvc-element iframe" stepKey="switchToCvcFrame"/>
+        <fillField selector="input[name='cvc']" userInput="123" stepKey="fillCvc"/>
+        <switchToIFrame stepKey="switchBackFromCvc"/>
+
+        <!-- Place the order, triggering the 3DS challenge modal -->
+        <click selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="clickPlaceOrder"/>
+        <waitForElementVisible selector=".stripe-3ds-challenge-modal, iframe[name*='__privateStripeFrame']" time="30" stepKey="waitFor3dsChallenge"/>
+
+        <!-- Cancel / dismiss the 3DS challenge -->
+        <conditionalClick selector=".stripe-3ds-challenge-modal .modal-close, .stripe-3ds-challenge-modal ._dismiss" dependentSelector=".stripe-3ds-challenge-modal .modal-close, .stripe-3ds-challenge-modal ._dismiss" visible="true" stepKey="clickCancel3ds"/>
+        <pressKey selector="body" parameterArray="['\uE00C']" stepKey="pressEscapeIfModalStillOpen"/>
+        <waitForPageLoad stepKey="waitAfterCancel3ds" time="30"/>
+
+        <!-- Assert: safely returned to the Payment step with a message, no order success page reached -->
+        <dontSeeInCurrentUrl url="checkout/onepage/success" stepKey="dontSeeOrderSuccessUrl"/>
+        <see selector="{{CheckoutPaymentSection.paymentSectionTitle}}" userInput="Payment Method" stepKey="seePaymentStepAfterCancel"/>
+        <see selector="{{CheckoutPaymentSection.messages}}" userInput="authentication" stepKey="seeCancelMessage"/>
+
+        <!-- Assert: cart contents/order context preserved -->
+        <dontSee selector="{{CheckoutCartSummarySection.cartEmptyMessage}}" userInput="You have no items in your shopping cart" stepKey="dontSeeEmptyCartMessage"/>
+        <see selector="{{CheckoutPaymentSection.orderSummary}}" userInput="Order Summary" stepKey="seeOrderSummaryStillPresent"/>
+
+        <!-- Assert: retry is possible - Place Order button is present and enabled again -->
+        <seeElement selector="{{CheckoutPaymentSection.placeOrder}}" stepKey="seePlaceOrderButtonAvailableForRetry"/>
+        <dontSeeElement selector="{{CheckoutPaymentSection.placeOrder}}[disabled]" stepKey="placeOrderButtonNotDisabled"/>
+    </test>
+</tests>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0150
+  intent_id: TI-0150
+  decision: no_observation
+  cited_obs: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontPdpToPspNavigationDisplaysAccurateProductInfoTest">
+        <annotations>
+            <features value="Product Specification Page"/>
+            <stories value="PDP to PSP navigation"/>
+            <title value="PSP displays accurate product info and functional Add to Order CTA when reached from PDP"/>
+            <description value="Verify that a logged-in user can navigate from the PDP to the PSP for a NAV-mapped product and that the PSP shows accurate product name (with NAV Part Number prefix), image, price, description, specifications, and a visible/functional Add to Order CTA, with no layout or content errors."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0150"/>
+            <group value="product"/>
+            <group value="psp"/>
+            <group value="smoke"/>
+            <group value="core_functional_flow"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+            <see selector="{{StorefrontCustomerSidebarSection.MyAccount}}" userInput="My Account" stepKey="assertLoggedIn"/>
+        </before>
+
+        <!-- Search catalog for a NAV-mapped product -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=231080M" stepKey="searchForNavPartNumberProduct"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+        <see userInput="231080M" stepKey="seeNavPartNumberPrefixInListing"/>
+        <see userInput="Small Beer Gas Mix" stepKey="seeProductNameInListing"/>
+        <dontSee userInput="404 Not Found" stepKey="noNotFoundOnListing"/>
+
+        <!-- Navigate into the PDP -->
+        <click selector="//a[contains(., '231080M') and contains(., 'Small Beer Gas Mix')]" stepKey="clickProductLink"/>
+        <waitForPageLoad stepKey="waitForPdpLoad"/>
+        <seeElement selector=".page-title" stepKey="seePdpTitleElement"/>
+        <see selector=".page-title" userInput="231080M" stepKey="seePdpTitleHasPartNumber"/>
+        <see selector=".page-title" userInput="Small Beer Gas Mix" stepKey="seePdpTitleHasProductName"/>
+        <seeElement selector=".product.media img" stepKey="seePdpImage"/>
+        <seeElement selector=".product-info-price" stepKey="seePdpPrice"/>
+        <dontSee userInput="Notice: Undefined" stepKey="noPhpErrorOnPdp"/>
+
+        <!-- Navigate from PDP to the PSP -->
+        <scrollTo selector="{{StorefrontProductInfoMainSection.productAddToCartButton}}" stepKey="scrollToPdpActions"/>
+        <click selector="//a[contains(., 'Specification') or contains(., 'View Specification') or contains(., 'PSP')]" stepKey="clickThroughToPsp"/>
+        <waitForPageLoad stepKey="waitForPspLoad"/>
+
+        <!-- Verify PSP renders accurate product information -->
+        <see selector=".page-title" userInput="231080M" stepKey="seePspTitleHasNavPartNumberPrefix"/>
+        <see selector=".page-title" userInput="Small Beer Gas Mix" stepKey="seePspTitleHasProductName"/>
+        <seeElement selector=".product.media img" stepKey="seePspImage"/>
+        <seeElement selector=".product-info-price" stepKey="seePspPrice"/>
+        <seeElement selector=".product.attribute.description" stepKey="seePspDescription"/>
+        <seeElement selector=".product.attribute.specifications, #product-attribute-specs-table" stepKey="seePspSpecifications"/>
+
+        <!-- Verify Add to Order CTA is visible and functional -->
+        <seeElement selector="//button[contains(., 'Add to Order') or contains(., 'Add to Cart')]" stepKey="seeAddToOrderCta"/>
+        <click selector="//button[contains(., 'Add to Order') or contains(., 'Add to Cart')]" stepKey="clickAddToOrderCta"/>
+        <waitForPageLoad stepKey="waitForAddToOrderResult"/>
+        <dontSee userInput="Fatal error" stepKey="noFatalErrorAfterAddToOrder"/>
+        <dontSee userInput="exception" stepKey="noExceptionAfterAddToOrder"/>
+        <see userInput="You added" stepKey="seeAddToOrderSuccessMessage"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout/cart/" stepKey="goToCartForCleanup"/>
+            <waitForPageLoad stepKey="waitForCartLoad"/>
+            <conditionalClick selector="//button[@title='Remove item']" dependentSelector="//button[@title='Remove item']" visible="true" stepKey="removeAddedItem"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

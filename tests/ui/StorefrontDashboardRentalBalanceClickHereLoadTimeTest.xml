@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardRentalBalanceClickHereLoadTimeTest">
+        <annotations>
+            <stories value="Dashboard Rental Balance"/>
+            <title value="Rental Balance 'click here' link loads within 2.2 seconds"/>
+            <description value="REC-0283 / TI-0283 / decision=no_observation / cited OBS=[none]. Verifies that on Magento 2.4.6-p9, an onboarded customer clicking the 'click here' link in the Dashboard Rental Balance (tanks on hand) section reaches the resulting page within a 2.2s (2200ms) load-time budget, per originating regression suite 'Compatibility &amp; Performance Te:14'."/>
+            <severity value="MINOR"/>
+            <group value="account-services"/>
+            <group value="performance"/>
+        </annotations>
+
+        <arguments>
+            <argument name="maxLoadTimeMs" type="string" defaultValue="2200"/>
+        </arguments>
+
+        <!-- Precondition: customer is logged in as an onboarded customer with an active rental product (tanks on hand) -->
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+        <waitForPageLoad stepKey="waitForSignInPageLoad"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardAfterLogin"/>
+
+        <!-- Navigate explicitly to the customer Dashboard -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardPage"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Assert Rental Balance section and the 'click here' link are visible -->
+        <see selector="body" userInput="Rental Balance" stepKey="seeRentalBalanceSection"/>
+        <seeElement selector="//*[contains(., 'Rental Balance')]//a[contains(text(), 'click here')]" stepKey="seeClickHereLink"/>
+
+        <!-- Reset performance timing baseline right before navigation triggered by the link -->
+        <executeJS function="window.__v7ClickHereStart = window.performance.timing.navigationStart;" stepKey="noteBaselineNote"/>
+
+        <click selector="//*[contains(., 'Rental Balance')]//a[contains(text(), 'click here')]" stepKey="clickTanksOnHandLink"/>
+        <waitForPageLoad stepKey="waitForTanksOnHandPageLoad"/>
+
+        <!-- Grab load duration (navigationStart -> loadEventEnd) in ms from the destination page's own Navigation Timing entry -->
+        <executeJS function="return (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart);" stepKey="grabLoadDurationMs"/>
+
+        <assertLessThanOrEqual stepKey="assertLoadTimeWithinBudget">
+            <expectedResult type="string">{{maxLoadTimeMs}}</expectedResult>
+            <actualResult type="variable">grabLoadDurationMs</actualResult>
+        </assertLessThanOrEqual>
+    </test>
+</tests>

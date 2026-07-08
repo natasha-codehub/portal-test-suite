@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutPoNotRequiredWithFormatBlankSucceedsTest">
+        <annotations>
+            <stories value="PO Format Validation - Location Level"/>
+            <title value="Order submits with blank PO when PO Required=No even though a PO Format pattern is defined"/>
+            <description value="REC-0240 / TI-0240 (decision: no_observation, no cited OBS ids). Location configured with PO Required = No and PO Format = ###-XX; leaving the PO field blank during checkout must not block order placement."/>
+            <severity value="CRITICAL"/>
+            <group value="location"/>
+            <group value="checkout"/>
+        </annotations>
+        <before>
+            <!-- Log in as the primary test customer/location user -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitAfterSignIn"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <!-- Preconditions assumed already satisfied on the test fixture location:
+             PO Required = No, PO Format = ###-XX (per test_data_hints) -->
+
+        <amOnPage url="checkout/cart" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+        <see selector="{{CheckoutCartProductSection.ProductInCart}}" userInput="" stepKey="noopSeeCartLoaded" after="waitForCartPage"/>
+
+        <click selector="{{CheckoutCartSummarySection.proceedToCheckoutButton}}" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+
+        <!-- Advance to the shipping/payment review step where the PO field is rendered -->
+        <waitForElementVisible selector="#checkout-step-shipping" stepKey="waitForShippingStep"/>
+        <click selector="button.button.action.continue.primary" stepKey="clickContinueToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Explicitly leave the PO Number field blank -->
+        <waitForElementVisible selector="input[name='po_number']" stepKey="waitForPoField"/>
+        <clearField selector="input[name='po_number']" stepKey="clearPoField"/>
+
+        <click selector="button.checkout.payment.method.place-order button.action.primary.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad stepKey="waitForOrderResult"/>
+
+        <!-- Assert no PO format/required validation error is shown -->
+        <dontSee selector=".message-error" userInput="PO Number is required" stepKey="dontSeePoRequiredError"/>
+        <dontSee selector=".message-error" userInput="###-XX" stepKey="dontSeePoFormatError"/>
+        <dontSeeElement selector="div.mage-error[for='po_number']" stepKey="dontSeePoFieldInlineError"/>
+
+        <!-- Assert the order actually completed successfully -->
+        <seeElement selector="{{CheckoutSuccessMainSection.success}}" stepKey="seeOrderSuccessBlock"/>
+        <see selector="{{CheckoutSuccessMainSection.orderNumber}}" userInput="Your order number is" stepKey="seeOrderNumberText"/>
+    </test>
+</tests>

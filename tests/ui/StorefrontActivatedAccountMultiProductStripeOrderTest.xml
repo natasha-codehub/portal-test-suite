@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0040
+  intent_id: TI-0040
+  decision: no_observation
+  cited_OBS: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontActivatedAccountMultiProductStripeOrderTest">
+        <annotations>
+            <stories value="Stripe Checkout Flow"/>
+            <title value="Activated account places multi-product order via Stripe"/>
+            <description value="After account activation, add multiple products with varying quantities to the cart and place an order using Stripe as the payment method; order must be confirmed and appear in order history with correct line items, quantities, and paid status."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+            <see selector="{{StorefrontCustomerSidebarSection.sidebarTitle}}" userInput="My Account" stepKey="seeLoggedIn"/>
+        </before>
+
+        <!-- Add first product (qty 1) to cart -->
+        <amOnPage url="catalogsearch/result/?q={{_defaultProduct.sku}}" stepKey="searchFirstProduct"/>
+        <waitForPageLoad stepKey="waitForSearchResultsOne"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openFirstProduct"/>
+        <waitForPageLoad stepKey="waitForFirstProductPage"/>
+        <fillField selector="{{StorefrontProductInfoMainSection.qtyField}}" userInput="1" stepKey="fillQtyOne"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCartBtn}}" stepKey="addFirstProductToCart"/>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.successMsg}}" time="30" stepKey="waitAddFirstSuccess"/>
+        <see selector="{{StorefrontProductInfoMainSection.successMsg}}" userInput="You added" stepKey="seeFirstAdded"/>
+
+        <!-- Add second product (qty 3) to cart -->
+        <amOnPage url="catalogsearch/result/?q={{_defaultProduct2.sku}}" stepKey="searchSecondProduct"/>
+        <waitForPageLoad stepKey="waitForSearchResultsTwo"/>
+        <click selector="{{StorefrontCategoryMainSection.productLink}}" stepKey="openSecondProduct"/>
+        <waitForPageLoad stepKey="waitForSecondProductPage"/>
+        <fillField selector="{{StorefrontProductInfoMainSection.qtyField}}" userInput="3" stepKey="fillQtyThree"/>
+        <click selector="{{StorefrontProductInfoMainSection.addToCartBtn}}" stepKey="addSecondProductToCart"/>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.successMsg}}" time="30" stepKey="waitAddSecondSuccess"/>
+        <see selector="{{StorefrontProductInfoMainSection.successMsg}}" userInput="You added" stepKey="seeSecondAdded"/>
+
+        <!-- Verify cart contents before checkout -->
+        <amOnPage url="checkout/cart" stepKey="goToCart"/>
+        <waitForPageLoad stepKey="waitForCartPage"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.errorMessage}}" stepKey="noCartError"/>
+        <see selector="{{CheckoutCartProductSection.ProductRowByPosition('1')}}" userInput="{{_defaultProduct.sku}}" stepKey="seeFirstSkuInCart"/>
+        <see selector="{{CheckoutCartProductSection.ProductRowByPosition('2')}}" userInput="{{_defaultProduct2.sku}}" stepKey="seeSecondSkuInCart"/>
+
+        <!-- Proceed to checkout -->
+        <click selector="{{CheckoutCartSummarySection.proceedToCheckoutButton}}" stepKey="clickProceedToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPage"/>
+
+        <!-- Shipping step -->
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" time="30" stepKey="waitForShippingStep"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextOnShipping"/>
+        <waitForPageLoad stepKey="waitForPaymentStep"/>
+
+        <!-- Select Stripe as payment method -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.paymentSectionTitle}}" time="30" stepKey="waitForPaymentSection"/>
+        <click selector="{{CheckoutPaymentSection.checkPaymentMethod('stripe_payments')}}" stepKey="selectStripePayment"/>
+        <waitForPageLoad stepKey="waitAfterSelectStripe"/>
+
+        <!-- Place order -->
+        <waitForElementVisible selector="{{CheckoutPaymentSection.placeOrderStripe}}" time="30" stepKey="waitForPlaceOrderBtn"/>
+        <click selector="{{CheckoutPaymentSection.placeOrderStripe}}" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderSuccessPage"/>
+
+        <!-- Assert order confirmation -->
+        <see selector="{{CheckoutSuccessMainSection.orderConfirmationTitle}}" userInput="Thank you for your order" stepKey="seeOrderConfirmation"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabOrderNumber"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.errorMessage}}" stepKey="noOrderErrorMessage"/>
+
+        <!-- Verify order appears in order history with correct line items and paid status -->
+        <amOnPage url="sales/order/history" stepKey="goToOrderHistory"/>
+        <waitForPageLoad stepKey="waitForOrderHistoryPage"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderId}}" userInput="$grabOrderNumber" stepKey="seeOrderInHistory"/>
+        <click selector="{{StorefrontCustomerOrderViewSection.viewOrderLinkByNumber($grabOrderNumber)}}" stepKey="clickViewOrder"/>
+        <waitForPageLoad stepKey="waitForOrderViewPage"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderItemsTable}}" userInput="{{_defaultProduct.sku}}" stepKey="seeFirstSkuInOrder"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderItemsTable}}" userInput="{{_defaultProduct2.sku}}" stepKey="seeSecondSkuInOrder"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderItemQty('1')}}" userInput="1" stepKey="seeFirstQty"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderItemQty('2')}}" userInput="3" stepKey="seeSecondQty"/>
+        <see selector="{{StorefrontCustomerOrderViewSection.orderStatus}}" userInput="Processing" stepKey="seeOrderPaidStatus"/>
+
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logout"/>
+        </after>
+    </test>
+</tests>
