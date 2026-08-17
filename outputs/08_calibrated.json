@@ -1,0 +1,2303 @@
+{
+ "run_id": "2026-08-17T18:17:47",
+ "global_precision": 0.7273,
+ "calibrated": [
+  {
+   "intent_id": "TI-0045",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.4125,
+   "total_delta": -0.1675,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "wallet",
+     "delta": -0.1
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0317",
+   "confidence": 0.55,
+   "adjusted_confidence": 0.4685,
+   "total_delta": -0.0815,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE"
+   ],
+   "n_cited": 4,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0104",
+   "confidence": 0.55,
+   "adjusted_confidence": 0.4879,
+   "total_delta": -0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ],
+   "n_cited": 1,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0106",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.5179,
+   "total_delta": -0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ],
+   "n_cited": 1,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0081",
+   "confidence": 0.55,
+   "adjusted_confidence": 0.5292,
+   "total_delta": -0.0208,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0188",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.5292,
+   "total_delta": -0.0908,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "wallet",
+     "delta": -0.1
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0189",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.5292,
+   "total_delta": -0.0908,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "wallet",
+     "delta": -0.1
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0153",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.5676,
+   "total_delta": -0.0124,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0092",
+   "confidence": 0.55,
+   "adjusted_confidence": 0.587,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0098",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.587,
+   "total_delta": 0.007,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0207",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.5916,
+   "total_delta": -0.0284,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "CONFLICT_FIRING_BUT_ABSENT",
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 4,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0270",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.5992,
+   "total_delta": -0.0208,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "EXTERNAL_OR_ELSEWHERE"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0193",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6076,
+   "total_delta": -0.0124,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0168",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6152,
+   "total_delta": -0.0048,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0034",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6216,
+   "total_delta": 0.0016,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0331",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6354,
+   "total_delta": 0.0154,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0082",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6388,
+   "total_delta": 0.0188,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "uninformative",
+   "code_labels": [
+    "UNKNOWN"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0126",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6388,
+   "total_delta": 0.0188,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0053",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.6421,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0332",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.6426,
+   "total_delta": 0.0626,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0176",
+   "confidence": 0.58,
+   "adjusted_confidence": 0.6448,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0039",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6452,
+   "total_delta": 0.0252,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0182",
+   "confidence": 0.68,
+   "adjusted_confidence": 0.6499,
+   "total_delta": -0.0301,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 16,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0004",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.657,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0086",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.657,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0093",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.657,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0094",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.657,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0095",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.657,
+   "total_delta": 0.037,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0156",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6654,
+   "total_delta": 0.0454,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 4,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0060",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.673,
+   "total_delta": 0.053,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0051",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6821,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0054",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6821,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0058",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6821,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0172",
+   "confidence": 0.62,
+   "adjusted_confidence": 0.6848,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0219",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.6916,
+   "total_delta": -0.0284,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0224",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.6916,
+   "total_delta": -0.0284,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0005",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.6968,
+   "total_delta": -0.0232,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0147",
+   "confidence": 0.68,
+   "adjusted_confidence": 0.6976,
+   "total_delta": 0.0176,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0167",
+   "confidence": 0.6,
+   "adjusted_confidence": 0.7017,
+   "total_delta": 0.1017,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0165",
+   "confidence": 0.68,
+   "adjusted_confidence": 0.7121,
+   "total_delta": 0.0321,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0179",
+   "confidence": 0.68,
+   "adjusted_confidence": 0.7148,
+   "total_delta": 0.0348,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0202",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7152,
+   "total_delta": -0.0048,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0096",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.727,
+   "total_delta": 0.007,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0056",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7292,
+   "total_delta": 0.0092,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0061",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7292,
+   "total_delta": 0.0092,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0159",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7292,
+   "total_delta": 0.0092,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "uninformative",
+   "code_labels": [
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0333",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7354,
+   "total_delta": 0.0154,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0040",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7376,
+   "total_delta": 0.0176,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0186",
+   "confidence": 0.83,
+   "adjusted_confidence": 0.7392,
+   "total_delta": -0.0908,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "wallet",
+     "delta": -0.1
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0113",
+   "confidence": 0.68,
+   "adjusted_confidence": 0.7421,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0164",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7521,
+   "total_delta": 0.0321,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0157",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7558,
+   "total_delta": 0.0358,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0043",
+   "confidence": 0.74,
+   "adjusted_confidence": 0.7652,
+   "total_delta": 0.0252,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0057",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.773,
+   "total_delta": 0.053,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0166",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7745,
+   "total_delta": 0.0545,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 4,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0169",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7745,
+   "total_delta": 0.0545,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "3+",
+     "delta": -0.0214
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "LIVE",
+    "UNKNOWN"
+   ],
+   "n_cited": 3,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0191",
+   "confidence": 0.78,
+   "adjusted_confidence": 0.7757,
+   "total_delta": -0.0043,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "external",
+     "delta": -0.0591
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ],
+   "n_cited": 1,
+   "external_origin": true
+  },
+  {
+   "intent_id": "TI-0002",
+   "confidence": 0.78,
+   "adjusted_confidence": 0.7774,
+   "total_delta": -0.0026,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "onboarding",
+     "delta": -0.0118
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0059",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7821,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0070",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7821,
+   "total_delta": 0.0621,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "orders",
+     "delta": 0.0529
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0334",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7826,
+   "total_delta": 0.0626,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "account-services",
+     "delta": 0.0438
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0041",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7848,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0044",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7848,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0170",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7848,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0181",
+   "confidence": 0.72,
+   "adjusted_confidence": 0.7848,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0187",
+   "confidence": 0.9,
+   "adjusted_confidence": 0.8092,
+   "total_delta": -0.0908,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "2",
+     "delta": -0.0138
+    },
+    {
+     "scope": "feature_area",
+     "value": "wallet",
+     "delta": -0.1
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "contradicted",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ],
+   "n_cited": 2,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0200",
+   "confidence": 0.78,
+   "adjusted_confidence": 0.8148,
+   "total_delta": 0.0348,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "NONE",
+     "delta": -0.017
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  },
+  {
+   "intent_id": "TI-0047",
+   "confidence": 0.78,
+   "adjusted_confidence": 0.8448,
+   "total_delta": 0.0648,
+   "deltas": [
+    {
+     "scope": "cited_origin",
+     "value": "app_code_only",
+     "delta": 0.01
+    },
+    {
+     "scope": "n_cited",
+     "value": "1",
+     "delta": 0.0258
+    },
+    {
+     "scope": "feature_area",
+     "value": "checkout",
+     "delta": 0.016
+    },
+    {
+     "scope": "human",
+     "value": "PASS",
+     "delta": 0.013
+    }
+   ],
+   "evidence_outcome": "corroborated",
+   "code_labels": [
+    "LIVE"
+   ],
+   "n_cited": 1,
+   "external_origin": false
+  }
+ ]
+}

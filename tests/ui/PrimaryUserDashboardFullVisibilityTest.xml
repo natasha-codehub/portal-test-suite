@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PrimaryUserDashboardFullVisibilityTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Primary User Login and Dashboard Visibility"/>
+            <title value="Primary User logs in and has full visibility of dashboard features"/>
+            <description value="REC-0026 / TI-0026 (decision=no_observation): Primary User authenticates successfully, is redirected to the Primary dashboard, and has full visibility of orders/invoices list, business information, wallet balance/details, and Pay Now option. No cited OBS ids apply (OBS-0024/OBS-0025/OBS-0031 concern unrelated invalid-login/Stripe/session-expired flows)."/>
+            <severity value="CRITICAL"/>
+            <group value="login"/>
+            <group value="onboarding"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="navigateToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <!-- Log in with valid Primary User credentials -->
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillPrimaryUserEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPrimaryUserPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Verify successful authentication and redirect to the Primary dashboard -->
+        <seeInCurrentUrl url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="seeOnDashboardUrl"/>
+        <dontSee selector="{{StorefrontCustomerSignInFormSection.errorMessage}}" userInput="Invalid login or password" stepKey="dontSeeInvalidLoginError"/>
+        <dontSee selector=".message-error" userInput="session has expired" stepKey="dontSeeSessionExpiredError"/>
+
+        <!-- Orders and invoices list visible -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}sales/order/history/" stepKey="navigateToOrdersHistory"/>
+        <waitForPageLoad stepKey="waitForOrdersHistoryLoad"/>
+        <seeElement selector="{{StorefrontCustomerOrderSection.orderId}}" stepKey="seeOrdersInList"/>
+        <dontSee selector=".message-error" stepKey="dontSeeOrdersError"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="navigateBackToDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardReload"/>
+        <seeElement selector="{{CustomerAccountInformationSection.invoicesLink}}" stepKey="seeInvoicesLink"/>
+
+        <!-- Business information visible -->
+        <seeElement selector="{{CustomerAccountInformationSection.businessInfoSection}}" stepKey="seeBusinessInfoSection"/>
+        <dontSeeElement selector="{{CustomerAccountInformationSection.businessInfoRestrictedNotice}}" stepKey="dontSeeBusinessInfoRestricted"/>
+
+        <!-- Wallet balance/details visible -->
+        <seeElement selector="{{CustomerAccountInformationSection.walletBalanceBlock}}" stepKey="seeWalletBalanceBlock"/>
+        <dontSee selector="{{CustomerAccountInformationSection.walletBalanceBlock}}" userInput="unavailable" stepKey="dontSeeWalletUnavailable"/>
+
+        <!-- Pay Now option visible -->
+        <seeElement selector="{{CustomerAccountInformationSection.payNowButton}}" stepKey="seePayNowButton"/>
+        <assertElementNotContainsAttribute stepKey="assertPayNowNotDisabled">
+            <argument name="selector" value="{{CustomerAccountInformationSection.payNowButton}}"/>
+            <argument name="attribute" value="class"/>
+            <argument name="value" value="disabled"/>
+        </assertElementNotContainsAttribute>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutPrimaryUser"/>
+        </after>
+    </test>
+</tests>

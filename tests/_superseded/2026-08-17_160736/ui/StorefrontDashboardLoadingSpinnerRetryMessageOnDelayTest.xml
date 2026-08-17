@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Test: REC-0125 / TI-0125
+  decision: no_observation
+  Cited OBS ids: none (matched_observations: [])
+  This test targets TI-0125 (Dashboard / navigation): simulate a network/API delay while the
+  customer dashboard loads and assert the UI shows a loading spinner plus a retry/actionable
+  message for the duration of the delay, rather than a blank or broken screen.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardLoadingSpinnerRetryMessageOnDelayTest">
+        <annotations>
+            <features value="Dashboard"/>
+            <stories value="Slow dashboard loading (REC-0125 / TI-0125)"/>
+            <title value="Dashboard shows loading spinner and retry message during simulated network delay"/>
+            <description value="Simulates an API/network delay while the customer account dashboard loads and verifies that a loading spinner is shown along with an actionable retry message for the duration of the delay, preventing a blank or broken screen."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="TI-0125"/>
+            <group value="dashboard"/>
+            <group value="navigation"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+        </after>
+
+        <!-- Simulate network/API latency by intercepting fetch/XHR before navigating to the dashboard,
+             per the intent's precondition of using a proxy/mock to introduce a high-latency delay. -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="goToDashboardFirst"/>
+        <waitForPageLoad stepKey="waitInitialLoad"/>
+
+        <executeJS function="window.__origFetch = window.fetch; window.fetch = function(){ return new Promise(function(resolve, reject){ setTimeout(function(){ resolve(window.__origFetch.apply(window, arguments)); }, 8000); }); };" stepKey="injectFetchDelay"/>
+        <executeJS function="var open = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function(){ var args = arguments; var xhr = this; var origSend = xhr.send; xhr.send = function(){ var sendArgs = arguments; setTimeout(function(){ origSend.apply(xhr, sendArgs); }, 8000); }; return open.apply(xhr, args); };" stepKey="injectXhrDelay"/>
+
+        <reloadPage stepKey="reloadDashboardWithDelay"/>
+
+        <!-- Immediately after reload, while the delayed request is still pending, the loading spinner must be visible -->
+        <waitForElementVisible selector="{{StorefrontCustomerDashboardSection.loadingMask}}" time="5" stepKey="seeLoadingSpinner"/>
+
+        <!-- An actionable retry message must be shown to the user during the delay window, not a blank/broken page -->
+        <waitForText userInput="retry" selector="body" time="7" stepKey="seeRetryMessage"/>
+        <dontSeeElement selector="{{StorefrontCustomerDashboardSection.blankErrorScreen}}" stepKey="dontSeeBlankScreen"/>
+
+        <!-- Once the delayed response resolves, the dashboard content should render and the spinner should be gone -->
+        <waitForPageLoad time="15" stepKey="waitForDelayedLoadToResolve"/>
+        <waitForElementNotVisible selector="{{StorefrontCustomerDashboardSection.loadingMask}}" time="10" stepKey="spinnerGoneAfterResolve"/>
+        <seeElement selector="{{StorefrontCustomerDashboardSection.dashboardContent}}" stepKey="seeDashboardContentRendered"/>
+    </test>
+</tests>

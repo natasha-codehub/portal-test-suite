@@ -2,18 +2,21 @@
 /**
  * rec_id: REC-0219
  * intent_id: TI-0219
- * decision: no_observation
- * cited_observations: none (no matched observations; behavior asserted directly from reconciled spec)
+ * decision: behavior_regressed
+ * Cited observations: OBS-0010, OBS-0037, OBS-0004
  *
- * Behavior under test: Sending a deletion request to the delete-orphaned-account API endpoint
- * with Bev_Portal_Location_ID__c = null and a valid Parent ID must still process the deletion
- * for the Parent entity and must not throw an error that blocks the operation due to the
- * missing Location ID.
+ * Verifies that POSTing a deletion request to the delete-orphaned-account
+ * endpoint with a null Bev_Portal_Location_ID__c and a valid Parent ID
+ * still completes the Parent-only deletion instead of throwing
+ * Magento\Framework\Exception\NoSuchEntityException ("No such entity with
+ * addressId = ") or surfacing the 'DeleteOrphanedLocation Error' parent/
+ * location id mismatch seen in production logs.
  */
 
 namespace Sentinel\Tests\Api;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Cookie\CookieJar;
 use PHPUnit\Framework\TestCase;
 
 class DeleteOrphanedAccountNullLocationIdTest extends TestCase
@@ -29,108 +32,115 @@ class DeleteOrphanedAccountNullLocationIdTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->baseUrl = $_ENV['MAGENTO_BASE_URL'] ?? '';
-        if (empty($this->baseUrl)) {
+        $baseUrl = $_ENV['MAGENTO_BASE_URL'] ?? null;
+        $email = $_ENV['TEST_PRIMARY_USER_EMAIL'] ?? null;
+        $password = $_ENV['TEST_PRIMARY_USER_PASSWORD'] ?? null;
+
+        if (!$baseUrl) {
             $this->markTestSkipped('MAGENTO_BASE_URL is not set.');
         }
-
-        $email = $_ENV['TEST_PRIMARY_USER_EMAIL'] ?? '';
-        $password = $_ENV['TEST_PRIMARY_USER_PASSWORD'] ?? '';
-        if (empty($email) || empty($password)) {
-            $this->markTestSkipped('TEST_PRIMARY_USER_EMAIL / TEST_PRIMARY_USER_PASSWORD are not set.');
+        if (!$email || !$password) {
+            $this->markTestSkipped('TEST_PRIMARY_USER_EMAIL/TEST_PRIMARY_USER_PASSWORD are not set.');
         }
 
+        $this->baseUrl = rtrim($baseUrl, '/');
+
         $this->client = new Client([
-            'base_uri' => rtrim($this->baseUrl, '/') . '/',
+            'base_uri' => $this->baseUrl,
             'http_errors' => false,
+            'cookies' => CookieJar::fromArray([], parse_url($this->baseUrl, PHP_URL_HOST)),
             'timeout' => 30,
         ]);
 
-        // Obtain an admin bearer token to authenticate the integration-style call,
-        // since the delete-orphaned-account endpoint is a Salesforce->Atlas relay
-        // that requires an authenticated service caller.
-        $tokenResponse = $this->client->post('rest/V1/integration/admin/token', [
+        // Attempt to obtain an admin/API token to authorize the Salesforce relay endpoint call.
+        $tokenResponse = $this->client->request('POST', '/rest/V1/integration/admin/token', [
             'json' => [
                 'username' => $email,
                 'password' => $password,
             ],
+            'headers' => ['Content-Type' => 'application/json'],
         ]);
 
         if ($tokenResponse->getStatusCode() === 200) {
-            $body = (string) $tokenResponse->getBody();
-            $decoded = json_decode($body, true);
-            if (is_string($decoded)) {
-                $this->adminToken = $decoded;
+            $body = json_decode((string) $tokenResponse->getBody(), true);
+            if (is_string($body)) {
+                $this->adminToken = $body;
             }
         }
     }
 
     protected function tearDown(): void
     {
-        // No portal state is created by this test (deletion of a pre-seeded orphaned
-        // Parent record is the operation under test itself), so there is nothing to
-        // roll back here.
+        // Endpoint under test performs a destructive delete on pre-seeded
+        // orphaned test fixtures; no additional cart/session state was
+        // created by this test that requires cleanup.
     }
 
-    public function testDeletionProcessesForParentWhenLocationIdIsNull(): void
+    public function testDeletionProceedsForParentWhenLocationIdIsNull(): void
     {
-        if (empty($this->adminToken)) {
-            $this->markTestSkipped('Could not obtain an admin token to call the delete-orphaned-account endpoint.');
+        $parentId = $_ENV['TEST_ORPHANED_PARENT_ID'] ?? null;
+        if (!$parentId) {
+            $this->markTestSkipped(
+                'TEST_ORPHANED_PARENT_ID is not set; a pre-seeded orphaned Parent record id is required to exercise this endpoint safely.'
+            );
         }
 
-        // Test data per TI-0219 hints: Bev_Portal_Location_ID__c = null, valid Parent ID,
-        // with Location, Parent, and User records pre-seeded in the portal.
-        $payload = [
-            'Bev_Portal_Location_ID__c' => null,
-            'Bev_Portal_Parent_ID__c' => 'PARENT-TEST-0219',
-        ];
+        $headers = ['Content-Type' => 'application/json'];
+        if ($this->adminToken) {
+            $headers['Authorization'] = 'Bearer ' . $this->adminToken;
+        }
 
-        $response = $this->client->post('rest/V1/delete-orphaned-account', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->adminToken,
-                'Content-Type' => 'application/json',
+        $response = $this->client->request('POST', '/rest/V1/delete-orphaned-account', [
+            'headers' => $headers,
+            'json' => [
+                'Bev_Portal_Location_ID__c' => null,
+                'Bev_Portal_Parent_ID__c' => $parentId,
             ],
-            'json' => $payload,
+            'allow_redirects' => false,
         ]);
 
-        $status = $response->getStatusCode();
+        $statusCode = $response->getStatusCode();
         $rawBody = (string) $response->getBody();
 
-        // Core assertion: the null Location ID must never cause a crash / server error.
-        $this->assertLessThan(
+        // The regression: a 500 with an uncaught NoSuchEntityException, or a
+        // 200 body that still surfaces the exception/mismatch message.
+        $this->assertNotEquals(
             500,
-            $status,
-            'delete-orphaned-account must not return a server error when Bev_Portal_Location_ID__c is null. Body: ' . $rawBody
+            $statusCode,
+            'Endpoint must not 500 / throw an uncaught exception when Location ID is null. Body: ' . $rawBody
         );
 
-        // The response must not surface a validation error that blocks the operation
-        // specifically because the Location ID is missing/null.
-        $this->assertDoesNotMatchRegularExpression(
-            '/location.*(id).*(required|missing|null|invalid)/i',
+        $this->assertContains(
+            $statusCode,
+            [200, 201],
+            'Expected a success status code for Parent-only deletion when Location ID is null. Got ' . $statusCode . '. Body: ' . $rawBody
+        );
+
+        $this->assertStringNotContainsString(
+            'NoSuchEntityException',
             $rawBody,
-            'Response must not block the deletion due to the missing/null Location ID. Body: ' . $rawBody
+            'Response must not surface Magento\\Framework\\Exception\\NoSuchEntityException when addressId/Location ID is null.'
         );
 
-        if ($status >= 200 && $status < 300) {
-            $decoded = json_decode($rawBody, true);
-            $this->assertIsArray(
-                $decoded,
-                'Successful response body must be decodable JSON confirming the deletion outcome.'
-            );
+        $this->assertStringNotContainsString(
+            'No such entity with addressId',
+            $rawBody,
+            'Response must not surface the "No such entity with addressId =" error for a null Location ID.'
+        );
 
-            $flatBody = strtolower($rawBody);
+        $this->assertStringNotContainsString(
+            'DeleteOrphanedLocation Error',
+            $rawBody,
+            'Response must not surface a DeleteOrphanedLocation parent/location id mismatch error when Location ID is null.'
+        );
+
+        $decoded = json_decode($rawBody, true);
+        if (is_array($decoded)) {
+            $flattened = json_encode($decoded);
             $this->assertStringNotContainsString(
                 'error',
-                $flatBody,
-                'A 2xx response must not contain an error indicator when the Parent deletion succeeds.'
-            );
-        } else {
-            // Any non-2xx, non-5xx status (e.g. 401/403) means auth/config prevented the
-            // call from being exercised in this environment, not that the null Location ID
-            // blocked the deletion logic itself.
-            $this->markTestIncomplete(
-                'delete-orphaned-account did not return a 2xx response (status ' . $status . '); '
-                . 'unable to confirm Parent-only deletion in this environment. Body: ' . $rawBody
+                strtolower((string) ($decoded['status'] ?? '')),
+                'Response status field must not indicate an error for Parent-only deletion with null Location ID.'
             );
         }
     }

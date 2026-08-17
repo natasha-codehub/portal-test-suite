@@ -1,0 +1,809 @@
+{
+ "run_id": "2026-08-17T16:07:36",
+ "selection": {
+  "gates": [
+   "FAIL"
+  ],
+  "below": null,
+  "dim": null,
+  "n": 27
+ },
+ "before": [
+  {
+   "intent_id": "TI-0002",
+   "generation_id": "GEN-0002",
+   "level": "api",
+   "file": "api/CardDetailsRenderTest.php",
+   "composite": 49.1,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 32.0,
+    "grounding_fidelity": 48.0,
+    "assertion_quality": 50.0,
+    "executability": 62.0
+   }
+  },
+  {
+   "intent_id": "TI-0011",
+   "generation_id": "GEN-0011",
+   "level": "db",
+   "file": "db/SalesforceCasePriorityUnchangedTest.php",
+   "composite": 48.0,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 38.0,
+    "grounding_fidelity": 68.0,
+    "assertion_quality": 32.0,
+    "executability": 38.0
+   }
+  },
+  {
+   "intent_id": "TI-0018",
+   "generation_id": "GEN-0018",
+   "level": "ui",
+   "file": "ui/OnboardingDashboardNavigationTest.xml",
+   "composite": 43.35,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 78.0,
+    "behavior_fidelity": 52.0,
+    "grounding_fidelity": 18.0,
+    "assertion_quality": 35.0,
+    "executability": 45.0
+   }
+  },
+  {
+   "intent_id": "TI-0031",
+   "generation_id": "GEN-0031",
+   "level": "ui",
+   "file": "ui/PortalPriceProgramSyncDisplayTest.xml",
+   "composite": 36.4,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 22.0,
+    "grounding_fidelity": 30.0,
+    "assertion_quality": 22.0,
+    "executability": 62.0
+   }
+  },
+  {
+   "intent_id": "TI-0033",
+   "generation_id": "GEN-0033",
+   "level": "ui",
+   "file": "ui/AdminNavOrderEntryLogReprocessButtonTest.xml",
+   "composite": 47.95,
+   "gate": "FAIL",
+   "worst_dim": "grounding_fidelity",
+   "dims": {
+    "syntactic_validity": 72.0,
+    "behavior_fidelity": 65.0,
+    "grounding_fidelity": 18.0,
+    "assertion_quality": 42.0,
+    "executability": 40.0
+   }
+  },
+  {
+   "intent_id": "TI-0037",
+   "generation_id": "GEN-0037",
+   "level": "ui",
+   "file": "ui/SubUserAccessReflectsRestructuredHierarchyTest.xml",
+   "composite": 42.1,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 35.0,
+    "grounding_fidelity": 28.0,
+    "assertion_quality": 35.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0059",
+   "generation_id": "GEN-0059",
+   "level": "api",
+   "file": "api/CheckoutInvoiceListPageTest.php",
+   "composite": 45.5,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 28.0,
+    "grounding_fidelity": 55.0,
+    "assertion_quality": 32.0,
+    "executability": 62.0
+   }
+  },
+  {
+   "intent_id": "TI-0061",
+   "generation_id": "GEN-0061",
+   "level": "db",
+   "file": "db/OrderImportLogPersistenceTest.php",
+   "composite": 48.55,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 42.0,
+    "grounding_fidelity": 28.0,
+    "assertion_quality": 55.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0062",
+   "generation_id": "GEN-0062",
+   "level": "ui",
+   "file": "ui/CreateAchInvoiceAppearsInInvoiceListTest.xml",
+   "composite": 49.55,
+   "gate": "FAIL",
+   "worst_dim": "grounding_fidelity",
+   "dims": {
+    "syntactic_validity": 55.0,
+    "behavior_fidelity": 68.0,
+    "grounding_fidelity": 15.0,
+    "assertion_quality": 60.0,
+    "executability": 35.0
+   }
+  },
+  {
+   "intent_id": "TI-0090",
+   "generation_id": "GEN-0090",
+   "level": "ui",
+   "file": "ui/StorefrontCokeConsolidateOnboardingEndToEndTest.xml",
+   "composite": 47.55,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 84.0,
+    "behavior_fidelity": 38.0,
+    "grounding_fidelity": 30.0,
+    "assertion_quality": 58.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0110",
+   "generation_id": "GEN-0110",
+   "level": "ui",
+   "file": "ui/StorefrontAccountClosureRequestConfirmationPromptTest.xml",
+   "composite": 44.3,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 35.0,
+    "grounding_fidelity": 42.0,
+    "assertion_quality": 32.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0115",
+   "generation_id": "GEN-0115",
+   "level": "ui",
+   "file": "ui/StorefrontDashboardDeliveryDaysDisplayTest.xml",
+   "composite": 45.2,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 88.0,
+    "behavior_fidelity": 42.0,
+    "grounding_fidelity": 32.0,
+    "assertion_quality": 33.0,
+    "executability": 58.0
+   }
+  },
+  {
+   "intent_id": "TI-0122",
+   "generation_id": "GEN-0122",
+   "level": "ui",
+   "file": "ui/StorefrontDashboardApiFailureShowsErrorMessageTest.xml",
+   "composite": 45.45,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 32.0,
+    "grounding_fidelity": 45.0,
+    "assertion_quality": 55.0,
+    "executability": 35.0
+   }
+  },
+  {
+   "intent_id": "TI-0125",
+   "generation_id": "GEN-0125",
+   "level": "ui",
+   "file": "ui/StorefrontDashboardLoadingSpinnerRetryMessageOnDelayTest.xml",
+   "composite": 46.3,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 48.0,
+    "grounding_fidelity": 32.0,
+    "assertion_quality": 42.0,
+    "executability": 38.0
+   }
+  },
+  {
+   "intent_id": "TI-0134",
+   "generation_id": "GEN-0134",
+   "level": "ui",
+   "file": "ui/PlaceFirstOrderCtaOneTimePromptTest.xml",
+   "composite": 49.0,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 85.0,
+    "behavior_fidelity": 55.0,
+    "grounding_fidelity": 40.0,
+    "assertion_quality": 40.0,
+    "executability": 35.0
+   }
+  },
+  {
+   "intent_id": "TI-0143",
+   "generation_id": "GEN-0143",
+   "level": "ui",
+   "file": "ui/StorefrontFooterCopyrightYear2026Test.xml",
+   "composite": 37.0,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 82.0,
+    "behavior_fidelity": 20.0,
+    "grounding_fidelity": 50.0,
+    "assertion_quality": 38.0,
+    "executability": 28.0
+   }
+  },
+  {
+   "intent_id": "TI-0149",
+   "generation_id": "GEN-0149",
+   "level": "ui",
+   "file": "ui/StorefrontProductGridPricingProfileAndCSharpCatalogPrecedenceTest.xml",
+   "composite": 36.95,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 70.0,
+    "behavior_fidelity": 28.0,
+    "grounding_fidelity": 35.0,
+    "assertion_quality": 32.0,
+    "executability": 45.0
+   }
+  },
+  {
+   "intent_id": "TI-0155",
+   "generation_id": "GEN-0155",
+   "level": "ui",
+   "file": "ui/StorefrontMyUserTabAccessAndManagementTest.xml",
+   "composite": 46.35,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 42.0,
+    "grounding_fidelity": 22.0,
+    "assertion_quality": 50.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0161",
+   "generation_id": "GEN-0161",
+   "level": "ui",
+   "file": "ui/StorefrontMyOrdersPageLoadAndAccessScopeTest.xml",
+   "composite": 38.9,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 55.0,
+    "behavior_fidelity": 35.0,
+    "grounding_fidelity": 30.0,
+    "assertion_quality": 42.0,
+    "executability": 45.0
+   }
+  },
+  {
+   "intent_id": "TI-0170",
+   "generation_id": "GEN-0170",
+   "level": "api",
+   "file": "api/CheckoutStripePaymentStepControllerTest.php",
+   "composite": 48.4,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 30.0,
+    "grounding_fidelity": 55.0,
+    "assertion_quality": 42.0,
+    "executability": 62.0
+   }
+  },
+  {
+   "intent_id": "TI-0191",
+   "generation_id": "GEN-0191",
+   "level": "config",
+   "file": "config/StripeConfirmationEmailSenderIdentityTest.php",
+   "composite": 43.5,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 32.0,
+    "grounding_fidelity": 30.0,
+    "assertion_quality": 55.0,
+    "executability": 42.0
+   }
+  },
+  {
+   "intent_id": "TI-0211",
+   "generation_id": "GEN-0211",
+   "level": "api",
+   "file": "api/AtlasDeletionRequestApiTest.php",
+   "composite": 49.9,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 93.0,
+    "behavior_fidelity": 35.0,
+    "grounding_fidelity": 42.0,
+    "assertion_quality": 66.0,
+    "executability": 45.0
+   }
+  },
+  {
+   "intent_id": "TI-0225",
+   "generation_id": "GEN-0225",
+   "level": "api",
+   "file": "api/RushOrderInactiveLocationNoHoldCodeTest.php",
+   "composite": 44.0,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 28.0,
+    "grounding_fidelity": 32.0,
+    "assertion_quality": 42.0,
+    "executability": 68.0
+   }
+  },
+  {
+   "intent_id": "TI-0250",
+   "generation_id": "GEN-0250",
+   "level": "ui",
+   "file": "ui/StorefrontCheckoutSubmitOrderWithLocationParentTogglesOffTest.xml",
+   "composite": 48.7,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 42.0,
+    "grounding_fidelity": 35.0,
+    "assertion_quality": 45.0,
+    "executability": 60.0
+   }
+  },
+  {
+   "intent_id": "TI-0260",
+   "generation_id": "GEN-0260",
+   "level": "ui",
+   "file": "ui/StorefrontCardEntryScreenRecordingBlackoutTest.xml",
+   "composite": 30.9,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 58.0,
+    "behavior_fidelity": 28.0,
+    "grounding_fidelity": 15.0,
+    "assertion_quality": 30.0,
+    "executability": 42.0
+   }
+  },
+  {
+   "intent_id": "TI-0261",
+   "generation_id": "GEN-0261",
+   "level": "ui",
+   "file": "ui/VerifyVoiceRecordingMutedDuringCreditCardEntryTest.xml",
+   "composite": 33.0,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 15.0,
+    "grounding_fidelity": 15.0,
+    "assertion_quality": 30.0,
+    "executability": 65.0
+   }
+  },
+  {
+   "intent_id": "TI-0310",
+   "generation_id": "GEN-0310",
+   "level": "ui",
+   "file": "ui/StorefrontIe11UnsupportedBrowserMessageTest.xml",
+   "composite": 46.65,
+   "gate": "FAIL",
+   "worst_dim": "behavior_fidelity",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 40.0,
+    "grounding_fidelity": 42.0,
+    "assertion_quality": 50.0,
+    "executability": 35.0
+   }
+  }
+ ],
+ "after": [
+  {
+   "intent_id": "TI-0002",
+   "composite": 81.7,
+   "gate": "WARN",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 96.0,
+    "behavior_fidelity": 80.0,
+    "grounding_fidelity": 75.0,
+    "assertion_quality": 90.0,
+    "executability": 74.0
+   }
+  },
+  {
+   "intent_id": "TI-0011",
+   "composite": 48.9,
+   "gate": "FAIL",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 22.0,
+    "grounding_fidelity": 58.0,
+    "assertion_quality": 42.0,
+    "executability": 80.0
+   }
+  },
+  {
+   "intent_id": "TI-0018",
+   "composite": 61.85,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 85.0,
+    "behavior_fidelity": 60.0,
+    "grounding_fidelity": 45.0,
+    "assertion_quality": 68.0,
+    "executability": 65.0
+   }
+  },
+  {
+   "intent_id": "TI-0031",
+   "composite": 68.9,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 78.0,
+    "grounding_fidelity": 42.0,
+    "assertion_quality": 76.0,
+    "executability": 60.0
+   }
+  },
+  {
+   "intent_id": "TI-0033",
+   "composite": 69.9,
+   "gate": "REVIEW",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 95.0,
+    "behavior_fidelity": 40.0,
+    "grounding_fidelity": 96.0,
+    "assertion_quality": 85.0,
+    "executability": 68.0
+   }
+  },
+  {
+   "intent_id": "TI-0037",
+   "composite": 74.65,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 84.0,
+    "grounding_fidelity": 55.0,
+    "assertion_quality": 78.0,
+    "executability": 63.0
+   }
+  },
+  {
+   "intent_id": "TI-0059",
+   "composite": 82.55,
+   "gate": "WARN",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 95.0,
+    "behavior_fidelity": 74.0,
+    "grounding_fidelity": 82.0,
+    "assertion_quality": 90.0,
+    "executability": 85.0
+   }
+  },
+  {
+   "intent_id": "TI-0061",
+   "composite": 70.55,
+   "gate": "WARN",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 94.0,
+    "behavior_fidelity": 40.0,
+    "grounding_fidelity": 90.0,
+    "assertion_quality": 82.0,
+    "executability": 85.0
+   }
+  },
+  {
+   "intent_id": "TI-0062",
+   "composite": 71.5,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 76.0,
+    "grounding_fidelity": 52.0,
+    "assertion_quality": 74.0,
+    "executability": 70.0
+   }
+  },
+  {
+   "intent_id": "TI-0090",
+   "composite": 79.3,
+   "gate": "WARN",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 95.0,
+    "behavior_fidelity": 70.0,
+    "grounding_fidelity": 85.0,
+    "assertion_quality": 80.0,
+    "executability": 82.0
+   }
+  },
+  {
+   "intent_id": "TI-0110",
+   "composite": 63.75,
+   "gate": "REVIEW",
+   "level": "config",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 42.0,
+    "grounding_fidelity": 90.0,
+    "assertion_quality": 68.0,
+    "executability": 55.0
+   }
+  },
+  {
+   "intent_id": "TI-0115",
+   "composite": 77.1,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 80.0,
+    "grounding_fidelity": 60.0,
+    "assertion_quality": 85.0,
+    "executability": 74.0
+   }
+  },
+  {
+   "intent_id": "TI-0122",
+   "composite": 79.5,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 84.0,
+    "grounding_fidelity": 70.0,
+    "assertion_quality": 80.0,
+    "executability": 74.0
+   }
+  },
+  {
+   "intent_id": "TI-0125",
+   "composite": 68.2,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 93.0,
+    "behavior_fidelity": 58.0,
+    "grounding_fidelity": 66.0,
+    "assertion_quality": 70.0,
+    "executability": 76.0
+   }
+  },
+  {
+   "intent_id": "TI-0134",
+   "composite": 77.3,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 76.0,
+    "grounding_fidelity": 78.0,
+    "assertion_quality": 74.0,
+    "executability": 74.0
+   }
+  },
+  {
+   "intent_id": "TI-0143",
+   "composite": 59.0,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 87.0,
+    "behavior_fidelity": 62.0,
+    "grounding_fidelity": 52.0,
+    "assertion_quality": 55.0,
+    "executability": 48.0
+   }
+  },
+  {
+   "intent_id": "TI-0149",
+   "composite": 62.5,
+   "gate": "REVIEW",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 94.0,
+    "behavior_fidelity": 38.0,
+    "grounding_fidelity": 90.0,
+    "assertion_quality": 58.0,
+    "executability": 68.0
+   }
+  },
+  {
+   "intent_id": "TI-0155",
+   "composite": 44.15,
+   "gate": "FAIL",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 12.0,
+    "behavior_fidelity": 62.0,
+    "grounding_fidelity": 45.0,
+    "assertion_quality": 50.0,
+    "executability": 15.0
+   }
+  },
+  {
+   "intent_id": "TI-0161",
+   "composite": 75.45,
+   "gate": "WARN",
+   "level": "api",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 74.0,
+    "grounding_fidelity": 58.0,
+    "assertion_quality": 80.0,
+    "executability": 85.0
+   }
+  },
+  {
+   "intent_id": "TI-0170",
+   "composite": 82.0,
+   "gate": "WARN",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 93.0,
+    "behavior_fidelity": 90.0,
+    "grounding_fidelity": 68.0,
+    "assertion_quality": 84.0,
+    "executability": 72.0
+   }
+  },
+  {
+   "intent_id": "TI-0191",
+   "composite": 78.05,
+   "gate": "WARN",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 94.0,
+    "behavior_fidelity": 85.0,
+    "grounding_fidelity": 55.0,
+    "assertion_quality": 78.0,
+    "executability": 82.0
+   }
+  },
+  {
+   "intent_id": "TI-0211",
+   "composite": 78.95,
+   "gate": "WARN",
+   "level": "api",
+   "dims": {
+    "syntactic_validity": 94.0,
+    "behavior_fidelity": 66.0,
+    "grounding_fidelity": 78.0,
+    "assertion_quality": 89.0,
+    "executability": 87.0
+   }
+  },
+  {
+   "intent_id": "TI-0225",
+   "composite": 67.5,
+   "gate": "REVIEW",
+   "level": "db",
+   "dims": {
+    "syntactic_validity": 95.0,
+    "behavior_fidelity": 32.0,
+    "grounding_fidelity": 96.0,
+    "assertion_quality": 72.0,
+    "executability": 88.0
+   }
+  },
+  {
+   "intent_id": "TI-0250",
+   "composite": 70.25,
+   "gate": "WARN",
+   "level": "api",
+   "dims": {
+    "syntactic_validity": 93.0,
+    "behavior_fidelity": 55.0,
+    "grounding_fidelity": 78.0,
+    "assertion_quality": 72.0,
+    "executability": 78.0
+   }
+  },
+  {
+   "intent_id": "TI-0260",
+   "composite": 50.05,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 92.0,
+    "behavior_fidelity": 22.0,
+    "grounding_fidelity": 72.0,
+    "assertion_quality": 60.0,
+    "executability": 45.0
+   }
+  },
+  {
+   "intent_id": "TI-0261",
+   "composite": 52.2,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 88.0,
+    "behavior_fidelity": 28.0,
+    "grounding_fidelity": 62.0,
+    "assertion_quality": 55.0,
+    "executability": 68.0
+   }
+  },
+  {
+   "intent_id": "TI-0310",
+   "composite": 57.9,
+   "gate": "REVIEW",
+   "level": "ui",
+   "dims": {
+    "syntactic_validity": 90.0,
+    "behavior_fidelity": 48.0,
+    "grounding_fidelity": 75.0,
+    "assertion_quality": 48.0,
+    "executability": 50.0
+   }
+  }
+ ],
+ "result": {
+  "before_avg": 44.17,
+  "after_avg": 68.65,
+  "delta": 24.49,
+  "improved": 26,
+  "worsened": 1,
+  "unchanged": 0,
+  "relevelled": 11,
+  "compared": 27,
+  "reported_at": "2026-08-17T18:17:14"
+ }
+}

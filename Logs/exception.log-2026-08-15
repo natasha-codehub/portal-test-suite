@@ -1,0 +1,21 @@
+[2026-08-14T10:56:23.888440+00:00] main.ERROR: 'search' or 'filter' input argument is required.
+
+GraphQL (1:2)
+1: {products(pageSize: 1){items{sku}}}
+    ^
+ {"exception":"[object] (GraphQL\\Error\\Error(code: 0): 'search' or 'filter' input argument is required. at /var/www/order.esprigas.com/vendor/webonyx/graphql-php/src/Error/Error.php:171)
+[previous exception] [object] (Magento\\Framework\\GraphQl\\Exception\\GraphQlInputException(code: 0): 'search' or 'filter' input argument is required. at /var/www/order.esprigas.com/vendor/magento/module-catalog-graph-ql/Model/Resolver/Products.php:142)"} []
+[2026-08-14T10:56:40.315863+00:00] main.ERROR: Field "visibility" is not defined by type "ProductAttributeFilterInput".
+
+GraphQL (1:20)
+1: {products(filter: {visibility: {eq: "4"}}, pageSize: 20){items{sku}}}
+                      ^
+ {"exception":"[object] (GraphQL\\Error\\Error(code: 0): Field \"visibility\" is not defined by type \"ProductAttributeFilterInput\". at /var/www/order.esprigas.com/vendor/webonyx/graphql-php/src/Validator/Rules/ValuesOfCorrectType.php:117)"} []
+[2026-08-14T12:52:58.233169+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = thomas.crist@carrierenteprise.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T13:36:47.232795+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = citymedgasmidwestcity@herodvo.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T15:17:15.371514+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = pw3deli@shoppigglywiggly.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T15:17:47.549156+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = pigwig3@shoppigglywiggly.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T15:40:21.729092+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = corporateservices@wendys.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T21:04:34.742819+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = VistaHorizonCVI@GMail.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T21:58:34.189495+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = medgas91st@herodvo.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []
+[2026-08-14T23:13:41.612679+00:00] main.CRITICAL: Error message {"exception":"[object] (Magento\\Framework\\Exception\\NoSuchEntityException(code: 0): No such entity with email = ichibancincy@gmail.com, websiteId = 1 at /var/www/order.esprigas.com/vendor/magento/module-customer/Model/CustomerRegistry.php:125)"} []

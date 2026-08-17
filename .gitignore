@@ -1,0 +1,19 @@
+# Regenerable artifacts. Everything that is an audit trail IS versioned -- every stage's
+# JSON, the generated tests, and the whole learning/ store. Only things a short rebuild
+# recreates exactly are ignored.
+
+# The code index: ~10 MB, rebuilt in ~30s by agents/atlas.py, and rewritten wholesale
+# whenever portal-app changes. It carries its own code_fingerprint, so
+# `atlas.py --check` reports staleness as a computed fact -- nothing is lost by not
+# versioning it.
+outputs/atlas.json
+
+# The current app build: ~3.7 MB each, rebuilt by scripts/build_app.py from the stage
+# JSON that IS versioned. Note the dated snapshots (reports/sentinel-app_<date>.html)
+# are deliberately NOT ignored -- they are the shareable point-in-time history.
+reports/sentinel-app.html
+reports/sentinel-app.artifact.html
+
+# Raw stdout captured from background runs. The distilled equivalents are versioned:
+# Logs/stage*_progress.md, oracle_report.md, calibration_report.md, run_ledger.md.
+Logs/*.log

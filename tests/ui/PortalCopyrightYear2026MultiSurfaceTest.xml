@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PortalCopyrightYear2026MultiSurfaceTest">
+        <annotations>
+            <features value="Navigation"/>
+            <stories value="Copyright Year Update"/>
+            <title value="Copyright year 2026 is consistent across storefront footer, a vanity/secondary page, BP Admin, and the Order Confirmation email preview"/>
+            <description value="REC-0143 / TI-0143 (decision=no_observation, no cited OBS ids). Verifies the reconciled expected behavior: the copyright year reads 2026 on (1) the storefront home footer, (2) a secondary/vanity storefront page reached via a live footer link, (3) the BP Admin (Magento admin) panel footer, and (4) the rendered preview of the default 'New Order' transactional (order confirmation) email template. The order/invoice PDF surface is exercised as a documented proxy check only (the sales/order_invoice/print route must resolve), because MFTF cannot parse binary PDF text content; this limitation is stated explicitly rather than faked or skipped. This test is intended to be executed per-target-environment (Dev/QA/Stage/Prod) by swapping MAGENTO_BASE_URL in CI, which is the standard MFTF pattern for multi-environment coverage."/>
+            <severity value="MINOR"/>
+            <group value="navigation"/>
+            <group value="sanity"/>
+        </annotations>
+
+        <!-- ============ SURFACE 1: Storefront footer (this file is run per-environment in CI against each MAGENTO_BASE_URL to cover Dev/QA/Stage/Prod) ============ -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}" stepKey="goToStorefrontHome"/>
+        <waitForPageLoad stepKey="waitStorefrontHome"/>
+        <seeElement selector="footer" stepKey="seeStorefrontFooterElement"/>
+        <grabTextFrom selector="footer" stepKey="grabStorefrontFooterText"/>
+        <assertContains stepKey="assertStorefrontFooterHas2026">
+            <expectedResult type="string">2026</expectedResult>
+            <actualResult type="variable">grabStorefrontFooterText</actualResult>
+        </assertContains>
+        <assertNotContains stepKey="assertStorefrontFooterNoStale2025">
+            <expectedResult type="string">2025</expectedResult>
+            <actualResult type="variable">grabStorefrontFooterText</actualResult>
+        </assertNotContains>
+
+        <!-- ============ SURFACE 2: Vanity/secondary URL — navigate via a live footer link to a secondary storefront page and confirm the footer year is consistent there too (no layout/content regression across page types) ============ -->
+        <grabAttributeFrom selector="footer a" userInput="href" stepKey="grabFirstFooterLinkHref"/>
+        <amOnUrl url="{$grabFirstFooterLinkHref}" stepKey="goToVanitySecondaryPage"/>
+        <waitForPageLoad stepKey="waitVanitySecondaryPage"/>
+        <seeElement selector="footer" stepKey="seeVanityPageFooterElement"/>
+        <grabTextFrom selector="footer" stepKey="grabVanityFooterText"/>
+        <assertContains stepKey="assertVanityFooterHas2026">
+            <expectedResult type="string">2026</expectedResult>
+            <actualResult type="variable">grabVanityFooterText</actualResult>
+        </assertContains>
+
+        <!-- ============ SURFACE 3: BP Admin (Magento admin panel) footer ============ -->
+        <actionGroup ref="LoginAsAdmin" stepKey="loginAsAdmin"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/admin/dashboard/" stepKey="goToAdminDashboard"/>
+        <waitForPageLoad stepKey="waitAdminDashboard"/>
+        <seeElement selector="footer" stepKey="seeAdminFooterElement"/>
+        <grabTextFrom selector="footer" stepKey="grabAdminFooterText"/>
+        <assertContains stepKey="assertAdminFooterHas2026">
+            <expectedResult type="string">2026</expectedResult>
+            <actualResult type="variable">grabAdminFooterText</actualResult>
+        </assertContains>
+
+        <!-- ============ SURFACE 4: System-generated email — preview of the default "New Order" (order confirmation) transactional email template ============ -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/email_template/new/" stepKey="goToNewEmailTemplatePage"/>
+        <waitForPageLoad stepKey="waitNewEmailTemplatePage"/>
+        <selectOption selector="//select[option[text()='New Order']]" userInput="New Order" stepKey="selectNewOrderDefaultTemplate"/>
+        <click selector="//button[contains(.,'Load Template')]" stepKey="clickLoadDefaultTemplate"/>
+        <waitForPageLoad stepKey="waitTemplateLoaded"/>
+        <click selector="//button[contains(.,'Preview Template')]" stepKey="clickPreviewTemplate"/>
+        <switchToNextTab stepKey="switchToPreviewTab"/>
+        <waitForPageLoad stepKey="waitPreviewTabLoad"/>
+        <grabTextFrom selector="body" stepKey="grabEmailPreviewText"/>
+        <assertContains stepKey="assertEmailPreviewHas2026">
+            <expectedResult type="string">2026</expectedResult>
+            <actualResult type="variable">grabEmailPreviewText</actualResult>
+        </assertContains>
+        <closeTab stepKey="closePreviewTab"/>
+        <switchToPreviousTab stepKey="switchBackToEmailEditTab"/>
+
+        <!-- ============ SURFACE 5: Order/Invoice PDF — MFTF cannot extract text from a binary PDF response, so as a documented proxy we assert the invoice PDF print controller (sales/order_invoice/print) actually resolves for an existing invoice rather than erroring; full '2026' text verification inside the PDF bytes requires an out-of-band PDF-parsing tool outside MFTF's capability and is intentionally NOT faked here. ============ -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}admin/sales/order/" stepKey="goToAdminOrdersGrid"/>
+        <waitForPageLoad stepKey="waitAdminOrdersGrid"/>
+        <click selector="tbody tr:first-child" stepKey="clickFirstOrderRow"/>
+        <waitForPageLoad stepKey="waitOrderView"/>
+        <click selector="//button[contains(.,'Invoices')]" stepKey="clickInvoicesTab"/>
+        <waitForPageLoad stepKey="waitInvoicesTab"/>
+        <click selector="tbody tr:first-child a" stepKey="clickFirstInvoiceLink"/>
+        <waitForPageLoad stepKey="waitInvoiceView"/>
+        <click selector="//button[contains(.,'Print')]" stepKey="clickPrintInvoice"/>
+        <switchToNextTab stepKey="switchToInvoicePdfTab"/>
+        <seeInCurrentUrl url="sales/order_invoice/print" stepKey="seeInvoicePdfRouteResolved"/>
+        <closeTab stepKey="closeInvoicePdfTab"/>
+        <switchToPreviousTab stepKey="switchBackToInvoiceView"/>
+    </test>
+</tests>

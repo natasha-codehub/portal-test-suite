@@ -3,55 +3,60 @@
   rec_id: REC-0134
   intent_id: TI-0134
   decision: no_observation
-  cited OBS ids: none
+  Cited observations: none
 -->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="PlaceFirstOrderCtaOneTimePromptTest">
         <annotations>
             <stories value="Post Onboarding Checkout"/>
             <title value="Place Your First Order CTA is one-time and session-bound after onboarding"/>
-            <description value="Verifies that the 'Place Your First Order' CTA appears immediately after onboarding checkout, navigates to the order placement page when clicked, and does NOT reappear after a logout/re-login cycle while the location is still pending activation. Covers TI-0134 / REC-0134 (no_observation)."/>
+            <description value="Verifies that the exact-text 'Place Your First Order' CTA appears on the account dashboard after login, navigates to the order-placement (checkout) route when clicked, and does NOT reappear after a logout/re-login cycle while the location remains in the pending-activation precondition state. Covers TI-0134 / REC-0134 (no_observation). Location-activation status itself is an assumed test-data precondition: no table/column in the provided Venture7 source exposes an activation-status field to set or assert directly."/>
             <severity value="CRITICAL"/>
             <group value="onboarding"/>
             <group value="smoke"/>
         </annotations>
 
-        <before>
-            <actionGroup ref="StorefrontCustomerLoginActionGroup" stepKey="loginAsOnboardedPrimaryUser">
-                <argument name="Customer" value="_defaultCustomer"/>
-            </actionGroup>
-            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
-            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
-            <click selector="#send2" stepKey="clickLoginButton"/>
-            <waitForPageLoad stepKey="waitForLoginToComplete"/>
-        </before>
+        <!-- Precondition (assumed, not settable from provided source): TEST_PRIMARY_USER account has completed
+             onboarding checkout and its location is in 'pending activation' state, per TI-0134 test_data_hints.
+             No espri_location activation-status column was shown in the provided schema/controller source,
+             only support_sms_ack (Acksupportsms.php) — so this state is provisioned externally by test data setup,
+             not fabricated here. -->
+        <comment userInput="PRECONDITION ASSUMPTION: TEST_PRIMARY_USER account has completed onboarding checkout; location status is 'pending activation'. No activation-status column/table was present in the provided Venture7 source to set/assert this programmatically." stepKey="documentPendingActivationPrecondition"/>
 
-        <!-- Step 1: Immediately after onboarding checkout, CTA is displayed -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboardAfterOnboardingCheckout"/>
+        <!-- Step 1: Single, non-duplicated login using standard Magento_Customer storefront sign-in section -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageInitial"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoadInitial"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillInitialLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillInitialLoginPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickInitialSignIn"/>
+        <waitForPageLoad stepKey="waitForInitialLoginComplete"/>
+
+        <!-- Step 2: Immediately after onboarding checkout / login, the exact-text CTA is displayed on the account dashboard -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboardAfterLogin"/>
         <waitForPageLoad stepKey="waitForDashboardLoad1"/>
-        <waitForElementVisible selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="waitForCtaVisible"/>
-        <seeElement selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="assertCtaVisibleAfterCheckout"/>
+        <waitForElementVisible selector="//*[self::button or self::a][normalize-space(text())='Place Your First Order']" stepKey="waitForCtaVisible"/>
+        <seeElement selector="//*[self::button or self::a][normalize-space(text())='Place Your First Order']" stepKey="assertCtaVisibleAfterCheckout"/>
 
-        <!-- Step 2: Clicking CTA navigates to the order placement page -->
-        <click selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="clickPlaceFirstOrderCta"/>
+        <!-- Step 3: Clicking the CTA navigates to the order placement (checkout) route -->
+        <click selector="//*[self::button or self::a][normalize-space(text())='Place Your First Order']" stepKey="clickPlaceFirstOrderCta"/>
         <waitForPageLoad stepKey="waitForOrderPlacementPageLoad"/>
-        <seeElement selector="//*[contains(@class,'checkout') or contains(@class,'order-placement') or self::h1[contains(., 'Order')]]" stepKey="assertNavigatedToOrderPlacementPage"/>
+        <seeInCurrentUrl url="checkout" stepKey="assertNavigatedToOrderPlacementRoute"/>
 
-        <!-- Step 3: Logout without placing an order -->
+        <!-- Step 4: Logout without placing an order -->
         <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutWithoutPlacingOrder"/>
 
-        <!-- Step 4: Re-login with same credentials before location activation -->
+        <!-- Step 5: Single, non-duplicated re-login with the same credentials before location activation -->
         <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageForReLogin"/>
-        <waitForPageLoad stepKey="waitForLoginPageLoad"/>
-        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillReLoginEmail"/>
-        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillReLoginPassword"/>
-        <click selector="#send2" stepKey="clickReLoginButton"/>
+        <waitForPageLoad stepKey="waitForReLoginPageLoad"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillReLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillReLoginPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickReLoginSignIn"/>
         <waitForPageLoad stepKey="waitForReLoginComplete"/>
 
-        <!-- Step 5: CTA must NOT reappear on next login (one-time, session-bound) -->
+        <!-- Step 6: CTA must NOT reappear on next login (one-time, session-bound prompt) -->
         <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboardAfterReLogin"/>
         <waitForPageLoad stepKey="waitForDashboardLoad2"/>
-        <dontSeeElement selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="assertCtaDoesNotReappearAfterReLogin"/>
+        <dontSeeElement selector="//*[self::button or self::a][normalize-space(text())='Place Your First Order']" stepKey="assertCtaDoesNotReappearAfterReLogin"/>
 
         <after>
             <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutAtEndOfTest"/>

@@ -1,32 +1,32 @@
 # Sentinel · Stage 02 — Reconciliation
 
 **Status:** DONE
-**Updated:** 2026-07-02T12:40:18
+**Updated:** 2026-08-10T12:02:49
 **Backend:** Claude Code subscription (`claude_code`) · Model: `claude-sonnet-4-6`
-**Evidence:** production Magento logs → 4130 clusters (38 CRITICAL/ERROR)
+**Evidence:** production Magento logs → 2083 clusters (66 CRITICAL/ERROR)
 
 | metric | value |
 |---|---|
 | intents reconciled | 334 / 334 (100%) |
-| agree | 18 |
+| agree | 11 |
 | spec_outdated | 0 |
-| behavior_regressed | 33 |
-| no_observation | 283 |
-| human_review | 0 |
+| behavior_regressed | 68 |
+| no_observation | 251 |
+| human_review | 4 |
 | errors (skipped) | 0 |
 | rate-limit pauses | 0 |
 
 
 
 ## Latest decisions
-- `REC-0327` **no_observation** (0.82) — The five Salesforce-area INFO observations (OBS-0830, OBS-1221, OBS-3329, OBS-33
-- `REC-0328` **no_observation** (0.83) — The Salesforce-area INFO observations (OBS-0830, OBS-1221, OBS-3329, OBS-3340, O
-- `REC-0329` **no_observation** (0.81) — The five Salesforce INFO observations confirm the Salesforce integration is aliv
-- `REC-0330` **no_observation** (0.92) — None of the 38 candidate observations involve the account-services feature area,
-- `REC-0331` **no_observation** (0.89) — None of the 38 candidate CRITICAL/ERROR clusters concern the delivery address ch
-- `REC-0332` **no_observation** (0.95) — None of the 38 candidate observations touch the account-services Delivery Days u
-- `REC-0333` **no_observation** (0.87) — The two location-area observations (OBS-0004, OBS-0010/OBS-0037) are the only ca
-- `REC-0334` **no_observation** (0.92) — None of the 38 candidate observations touch the Account Services Contact Us form
+- `REC-0327` **no_observation** (0.78) — The only Salesforce-related log entries in the observation set are INFO-level 'U
+- `REC-0328` **no_observation** (0.78) — The only Salesforce-area log signals in the observation window are five INFO ent
+- `REC-0329` **no_observation** (0.78) — The only salesforce-tagged observations in the log window are unrelated INFO eve
+- `REC-0330` **human_review** (0.48) — OBS-4137 is a CRITICAL 'Undefined array key "region_code"' warning from Venture7
+- `REC-0331` **behavior_regressed** (0.62) — OBS-4137 is a CRITICAL warning from Venture7/BusinessAccount/Model/CaseLookup.ph
+- `REC-0332` **behavior_regressed** (0.58) — OBS-4137 originates from Venture7/BusinessAccount/Model/CaseLookup.php — the mod
+- `REC-0333` **behavior_regressed** (0.72) — OBS-4137 shows an undefined array key 'region_code' inside Venture7/BusinessAcco
+- `REC-0334` **behavior_regressed** (0.72) — OBS-4137 shows a CRITICAL 'Undefined array key "region_code"' warning thrown fro
 
 ---
 _Output: `portal-test-suite/outputs/02_reconciliation.json` — checkpointed every row, safe to resume._

@@ -1,0 +1,147 @@
+{
+  "pr_number": 1,
+  "generated_at": "2026-08-07T15:55:57",
+  "model": "claude-sonnet-4-6",
+  "diff_summary": "synthetic_rename.patch (2 file(s))",
+  "changed_files": [
+    "app/code/Venture7/AutoInvoice/etc/db_schema.xml",
+    "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php"
+  ],
+  "impacted_total": 10,
+  "tests_updated": [
+    {
+      "test_id": "GEN-0057",
+      "file": "db/AutoInvoiceCsvImportPersistenceTest.php",
+      "level": "db",
+      "class": "AutoInvoiceCsvImportPersistenceTest",
+      "change_explanation": "The test explicitly checks for a 'correct bp_order_number' value, but db_schema.xml renames that column to bp_order_no and the model now calls setBpOrderNo(); the test's query will fail with a column-not-found error unless updated. Separately, the date() fix (removing strtotime($orderNumber)) does resolve the OBS-0012 timestamp assertion once the query is corrected.",
+      "severity": "high",
+      "confidence": 0.85,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "output_path": "outputs/06_updated_tests/db/AutoInvoiceCsvImportPersistenceTest.php",
+      "original_bytes": 7174,
+      "updated_bytes": 7647
+    },
+    {
+      "test_id": "GEN-0062",
+      "file": "db/AchInvoiceCreationPersistenceTest.php",
+      "level": "db",
+      "class": "AchInvoiceCreationPersistenceTest",
+      "change_explanation": "Asserts 'matching bp_order_number' on venture7_invoice_log, but that column was renamed to bp_order_no in this diff — a literal reference to the old column name will error. Needs the query/assertion updated to the new column name.",
+      "severity": "high",
+      "confidence": 0.8,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "output_path": "outputs/06_updated_tests/db/AchInvoiceCreationPersistenceTest.php",
+      "original_bytes": 6823,
+      "updated_bytes": 7280
+    }
+  ],
+  "left_alone": [
+    {
+      "test_id": "GEN-0070",
+      "file": "db/OrderInvoiceLineItemIntegrityTest.php",
+      "level": "db",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "The 'no venture7_invoice_log row has a null/zero timestamp' check directly targets the OBS-0012 date() TypeError; saveOrderImportLog now calls date('Y-m-d H:i:s') without the faulty strtotime($orderNumber) argument, so created_at will always be a valid current timestamp. This test does not reference bp_order_number explicitly, so the column rename does not appear to affect it."
+    },
+    {
+      "test_id": "GEN-0165",
+      "file": "db/AutoInvoiceOrderImportLogAndInvoiceLinkTest.php",
+      "level": "db",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "The created_at validity check (OBS-0012) is fixed by removing strtotime($orderNumber) from the date() call in saveOrderImportLog. The companion order_item_id null check (OBS-0005) is unrelated to this diff and may still fail independently, so full test pass isn't guaranteed, but this diff's contribution to the timestamp assertion is a genuine fix."
+    },
+    {
+      "test_id": "GEN-0166",
+      "file": "db/AutoInvoiceOrderImportLogTest.php",
+      "level": "db",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "This test solely checks that venture7_invoice_log.created_at is a valid 'Y-m-d H:i:s' datetime for every row, which is exactly what OBS-0012 (date() TypeError from strtotime($orderNumber)) broke. The diff removes the faulty strtotime call, so this assertion should now pass."
+    },
+    {
+      "test_id": "GEN-0167",
+      "file": "db/OrderImportLogPersistedTest.php",
+      "level": "db",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "The status/created_at validity check for the OBS-0012 regression is fixed. The 'schema-declared columns' check is not asserted to hardcode the old bp_order_number name in the given description, so it likely reflects the schema dynamically (now including bp_order_no and retry_count) and should not break."
+    },
+    {
+      "test_id": "GEN-0169",
+      "file": "db/OrderImportLogPaymentFailureTest.php",
+      "level": "db",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "Test checks only status and created_at columns, not bp_order_number, and asserts saveOrderImportLog completes without the OBS-0012 date() TypeError. That defect is fixed by removing strtotime($orderNumber) from the date() call, so this test should now pass."
+    },
+    {
+      "test_id": "GEN-0059",
+      "file": "api/CheckoutInvoiceListPageTest.php",
+      "level": "api",
+      "severity": "medium",
+      "no_update_reason": "bug_fixed",
+      "reason": "The invoice-list-page crash check cites OBS-0012 among others; this diff fixes that specific defect (date() TypeError in saveOrderImportLog). However OBS-0005/0008/0009 are unrelated to this diff and may still cause failures, and other OrderImportLogManagement methods (e.g. getLastLogByBpOrderNumber) were not shown updated for the bp_order_number→bp_order_no rename, which could introduce a new SQL error on this page — confidence is moderate given this uncertainty."
+    },
+    {
+      "test_id": "GEN-0051",
+      "file": "api/ContentInvoiceCreationTest.php",
+      "level": "api",
+      "severity": "high",
+      "no_update_reason": "bug_fixed",
+      "reason": "The prior implementation called strtotime($orderNumber) to build created_at, which would fail/produce invalid dates for non-date order numbers (the OBS-0005 regression this test targets); the fix now uses date('Y-m-d H:i:s') directly and the renamed setBpOrderNo() setter matches the renamed schema column, so the invoice-creation call should now succeed as asserted."
+    },
+    {
+      "test_id": "GEN-0053",
+      "file": "api/ContentInvoiceAchCreationTest.php",
+      "level": "api",
+      "severity": "high",
+      "no_update_reason": "bug_fixed",
+      "reason": "Same underlying fix as GEN-0051: removing the strtotime($orderNumber) misuse in saveOrderImportLog and aligning the setter with the bp_order_no column rename resolves the TypeError/500 this ACH invoice-creation test was written to catch, so it should now pass."
+    }
+  ],
+  "new_tests_recommended": [
+    {
+      "description": "DB test asserting venture7_invoice_log.retry_count exists, defaults to 0 on insert, and is incremented correctly across NAV import retries.",
+      "reason": "The new retry_count column and the setRetryCount(0) call in OrderImportLogManagement introduce behavior with no existing test coverage in the shortlist.",
+      "suggested_level": "db"
+    },
+    {
+      "description": "DB/integration test verifying that all OrderImportLogManagement read paths (getLastLogByBpOrderNumber, getLastLogByNavInvoiceNumber, getActivityTypeByNavInvoiceNumber) correctly reference the renamed bp_order_no column without SQL errors.",
+      "reason": "db_schema.xml renamed bp_order_number to bp_order_no but the diff only updates the write path (saveOrderImportLog); other methods referencing the old column name (per symbol signals) were not shown updated and risk silent breakage.",
+      "suggested_level": "db"
+    },
+    {
+      "description": "DB-level test asserting venture7_invoice_log has column bp_order_no (not bp_order_number) and a new retry_count smallint column defaulting to 0, and that saveOrderImportLog() persists retry_count=0 and a valid created_at timestamp regardless of the order number format.",
+      "reason": "The schema rename (bp_order_number -> bp_order_no) and new retry_count column with a default are not directly covered by any db-level candidate in the shortlist, and are core mechanical changes introduced by this diff.",
+      "suggested_level": "db"
+    }
+  ],
+  "counters": {
+    "errors": 0,
+    "limit_pauses": 0,
+    "left_alone": 8,
+    "sanity_failures": 0
+  },
+  "eval_composite_avg": null
+}

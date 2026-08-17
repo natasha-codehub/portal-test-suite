@@ -1,0 +1,248 @@
+{
+ "run_id": "2026-08-17T18:17:47",
+ "evidence": {
+  "regressions": 68,
+  "informative": 66,
+  "corroborated": 48,
+  "contradicted": 18,
+  "uninformative": 2
+ },
+ "global_precision": 0.7273,
+ "params": {
+  "min_support": 5,
+  "max_delta": 0.2,
+  "flat_band": 0.08
+ },
+ "flat_scopes": [
+  "confidence_band"
+ ],
+ "scopes": {
+  "confidence_band": {
+   "values": {
+    "0.70-0.79": {
+     "n": 26,
+     "corroborated": 20,
+     "contradicted": 6,
+     "precision": 0.7692,
+     "delta": 0.0,
+     "support": "flat_no_signal"
+    },
+    "0.60-0.69": {
+     "n": 27,
+     "corroborated": 20,
+     "contradicted": 7,
+     "precision": 0.7407,
+     "delta": 0.0,
+     "support": "flat_no_signal"
+    },
+    "<0.60": {
+     "n": 11,
+     "corroborated": 8,
+     "contradicted": 3,
+     "precision": 0.7273,
+     "delta": 0.0,
+     "support": "flat_no_signal"
+    },
+    ">=0.80": {
+     "n": 2,
+     "corroborated": 0,
+     "contradicted": 2,
+     "precision": 0.0,
+     "delta": 0.0,
+     "support": "flat_no_signal"
+    }
+   },
+   "precision_spread": 0.7692,
+   "supported_spread": 0.042,
+   "flat": true
+  },
+  "cited_origin": {
+   "values": {
+    "app_code_only": {
+     "n": 60,
+     "corroborated": 46,
+     "contradicted": 14,
+     "precision": 0.7667,
+     "delta": 0.01,
+     "support": "ok"
+    },
+    "external": {
+     "n": 6,
+     "corroborated": 2,
+     "contradicted": 4,
+     "precision": 0.3333,
+     "delta": -0.0591,
+     "support": "ok"
+    }
+   },
+   "precision_spread": 0.4333,
+   "supported_spread": 0.4333,
+   "flat": false
+  },
+  "n_cited": {
+   "values": {
+    "2": {
+     "n": 24,
+     "corroborated": 16,
+     "contradicted": 8,
+     "precision": 0.6667,
+     "delta": -0.0138,
+     "support": "ok"
+    },
+    "1": {
+     "n": 25,
+     "corroborated": 21,
+     "contradicted": 4,
+     "precision": 0.84,
+     "delta": 0.0258,
+     "support": "ok"
+    },
+    "3+": {
+     "n": 16,
+     "corroborated": 10,
+     "contradicted": 6,
+     "precision": 0.625,
+     "delta": -0.0214,
+     "support": "ok"
+    },
+    "5+": {
+     "n": 1,
+     "corroborated": 1,
+     "contradicted": 0,
+     "precision": 1.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    }
+   },
+   "precision_spread": 0.375,
+   "supported_spread": 0.215,
+   "flat": false
+  },
+  "feature_area": {
+   "values": {
+    "onboarding": {
+     "n": 12,
+     "corroborated": 8,
+     "contradicted": 4,
+     "precision": 0.6667,
+     "delta": -0.0118,
+     "support": "ok"
+    },
+    "users": {
+     "n": 1,
+     "corroborated": 0,
+     "contradicted": 1,
+     "precision": 0.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "checkout": {
+     "n": 20,
+     "corroborated": 16,
+     "contradicted": 4,
+     "precision": 0.8,
+     "delta": 0.016,
+     "support": "ok"
+    },
+    "wallet": {
+     "n": 5,
+     "corroborated": 0,
+     "contradicted": 5,
+     "precision": 0.0,
+     "delta": -0.1,
+     "support": "ok"
+    },
+    "orders": {
+     "n": 12,
+     "corroborated": 12,
+     "contradicted": 0,
+     "precision": 1.0,
+     "delta": 0.0529,
+     "support": "ok"
+    },
+    "nav-integration": {
+     "n": 4,
+     "corroborated": 4,
+     "contradicted": 0,
+     "precision": 1.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "account-services": {
+     "n": 7,
+     "corroborated": 7,
+     "contradicted": 0,
+     "precision": 1.0,
+     "delta": 0.0438,
+     "support": "ok"
+    },
+    "dashboard": {
+     "n": 1,
+     "corroborated": 0,
+     "contradicted": 1,
+     "precision": 0.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "profile": {
+     "n": 1,
+     "corroborated": 1,
+     "contradicted": 0,
+     "precision": 1.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "location": {
+     "n": 1,
+     "corroborated": 0,
+     "contradicted": 1,
+     "precision": 0.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "salesforce": {
+     "n": 2,
+     "corroborated": 0,
+     "contradicted": 2,
+     "precision": 0.0,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    }
+   },
+   "precision_spread": 1.0,
+   "supported_spread": 1.0,
+   "flat": false
+  },
+  "human": {
+   "values": {
+    "PASS": {
+     "n": 41,
+     "corroborated": 32,
+     "contradicted": 9,
+     "precision": 0.7805,
+     "delta": 0.013,
+     "support": "ok"
+    },
+    "FAIL": {
+     "n": 2,
+     "corroborated": 1,
+     "contradicted": 1,
+     "precision": 0.5,
+     "delta": 0.0,
+     "support": "insufficient_evidence"
+    },
+    "NONE": {
+     "n": 23,
+     "corroborated": 15,
+     "contradicted": 8,
+     "precision": 0.6522,
+     "delta": -0.017,
+     "support": "ok"
+    }
+   },
+   "precision_spread": 0.2805,
+   "supported_spread": 0.1283,
+   "flat": false
+  }
+ }
+}

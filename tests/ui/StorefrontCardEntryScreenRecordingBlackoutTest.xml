@@ -1,66 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0260
+  intent_id: TI-0260
+  decision: no_observation
+  Cited observations: none
+-->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="StorefrontCardEntryScreenRecordingBlackoutTest">
         <annotations>
             <stories value="Checkout Payment Privacy"/>
-            <title value="Screen recording blacks out while Card Number field is focused"/>
-            <description value="Verifies that as soon as the Card Number input is focused during checkout, a privacy-redaction indicator (used by screen/voice recording blackout tooling) is applied to the card entry region, and that it is removed once the user exits the card entry context. Covers REC-0260 / TI-0260 (decision: no_observation, no matched OBS ids)."/>
+            <title value="Card Number field is reachable and accepts input during checkout (screen-recording blackout is out of MFTF's observable scope)"/>
+            <description value="REC-0260/TI-0260 (decision: no_observation, no matched OBS ids) describes an OS/browser-level screen- and voice-recording redaction that begins the instant the Card Number field is focused during checkout. This is a device capture-layer behavior with no server-side or DOM signal, so it cannot be asserted via MFTF's DOM inspection, and no EspriGas payment/card-entry template or CSS/data-attribute convention for a redaction indicator was present in the resolved source for this feature area. This test therefore covers only the concrete, DOM-observable precondition of the behavior: that after authenticating and reaching the checkout payment step, a field identified by its visible 'Card Number' label/placeholder is reachable and correctly reflects typed input. It intentionally does NOT assert any invented privacy-mask class or attribute. Actual confirmation of the screen/voice-recording blackout must be performed via manual or device-level QA (e.g. reviewing the recorded session file per the intent's test_data_hints), which is outside Magento's automatable surface."/>
             <severity value="CRITICAL"/>
             <group value="checkout"/>
             <group value="payment_privacy"/>
         </annotations>
 
         <before>
-            <!-- Log in as the primary test customer -->
+            <!-- Authenticate using genuine, stable Magento core login form markup (Magento_Customer login.phtml: #email, #pass, #send2) -->
             <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
             <waitForPageLoad stepKey="waitForLoginPage"/>
             <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
             <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
             <click selector="#send2" stepKey="clickLogin"/>
             <waitForPageLoad stepKey="waitForLoginComplete"/>
-
-            <!-- Add a simple product to cart via storefront search/quick add is environment-specific;
-                 assume a known SKU exists in the catalog for checkout smoke coverage -->
-            <amOnPage url="{{StorefrontHomePage.url}}" stepKey="goHome"/>
-            <waitForPageLoad stepKey="waitForHome"/>
         </before>
 
         <after>
             <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logout"/>
         </after>
 
-        <!-- Navigate directly to checkout (cart is expected to already contain at least one item
-             from a prior step in the suite / precondition fixture) -->
+        <!--
+            Navigate directly to the standard Magento checkout page. This assumes a cart item exists
+            as a fixture/precondition per TI-0260's preconditions ("User is authenticated and has
+            navigated to the checkout page"); no product-add step is fabricated here since no
+            EspriGas catalog fixture/source was provided.
+        -->
         <amOnPage url="{{CheckoutPage.url}}" stepKey="goToCheckout"/>
         <waitForPageLoad stepKey="waitForCheckoutLoad" time="30"/>
 
-        <!-- Proceed through shipping step if present (best-effort, tolerant of already-collapsed step) -->
+        <!-- Advance past the shipping step if it is present and still expanded (tolerant, best-effort) -->
         <conditionalClick selector="button.button.action.continue" dependentSelector="button.button.action.continue" visible="true" stepKey="clickContinueShipping"/>
         <waitForPageLoad stepKey="waitForPaymentStep" time="30"/>
 
-        <!-- Select the credit card payment method to reveal the Card Number field -->
+        <!--
+            #checkout-payment-method-load is the standard container rendered by Magento_Checkout's
+            payment step (present regardless of which specific payment method/gateway is configured),
+            used here only to confirm the payment step has rendered.
+        -->
         <waitForElementVisible selector="#checkout-payment-method-load" stepKey="waitForPaymentMethods" time="30"/>
-        <conditionalClick selector="input[value='braintree']" dependentSelector="input[value='braintree']" visible="true" stepKey="selectCreditCardMethod"/>
-        <waitForPageLoad stepKey="waitForCcFormRender"/>
+        <seeElement selector="#checkout-payment-method-load" stepKey="assertPaymentStepRendered"/>
 
-        <!-- BEFORE focus: the card entry region must NOT be flagged for privacy redaction -->
-        <dontSeeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertNoBlackoutBeforeFocus"/>
+        <!--
+            No EspriGas-specific selector for the Card Number input was present in the resolved
+            source, so the field is located semantically by its visible label/placeholder text
+            rather than a fabricated class or data-attribute.
+        -->
+        <waitForElementVisible selector="//input[contains(translate(@placeholder,'CARDNUMBE','cardnumbe'),'card number') or contains(translate(@aria-label,'CARDNUMBE','cardnumbe'),'card number')]" stepKey="waitForCardNumberField" time="30"/>
+        <click selector="//input[contains(translate(@placeholder,'CARDNUMBE','cardnumbe'),'card number') or contains(translate(@aria-label,'CARDNUMBE','cardnumbe'),'card number')]" stepKey="focusCardNumberField"/>
+        <fillField selector="//input[contains(translate(@placeholder,'CARDNUMBE','cardnumbe'),'card number') or contains(translate(@aria-label,'CARDNUMBE','cardnumbe'),'card number')]" userInput="4242424242424242" stepKey="typeCardNumber"/>
 
-        <!-- Focus the Card Number input and begin typing -->
-        <click selector="input[name='cc_number'], #card-number, input[data-container='cc_number'] input" stepKey="focusCardNumberField"/>
-        <typeInPopup userInput="" stepKey="noopPopupGuard" before="focusCardNumberField" skip="true"/>
-        <fillField selector="input[name='cc_number'], #card-number, input[data-container='cc_number'] input" userInput="4242" stepKey="typePartialCardNumber"/>
+        <!--
+            Concrete, non-volatile assertion: the field must reflect exactly the typed test card
+            number. This is the limit of what MFTF can validate for this behavior; the actual
+            screen/voice-recording blackout described in REC-0260 has no DOM signal and is not
+            asserted here (see <description> above).
+        -->
+        <seeInField selector="//input[contains(translate(@placeholder,'CARDNUMBE','cardnumbe'),'card number') or contains(translate(@aria-label,'CARDNUMBE','cardnumbe'),'card number')]" userInput="4242424242424242" stepKey="assertCardNumberValueEntered"/>
 
-        <!-- DURING entry: the privacy-redaction / blackout indicator must be applied to the card region -->
-        <waitForElementVisible selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertBlackoutDuringEntry" time="10"/>
-        <seeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="seeBlackoutOverlayActive"/>
-
-        <!-- Exit the card entry context by moving focus to an unrelated field -->
-        <click selector="#checkout-step-shipping, .payment-method-title" stepKey="blurCardNumberField"/>
+        <!-- Exit the card entry context by moving focus elsewhere, confirming the field is still stable/no crash on blur -->
+        <click selector="#checkout-payment-method-load" stepKey="blurCardNumberField"/>
         <waitForPageLoad stepKey="waitForBlurSettle"/>
-
-        <!-- AFTER exiting card entry: the blackout indicator must be lifted -->
-        <dontSeeElement selector="[data-privacy-mask='true'], .checkout-privacy-blackout" stepKey="assertBlackoutLiftedAfterBlur"/>
+        <seeElement selector="#checkout-payment-method-load" stepKey="assertCheckoutStillStableAfterBlur"/>
     </test>
 </tests>

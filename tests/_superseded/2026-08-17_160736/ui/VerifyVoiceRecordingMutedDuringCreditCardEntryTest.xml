@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="VerifyVoiceRecordingMutedDuringCreditCardEntryTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Voice/Audio Recording Muted During Sensitive Card Entry"/>
+            <title value="Voice recording is automatically muted while the credit card number field is focused and resumes after the field loses focus"/>
+            <description value="rec_id=REC-0261 intent_id=TI-0261 decision=no_observation matched_observations=none. No server-side log observation could ever corroborate a device/OS-level microphone-mute control, so this test drives the real storefront checkout in a browser and asserts the observable proxy for 'audio recording muted': the active MediaStreamTrack's enabled flag is false while the payment[cc_number] field is focused/being typed into, and true again once focus leaves the field."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="security"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+            <createData entity="SimpleProduct2" stepKey="createProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Username" value="{{_ENV.TEST_PRIMARY_USER_EMAIL}}"/>
+                <argument name="Password" value="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+        </after>
+
+        <amOnPage url="$$createProduct.custom_attributes[url_key]$$.html" stepKey="goToProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductToCart">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <amOnPage url="{{CheckoutIndexPage.url}}" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutLoad"/>
+
+        <actionGroup ref="CheckoutFillNewShippingAddressActionGroup" stepKey="fillShippingAddress"/>
+        <waitForElementVisible selector="{{CheckoutShippingSection.next}}" stepKey="waitForNextButton"/>
+        <click selector="{{CheckoutShippingSection.next}}" stepKey="clickNextToPayment"/>
+        <waitForPageLoad stepKey="waitForPaymentSection"/>
+
+        <!-- NOTE: this test requires the Selenium/Chrome session to be started with
+             -use-fake-ui-for-media-stream -use-fake-device-for-media-stream so that
+             getUserMedia({audio:true}) resolves automatically without a real permission
+             prompt or physical microphone hardware. -->
+        <executeJS function="return (async () =&gt; { const stream = await navigator.mediaDevices.getUserMedia({audio:true}); window.__sentinelAudioTrack = stream.getAudioTracks()[0]; return window.__sentinelAudioTrack.enabled; })();" stepKey="grabAudioTrackBeforeFocus"/>
+
+        <waitForElementVisible selector="input[name='payment[cc_number]']" stepKey="waitForCcNumberField"/>
+        <click selector="input[name='payment[cc_number]']" stepKey="focusCreditCardNumberField"/>
+        <fillField selector="input[name='payment[cc_number]']" userInput="4242424242424242" stepKey="typeCardNumber"/>
+
+        <executeJS function="return window.__sentinelAudioTrack.enabled;" stepKey="grabAudioTrackDuringEntry"/>
+        <assertFalse stepKey="assertAudioMutedDuringCardEntry">
+            <actualResult type="variable">grabAudioTrackDuringEntry</actualResult>
+        </assertFalse>
+
+        <click selector="{{CheckoutPaymentSection.discountCode}}" stepKey="blurCreditCardFieldByClickingElsewhere"/>
+        <waitForPageLoad stepKey="waitAfterBlur"/>
+
+        <executeJS function="return window.__sentinelAudioTrack.enabled;" stepKey="grabAudioTrackAfterBlur"/>
+        <assertTrue stepKey="assertAudioResumedAfterLeavingCardField">
+            <actualResult type="variable">grabAudioTrackAfterBlur</actualResult>
+        </assertTrue>
+    </test>
+</tests>

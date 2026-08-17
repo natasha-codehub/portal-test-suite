@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel · EspriGas Portal Test Pipeline</title>
+<style>
+  :root {
+    --ground: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #fbfcfe;
+    --border: #e2e7ef;
+    --border-strong: #cdd5e1;
+    --ink: #16202e;
+    --ink-2: #43506380;
+    --muted: #5c6879;
+    --faint: #8b96a6;
+    --accent: #0e9488;
+    --accent-soft: #d4f2ee;
+    --done: #157f4a;
+    --done-soft: #d6f0e0;
+    --warn: #b26a00;
+    --warn-soft: #fbeccd;
+    --review: #7c3aed;
+    --review-soft: #ece0fd;
+    --fail: #d1384e;
+    --fail-soft: #fbdde2;
+    --alert: #c2410c;
+    --shadow: 0 1px 2px rgba(18,32,50,.04), 0 4px 16px rgba(18,32,50,.05);
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0d131d;
+      --surface: #151d29;
+      --surface-2: #111925;
+      --border: #253143;
+      --border-strong: #35455c;
+      --ink: #e9eef5;
+      --ink-2: #a7b2c2;
+      --muted: #94a1b3;
+      --faint: #6b7789;
+      --accent: #2dd4bf;
+      --accent-soft: #12352f;
+      --done: #4ade80;
+      --done-soft: #14321f;
+      --warn: #f0b653;
+      --warn-soft: #3a2c11;
+      --review: #b98cff;
+      --review-soft: #2c1f45;
+      --fail: #fb7185;
+      --fail-soft: #3d1a22;
+      --alert: #fb8f4f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #f4f6f9; --surface: #ffffff; --surface-2: #fbfcfe; --border: #e2e7ef;
+    --border-strong: #cdd5e1; --ink: #16202e; --muted: #5c6879; --faint: #8b96a6;
+    --accent: #0e9488; --accent-soft: #d4f2ee; --done: #157f4a; --done-soft: #d6f0e0;
+    --warn: #b26a00; --warn-soft: #fbeccd; --review: #7c3aed; --review-soft: #ece0fd;
+    --fail: #d1384e; --fail-soft: #fbdde2; --alert: #c2410c;
+    --shadow: 0 1px 2px rgba(18,32,50,.04), 0 4px 16px rgba(18,32,50,.05);
+  }
+  :root[data-theme="dark"] {
+    --ground: #0d131d; --surface: #151d29; --surface-2: #111925; --border: #253143;
+    --border-strong: #35455c; --ink: #e9eef5; --muted: #94a1b3; --faint: #6b7789;
+    --accent: #2dd4bf; --accent-soft: #12352f; --done: #4ade80; --done-soft: #14321f;
+    --warn: #f0b653; --warn-soft: #3a2c11; --review: #b98cff; --review-soft: #2c1f45;
+    --fail: #fb7185; --fail-soft: #3d1a22; --alert: #fb8f4f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.28);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--sans); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: clamp(20px, 4vw, 52px) clamp(16px, 4vw, 40px) 80px; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 42px); line-height: 1.05; margin: 10px 0 8px;
+    font-weight: 680; letter-spacing: -.02em; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 60ch; font-size: 15.5px; margin: 0; }
+
+  /* header */
+  header { border-bottom: 1px solid var(--border); padding-bottom: 26px; margin-bottom: 32px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .stamp {
+    font-family: var(--mono); font-size: 11px; color: var(--faint); text-align: right;
+    line-height: 1.7; white-space: nowrap;
+  }
+  .stamp b { color: var(--accent); font-weight: 600; }
+
+  /* KPI row */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 26px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .kpi.alert::before { background: var(--alert); }
+  .kpi .num { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .kpi .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .kpi .sub { font-size: 12px; color: var(--faint); margin-top: 3px; }
+
+  section { margin-top: 46px; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  .sec-head h2 { font-size: 19px; font-weight: 640; letter-spacing: -.01em; margin: 0; }
+  .sec-head .tag { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .sec-note { color: var(--muted); font-size: 14px; margin: -6px 0 20px; max-width: 72ch; }
+
+  /* pipeline rail */
+  .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+  .node {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px 16px 16px; box-shadow: var(--shadow); position: relative;
+  }
+  .node .step { font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .05em; }
+  .node .nm { font-weight: 620; font-size: 15px; margin: 3px 0 9px; letter-spacing: -.01em; }
+  .node .metric { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .node .metric b { color: var(--ink); font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; padding: 3px 8px; border-radius: 20px; margin-bottom: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .s-done { background: var(--done-soft); color: var(--done); } .s-done .dot { background: var(--done); }
+  .s-live { background: var(--warn-soft); color: var(--warn); } .s-live .dot { background: var(--warn); animation: pulse 1.8s ease-in-out infinite; }
+  .s-wait { background: var(--surface-2); color: var(--faint); border: 1px solid var(--border); } .s-wait .dot { background: var(--faint); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .s-live .dot { animation: none; } }
+
+  /* two-col */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); }
+  .panel h3 { margin: 0 0 4px; font-size: 15px; font-weight: 620; }
+  .panel .cap { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-bottom: 18px; letter-spacing: .04em; }
+
+  /* stacked bar */
+  .stack { display: flex; height: 15px; border-radius: 7px; overflow: hidden; margin-bottom: 16px; background: var(--border); }
+  .stack > span { display: block; height: 100%; }
+  .legend { display: flex; flex-direction: column; gap: 9px; }
+  .lg { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+  .lg .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .lg .k { flex: 1; color: var(--ink); }
+  .lg .v { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+  .lg .pct { font-family: var(--mono); font-size: 11.5px; color: var(--faint); min-width: 42px; text-align: right; }
+
+  /* horizontal bars */
+  .bars { display: flex; flex-direction: column; gap: 11px; }
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 40px; align-items: center; gap: 12px; font-size: 13px; }
+  .bar-row .bl { color: var(--ink); font-weight: 500; text-align: right; font-size: 12.5px; }
+  .bar-track { background: var(--border); border-radius: 6px; height: 12px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; background: var(--accent); }
+  .bar-row .bv { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+  /* regression table */
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; background: var(--surface); }
+  thead th {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; text-align: left; padding: 12px 16px;
+    border-bottom: 1px solid var(--border-strong); background: var(--surface-2); position: sticky; top: 0;
+  }
+  tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  td .cls { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+  td .obs { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+  .lv-api { background: var(--done-soft); color: var(--done); }
+  .lv-db { background: var(--accent-soft); color: var(--accent); }
+  .lv-config { background: var(--review-soft); color: var(--review); }
+  .lv-ui { background: var(--warn-soft); color: var(--warn); }
+  .conf { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 600; }
+  .conf.low { color: var(--alert); }
+  .flag { font-family: var(--mono); font-size: 10px; color: var(--alert); letter-spacing: .05em; margin-left: 6px; }
+  .fa-cell { display: inline-flex; align-items: center; gap: 7px; }
+  .fa-stripe { width: 3px; height: 15px; border-radius: 2px; background: var(--alert); flex: none; }
+
+  /* gate meters */
+  .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 12px; margin-top: 4px; }
+  .gate { border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; background: var(--surface-2); }
+  .gate .gv { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .gate .gl { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; margin-top: 7px; font-weight: 600; }
+  .gate.g-pass { border-left: 3px solid var(--done); } .gate.g-pass .gl { color: var(--done); }
+  .gate.g-warn { border-left: 3px solid var(--warn); } .gate.g-warn .gl { color: var(--warn); }
+  .gate.g-review { border-left: 3px solid var(--review); } .gate.g-review .gl { color: var(--review); }
+  .gate.g-fail { border-left: 3px solid var(--fail); } .gate.g-fail .gl { color: var(--fail); }
+
+  .callout {
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px;
+    background: var(--surface-2); padding: 15px 18px; font-size: 13.5px; color: var(--muted);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .callout b { color: var(--ink); font-weight: 620; }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11.5px; color: var(--faint); line-height: 1.9; }
+  footer code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="eyebrow">Sentinel · AI test pipeline</div>
+        <h1>EspriGas Magento Portal — Regression Suite</h1>
+        <p class="lede">Six-stage agentic pipeline that turns messy QA docs plus a week of production logs into grounded, Magento-native tests — then quality-gates each one before it's trusted.</p>
+      </div>
+      <div class="stamp">
+        SNAPSHOT <b>2026-07-14</b><br>
+        BACKEND claude&nbsp;code&nbsp;·&nbsp;sonnet<br>
+        SUITE portal-test-suite/
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="num">334</div><div class="lbl">Test intents</div><div class="sub">across 22 feature areas</div></div>
+      <div class="kpi"><div class="num">4,130</div><div class="lbl">Log clusters</div><div class="sub">38 critical / error</div></div>
+      <div class="kpi"><div class="num">334</div><div class="lbl">Tests generated</div><div class="sub">ui · api · db · config</div></div>
+      <div class="kpi alert"><div class="num">33</div><div class="lbl">Regressions caught</div><div class="sub">real bugs in the logs</div></div>
+      <div class="kpi"><div class="num">334<span style="font-size:16px;color:var(--faint)">/334</span></div><div class="lbl">Quality-gated</div><div class="sub">avg 64.1 · gate complete</div></div>
+    </div>
+  </header>
+
+  <!-- PIPELINE -->
+  <section>
+    <div class="sec-head"><h2>Pipeline</h2><span class="tag">6 core stages + 3 portal sub-stages</span></div>
+    <div class="rail">
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">01</div><div class="nm">Ingestion</div>
+        <div class="metric">docs → <b>334</b> intents<br>2 workbooks, 12 sheets</div>
+      </div>
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">01b</div><div class="nm">Observe</div>
+        <div class="metric">logs → <b>4,130</b> clusters<br><b>38</b> critical/error</div>
+      </div>
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">02</div><div class="nm">Reconcile</div>
+        <div class="metric">spec vs reality<br><b>334</b> ruled, 0 errors</div>
+      </div>
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">03</div><div class="nm">Generate</div>
+        <div class="metric">Magento-native code<br><b>334</b> tests, 1:1</div>
+      </div>
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">03b·c</div><div class="nm">MFTF entities</div>
+        <div class="metric"><b>30</b> custom built<br>226 UI XML valid</div>
+      </div>
+      <div class="node">
+        <span class="status s-done"><span class="dot"></span>Done</span>
+        <div class="step">04</div><div class="nm">Evaluate</div>
+        <div class="metric">quality gate<br><b>334</b>/334 scored</div>
+      </div>
+      <div class="node">
+        <span class="status s-wait"><span class="dot"></span>Steady-state</span>
+        <div class="step">05</div><div class="nm">Change impact</div>
+        <div class="metric">diff → impacted tests<br>runs per code change</div>
+      </div>
+      <div class="node">
+        <span class="status s-wait"><span class="dot"></span>Steady-state</span>
+        <div class="step">06</div><div class="nm">Test update</div>
+        <div class="metric">auto-update + PR note<br>runs per code change</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECONCILIATION + SUITE -->
+  <section>
+    <div class="sec-head"><h2>What the pipeline found</h2><span class="tag">stage 02 → 03</span></div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Reconciliation verdicts</h3>
+        <div class="cap">334 intents · spec judged against production logs</div>
+        <div class="stack">
+          <span style="width:84.7%;background:var(--faint)" title="no_observation"></span>
+          <span style="width:9.9%;background:var(--fail)" title="behavior_regressed"></span>
+          <span style="width:5.4%;background:var(--done)" title="agree"></span>
+        </div>
+        <div class="legend">
+          <div class="lg"><span class="sw" style="background:var(--faint)"></span><span class="k">No observation <span style="color:var(--faint)">— spec-only, logs silent</span></span><span class="v">283</span><span class="pct">84.7%</span></div>
+          <div class="lg"><span class="sw" style="background:var(--fail)"></span><span class="k">Behavior regressed <span style="color:var(--faint)">— real bug</span></span><span class="v">33</span><span class="pct">9.9%</span></div>
+          <div class="lg"><span class="sw" style="background:var(--done)"></span><span class="k">Agree <span style="color:var(--faint)">— spec matches reality</span></span><span class="v">18</span><span class="pct">5.4%</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Generated test suite</h3>
+        <div class="cap">334 tests · one per intent · routed by test pyramid</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bl">ui · MFTF</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--warn)"></span></span><span class="bv">196</span></div>
+          <div class="bar-row"><span class="bl">api · Guzzle</span><span class="bar-track"><span class="bar-fill" style="width:32.7%;background:var(--done)"></span></span><span class="bv">64</span></div>
+          <div class="bar-row"><span class="bl">db · PDO</span><span class="bar-track"><span class="bar-fill" style="width:31.6%;background:var(--accent)"></span></span><span class="bv">62</span></div>
+          <div class="bar-row"><span class="bl">config · PDO</span><span class="bar-track"><span class="bar-fill" style="width:6.1%;background:var(--review)"></span></span><span class="bv">12</span></div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="callout" style="border-left-color:var(--alert)">
+          <span><b>Regressions assert the corrected behavior</b> — so they deliberately <b>fail</b> against today's buggy system, rather than baking the bug in as "expected."</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGRESSIONS -->
+  <section>
+    <div class="sec-head"><h2>The 33 caught regressions</h2><span class="tag">stage 02 · behavior_regressed</span></div>
+    <p class="sec-note">Each is a divergence between the written spec and what the production logs actually did, grounded in specific log clusters (OBS-####). Confidence below <b>0.70</b> is flagged for a manual eyeball. Concentrated in the invoice / order-import and Stripe payment flows.</p>
+
+    <div class="cols" style="margin-bottom:22px">
+      <div class="panel">
+        <h3>By feature area</h3>
+        <div class="cap">where the bugs cluster</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bl">orders</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--alert)"></span></span><span class="bv">10</span></div>
+          <div class="bar-row"><span class="bl">checkout</span><span class="bar-track"><span class="bar-fill" style="width:80%;background:var(--alert)"></span></span><span class="bv">8</span></div>
+          <div class="bar-row"><span class="bl">onboarding</span><span class="bar-track"><span class="bar-fill" style="width:50%;background:var(--alert)"></span></span><span class="bv">5</span></div>
+          <div class="bar-row"><span class="bl">nav-integration</span><span class="bar-track"><span class="bar-fill" style="width:30%;background:var(--alert)"></span></span><span class="bv">3</span></div>
+          <div class="bar-row"><span class="bl">wallet</span><span class="bar-track"><span class="bar-fill" style="width:30%;background:var(--alert)"></span></span><span class="bv">3</span></div>
+          <div class="bar-row"><span class="bl">account-services</span><span class="bar-track"><span class="bar-fill" style="width:20%;background:var(--alert)"></span></span><span class="bv">2</span></div>
+          <div class="bar-row"><span class="bl">product</span><span class="bar-track"><span class="bar-fill" style="width:10%;background:var(--alert)"></span></span><span class="bv">1</span></div>
+          <div class="bar-row"><span class="bl">dashboard</span><span class="bar-track"><span class="bar-fill" style="width:10%;background:var(--alert)"></span></span><span class="bv">1</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Top failure clusters cited</h3>
+        <div class="cap">the log signals driving the regressions</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bl" style="font-family:var(--mono);font-size:11px">OBS-0012</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bv">×16</span></div>
+          <div class="bar-row"><span class="bl" style="font-family:var(--mono);font-size:11px">OBS-0005</span><span class="bar-track"><span class="bar-fill" style="width:75%"></span></span><span class="bv">×12</span></div>
+          <div class="bar-row"><span class="bl" style="font-family:var(--mono);font-size:11px">OBS-0015</span><span class="bar-track"><span class="bar-fill" style="width:56%"></span></span><span class="bv">×9</span></div>
+          <div class="bar-row"><span class="bl" style="font-family:var(--mono);font-size:11px">OBS-0002</span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="bv">×8</span></div>
+          <div class="bar-row"><span class="bl" style="font-family:var(--mono);font-size:11px">OBS-0016</span><span class="bar-track"><span class="bar-fill" style="width:44%"></span></span><span class="bv">×7</span></div>
+        </div>
+        <p style="font-size:12px;color:var(--faint);margin:16px 0 0;line-height:1.6">OBS-0012 <span style="color:var(--muted)">AutoInvoice <code style="font-family:var(--mono)">date()</code> TypeError</span> · OBS-0005 <span style="color:var(--muted)">AutoInvoice import crash</span> · OBS-0015 <span style="color:var(--muted)">Stripe Card.php</span> · OBS-0002 <span style="color:var(--muted)">payment <code style="font-family:var(--mono)">exp_month</code> undefined key</span> · OBS-0016 <span style="color:var(--muted)">SendGrid sender</span></p>
+      </div>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>Test</th><th>Feature</th><th>Level</th><th>Confidence</th><th>Log clusters</th></tr>
+        </thead>
+        <tbody id="reg-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STAGE 04 LIVE -->
+  <section>
+    <div class="sec-head"><h2>Stage 04 · quality gate</h2><span class="status s-done" style="margin:0"><span class="dot"></span>Complete · 334 / 334</span></div>
+    <p class="sec-note">Each test is scored 0–100 across five weighted dimensions — <b>behavior-fidelity</b> (0.35, does it assert the reconciled truth?), <b>grounding-fidelity</b> (0.20, are the tables/selectors real, not hallucinated?), assertion-quality (0.20), syntactic-validity (0.10), executability (0.15) — then gated. MFTF UI tests are scored statically with an honest ceiling (no live Magento instance here).</p>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
+        <h3>Gate distribution <span style="font-weight:400;color:var(--faint);font-family:var(--mono);font-size:12px">· all 334 tests</span></h3>
+        <div style="font-family:var(--mono);font-size:13px;color:var(--muted)">avg composite <b style="color:var(--ink);font-size:16px">64.1</b><span style="color:var(--faint)"> / 100</span></div>
+      </div>
+      <div class="gates" style="margin-top:16px">
+        <div class="gate g-pass"><div class="gv">1</div><div class="gl">Pass ≥85</div></div>
+        <div class="gate g-warn"><div class="gv">101</div><div class="gl">Warn ≥70</div></div>
+        <div class="gate g-review"><div class="gv">203</div><div class="gl">Review ≥50</div></div>
+        <div class="gate g-fail"><div class="gv">29</div><div class="gl">Fail &lt;50</div></div>
+      </div>
+
+      <h3 style="margin:24px 0 4px">Average by test level</h3>
+      <div class="cap">where the suite is strongest — and where it needs a live instance</div>
+      <div class="bars">
+        <div class="bar-row"><span class="bl">db · PDO</span><span class="bar-track"><span class="bar-fill" style="width:70.4%;background:var(--accent)"></span></span><span class="bv">70.4</span></div>
+        <div class="bar-row"><span class="bl">api · Guzzle</span><span class="bar-track"><span class="bar-fill" style="width:65.2%;background:var(--done)"></span></span><span class="bv">65.2</span></div>
+        <div class="bar-row"><span class="bl">config · PDO</span><span class="bar-track"><span class="bar-fill" style="width:65.1%;background:var(--review)"></span></span><span class="bv">65.1</span></div>
+        <div class="bar-row"><span class="bl">ui · MFTF</span><span class="bar-track"><span class="bar-fill" style="width:61.7%;background:var(--warn)"></span></span><span class="bv">61.7</span></div>
+      </div>
+
+      <div class="callout" style="margin-top:20px">
+        <span>Scores skew to <b>REVIEW</b> by design — the gate is deliberately strict (behavior-fidelity is weighted 0.35 and caps hard unless the test asserts the reconciled behavior precisely). <b>26 of the 29 FAILs are UI tests</b>: MFTF can't be executed here and its selectors carry ~0.30 grounding confidence, so those are structural skeletons awaiting a live Magento instance — not pipeline failures. The high-value payload held up best: the <b>33 regressions averaged 66.4</b> with only 3 FAILs, and <b>db tests</b> (verifiable schema assertions) scored highest at 70.4.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Read the full narrative in the Obsidian vault: <code>NatashaProductBrain/Sentinel/Sentinel-Portal.md</code><br>
+    Structured data: <code>portal-test-suite/outputs/0{1–4}_*.json</code> · Generated tests: <code>portal-test-suite/tests/{ui,api,db,config}/</code> · Live log: <code>Logs/stage04_run.log</code>
+  </footer>
+</div>
+
+<script>
+  const regs = [
+    ["GEN-0169","OrderImportLogPaymentFailureTest","orders","db",0.91,"OBS-0002 +3"],
+    ["GEN-0056","AutoInvoiceOrderImportLogIntegrityTest","nav-integration","db",0.91,"OBS-0012, 1865"],
+    ["GEN-0187","SavedCardsListNoPhpWarningsTest","wallet","api",0.93,"OBS-0002, 0015"],
+    ["GEN-0186","StorefrontStripeSavedCardDisplaysWithoutWarningsTest","wallet","ui",0.88,"OBS-0002, 0015"],
+    ["GEN-0061","OrderImportLogPersistenceTest","checkout","db",0.88,"OBS-0012"],
+    ["GEN-0164","PortalInvoiceRenderTest","orders","api",0.87,"OBS-0005 +2"],
+    ["GEN-0166","AutoInvoiceOrderImportLogTest","orders","db",0.85,"OBS-0005 +5"],
+    ["GEN-0153","CheckoutPaymentAndPromoRegressionTest","checkout","api",0.82,"OBS-0002, 0015"],
+    ["GEN-0070","OrderInvoiceLineItemIntegrityTest","orders","db",0.82,"OBS-0005 +2"],
+    ["GEN-0191","StripeConfirmationEmailSenderIdentityTest","checkout","config",0.82,"OBS-0016"],
+    ["GEN-0051","ContentInvoiceCreationTest","orders","api",0.81,"OBS-0005, 0012"],
+    ["GEN-0054","RentalInvoiceCreationTest","orders","api",0.81,"OBS-0005, 0012"],
+    ["GEN-0057","AutoInvoiceCsvImportPersistenceTest","account-services","db",0.81,"OBS-0005 +2"],
+    ["GEN-0059","CheckoutInvoiceListPageTest","orders","api",0.80,"OBS-0005 +3"],
+    ["GEN-0039","CheckoutSubuserPrimaryCardTest","checkout","api",0.76,"OBS-0002, 0015"],
+    ["GEN-0188","RemoveSavedCardTest","wallet","api",0.76,"OBS-0002, 0015"],
+    ["GEN-0053","ContentInvoiceAchCreationTest","orders","api",0.74,"OBS-0005, 0012"],
+    ["GEN-0081","AutoInvoiceNavItemInvoiceCreationTest","nav-integration","db",0.74,"OBS-0005 +2"],
+    ["GEN-0101","PortalNewRegistrationSenderIdentityConfigTest","onboarding","config",0.74,"OBS-0001, 0016"],
+    ["GEN-0147","NavImportLogPendingAccountActivationTest","checkout","db",0.74,"OBS-0067, 0012"],
+    ["GEN-0165","AutoInvoiceOrderImportLogAndInvoiceLinkTest","orders","db",0.74,"OBS-0005, 0012"],
+    ["GEN-0043","StorefrontPlaceOrderWithDefaultSavedStripeCardTest","checkout","ui",0.72,"OBS-0002, 0015"],
+    ["GEN-0106","NewAccountEmailSenderConfigTest","onboarding","config",0.72,"OBS-0016"],
+    ["GEN-0126","DashboardArraySumGracefulDegradationTest","dashboard","api",0.72,"OBS-0009"],
+    ["GEN-0168","CheckoutSubuserCardLast4PersistedTest","checkout","db",0.72,"OBS-0015, 0002"],
+    ["GEN-0190","StripePaymentFailureEmailSenderIdentityConfigTest","checkout","config",0.72,"OBS-0006 +2"],
+    ["GEN-0096","OnboardingNotAffiliatedPersistenceTest","onboarding","db",0.71,"OBS-0001, 0010"],
+    ["GEN-0001","OnboardingCustomerEntityResolutionTest","onboarding","api",0.68,"OBS-0001"],
+    ["GEN-0003","ProductCatalogPriceIntegrityTest","product","api",0.68,"OBS-0018, 0003"],
+    ["GEN-0270","OrderImportLogReprocessTest","nav-integration","db",0.67,"OBS-0012"],
+    ["GEN-0167","OrderImportLogPersistedTest","orders","db",0.65,"OBS-0012"],
+    ["GEN-0062","AchInvoiceCreationPersistenceTest","account-services","db",0.60,"OBS-0005, 0008"],
+    ["GEN-0104","BpAccountReportSenderIdentityConfigTest","onboarding","config",0.60,"OBS-0016"],
+  ];
+  const body = document.getElementById("reg-body");
+  body.innerHTML = regs.map(([id,cls,fa,lv,conf,obs]) => {
+    const low = conf < 0.70;
+    return `<tr>
+      <td><span class="cls">${cls}</span></td>
+      <td><span class="fa-cell"><span class="fa-stripe"></span>${fa}</span></td>
+      <td><span class="pill lv-${lv}">${lv}</span></td>
+      <td><span class="conf${low?' low':''}">${conf.toFixed(2)}</span>${low?'<span class="flag">review</span>':''}</td>
+      <td><span class="obs">${obs}</span></td>
+    </tr>`;
+  }).join("");
+</script>
+
+</body>
+</html>

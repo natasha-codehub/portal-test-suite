@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardApiFailureShowsErrorMessageTest">
+        <annotations>
+            <stories value="Customer Dashboard"/>
+            <title value="Dashboard shows friendly error message when dashboard API fails"/>
+            <description value="REC-0122 / TI-0122 (decision=no_observation, no cited OBS ids matched): Simulates a dashboard data API failure and asserts the dashboard displays 'Unable to load dashboard data' instead of stale/empty/broken content, with no unhandled JS error or blank panel."/>
+            <severity value="CRITICAL"/>
+            <group value="dashboard"/>
+            <group value="smoke"/>
+        </annotations>
+
+        <before>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsCustomer">
+                <argument name="Customer" value="$$createCustomer$$"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Navigate to the storefront customer dashboard -->
+        <amOnPage url="customer/account/" stepKey="amOnDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Force every fetch/XHR call the dashboard makes to fail, simulating a 500/timeout on the dashboard data endpoint -->
+        <executeJS function="window.__mftfOriginalFetch = window.fetch; window.fetch = function(){ return Promise.reject(new Error('Simulated dashboard API failure')); }; if (window.XMLHttpRequest) { var OrigXHR = window.XMLHttpRequest; window.XMLHttpRequest = function(){ var xhr = new OrigXHR(); var origOpen = xhr.open; xhr.open = function(){ try { return origOpen.apply(xhr, arguments); } finally { setTimeout(function(){ xhr.dispatchEvent(new Event('error')); if (typeof xhr.onerror === 'function') { xhr.onerror(new Event('error')); } }, 0); } }; return xhr; }; } return true;" stepKey="mockDashboardApiFailure"/>
+
+        <!-- Reload so the dashboard's data-loading JS runs against the mocked failing endpoint -->
+        <reloadPage stepKey="reloadDashboardAfterMock"/>
+        <waitForPageLoad stepKey="waitForReloadAfterMock" time="10"/>
+
+        <!-- Assert the expected friendly error message is rendered -->
+        <see selector="body" userInput="Unable to load dashboard data" stepKey="seeErrorMessage"/>
+
+        <!-- Assert the page does not render a blank/empty panel in place of dashboard content -->
+        <dontSeeElement selector="{{StorefrontCustomerDashboardSection.EmptyDashboardPanel}}" stepKey="dontSeeBlankPanel" skipReadinessCheck="true"/>
+        <dontSee selector="body" userInput="Uncaught" stepKey="dontSeeUncaughtJsError"/>
+        <dontSee selector="body" userInput="TypeError" stepKey="dontSeeJsTypeError"/>
+        <dontSee selector="body" userInput="undefined array key" stepKey="dontSeeUndefinedArrayKey"/>
+
+        <!-- Restore native fetch so subsequent steps/teardown are unaffected -->
+        <executeJS function="if (window.__mftfOriginalFetch) { window.fetch = window.__mftfOriginalFetch; } return true;" stepKey="restoreFetch"/>
+    </test>
+</tests>

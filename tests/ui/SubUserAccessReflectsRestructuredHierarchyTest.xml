@@ -3,61 +3,107 @@
   rec_id: REC-0037
   intent_id: TI-0037
   decision: no_observation
-  cited_obs: []
+  Cited observations: []
+
+  GROUNDING NOTE: No Magento_Company (or equivalent hierarchy/roles) module source,
+  db_schema.xml, or .phtml template was resolved for this portal. The only source
+  provided (Mageplaza_LoginAsCustomer admin log table, Venture7_CorporateCompany
+  gas_type_and_size table, Venture7_CorporateCustomer espri_location columns) does
+  NOT relate to company hierarchy, sub-user roles, or a company-structure UI, so it
+  is deliberately NOT cited as grounding here (asserting against it would be a false
+  match). Only genuinely standard Magento_Customer storefront MFTF entities
+  (StorefrontCustomerSignInPage, StorefrontCustomerSignInFormSection,
+  StorefrontCustomerOrderHistorySection, StorefrontMessagesSection) are treated as
+  confirmed. The company-structure page URL (company/accounts/index) and its
+  container/row selectors are raw CSS/XPath, explicitly flagged inline as
+  UNVERIFIED and requiring live-DOM confirmation before this test can be trusted to
+  run green -- they are not presented as resolved Section entities.
 -->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="SubUserAccessReflectsRestructuredHierarchyTest">
         <annotations>
             <stories value="Company Hierarchy Restructure"/>
             <title value="Sub-user access reflects restructured company hierarchy"/>
-            <description value="REC-0037/TI-0037: After a company hierarchy restructure, a sub-user's visible accounts, company assignment, and permitted actions correctly reflect the new position, without gaining or losing access outside their designated scope."/>
+            <description value="REC-0037/TI-0037: A Company Administrator (TEST_PRIMARY_USER) performs an actual company-structure restructure (reassigns a sub-user's team/manager). The test proves the restructure took effect, then logs in as the DISTINCT sub-user (TEST_SUBUSER) affected by it and asserts their visible company/structure value matches the new position, they retain their own order-history access, and they are still denied company-wide structure-edit controls outside their scope."/>
             <severity value="CRITICAL"/>
             <group value="users"/>
             <group value="company_hierarchy"/>
         </annotations>
         <before>
-            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnLoginPage"/>
-            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <!-- Actor 1: Company Administrator performs the restructure. Distinct from the sub-user under test. -->
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnAdminLoginPage"/>
+            <waitForPageLoad stepKey="waitForAdminLoginPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillAdminEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillAdminPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickAdminSignIn"/>
+            <waitForPageLoad stepKey="waitForAdminDashboard"/>
         </before>
         <after>
-            <amOnPage url="customer/account/logout" stepKey="logoutSubUser"/>
-            <waitForPageLoad stepKey="waitForLogout"/>
+            <amOnPage url="customer/account/logout" stepKey="logoutWhoeverIsLoggedIn"/>
+            <waitForPageLoad stepKey="waitForFinalLogout"/>
         </after>
 
-        <!-- Log in as the sub-user belonging to a company affected by the restructure -->
-        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillSubUserEmail"/>
-        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillSubUserPassword"/>
-        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
-        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <!-- STEP 1: Admin opens the Company Structure page and captures the CURRENT (pre-restructure) assignment for the target sub-user. -->
+        <!-- UNVERIFIED SELECTOR: no Company module template source was provided; #company-structure-container is a placeholder pending live-DOM confirmation. -->
+        <amOnPage url="company/accounts/index" stepKey="adminOnCompanyStructurePageBefore"/>
+        <waitForPageLoad stepKey="waitForCompanyStructurePageBefore"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorOnStructurePageBefore"/>
+        <grabTextFrom selector="//*[contains(@class,'company-structure')][.//*[contains(text(),'{{_ENV.TEST_SUBUSER_EMAIL}}')]]" stepKey="grabAssignmentBeforeRestructure"/>
 
-        <!-- Confirm the sub-user landed on their account dashboard (login succeeded post-restructure) -->
-        <amOnPage url="customer/account/" stepKey="amOnAccountDashboard"/>
-        <waitForPageLoad stepKey="waitForAccountDashboard"/>
-        <seeElement selector=".block-dashboard-info" stepKey="seeDashboardInfoBlock"/>
-        <dontSee selector=".message-error" userInput="restricted" stepKey="dontSeeAccessDeniedOnDashboard"/>
+        <!-- STEP 2: Admin performs the actual restructure -- reassigns the sub-user to the new team/manager/parent node. -->
+        <!-- UNVERIFIED SELECTORS: reassignment control and target-selection dropdown are placeholders pending live-DOM confirmation; no admin structure-edit template source was provided. -->
+        <click selector="//*[contains(@class,'company-structure')][.//*[contains(text(),'{{_ENV.TEST_SUBUSER_EMAIL}}')]]//*[contains(@class,'reassign') or contains(@class,'move')]" stepKey="clickReassignControl"/>
+        <waitForPageLoad stepKey="waitForReassignControl"/>
+        <selectOption selector=".company-structure-reassign-target" userInput="{{_ENV.TEST_NEW_PARENT_TEAM_NAME}}" stepKey="selectNewParentTeam"/>
+        <click selector=".company-structure-reassign-save" stepKey="saveReassignment"/>
+        <waitForPageLoad stepKey="waitForReassignmentSaved"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorAfterSavingRestructure"/>
 
-        <!-- Navigate to the Company Structure area exposed to sub-users under the Company account section -->
-        <amOnPage url="company/accounts/index" stepKey="amOnCompanyStructurePage"/>
-        <waitForPageLoad stepKey="waitForCompanyStructurePage"/>
+        <!-- STEP 3: Admin re-opens the structure page and captures the assignment AFTER the restructure, then proves it actually changed. -->
+        <amOnPage url="company/accounts/index" stepKey="adminOnCompanyStructurePageAfter"/>
+        <waitForPageLoad stepKey="waitForCompanyStructurePageAfter"/>
+        <grabTextFrom selector="//*[contains(@class,'company-structure')][.//*[contains(text(),'{{_ENV.TEST_SUBUSER_EMAIL}}')]]" stepKey="grabAssignmentAfterRestructure"/>
+        <assertNotEquals stepKey="assertRestructureActuallyChangedAssignment">
+            <actualResult type="variable">grabAssignmentAfterRestructure</actualResult>
+            <expectedResult type="variable">grabAssignmentBeforeRestructure</expectedResult>
+        </assertNotEquals>
+        <assertStringContainsString stepKey="assertNewAssignmentMatchesTargetTeam">
+            <expectedResult type="string">{{_ENV.TEST_NEW_PARENT_TEAM_NAME}}</expectedResult>
+            <actualResult type="variable">grabAssignmentAfterRestructure</actualResult>
+        </assertStringContainsString>
 
-        <!-- The sub-user must still be able to view the company structure they belong to post-restructure -->
-        <dontSeeElement selector=".message-error" stepKey="dontSeeCompanyStructureError"/>
-        <seeElement selector="{{CompanyAccountsSection.companyStructureContainer}}" stepKey="seeCompanyStructureContainer"/>
+        <!-- STEP 4: Log out the admin and log in as the DISTINCT sub-user actually affected by the restructure. -->
+        <amOnPage url="customer/account/logout" stepKey="logoutAdminBeforeSubUserLogin"/>
+        <waitForPageLoad stepKey="waitForAdminLogout"/>
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSubUserLoginPage"/>
+        <waitForPageLoad stepKey="waitForSubUserLoginPage"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_SUBUSER_EMAIL}}" stepKey="fillSubUserEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_SUBUSER_PASSWORD}}" stepKey="fillSubUserPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSubUserSignIn"/>
+        <waitForPageLoad stepKey="waitForSubUserDashboard"/>
+        <seeElement selector=".block-dashboard-info" stepKey="seeSubUserDashboardInfoBlock"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeAccessDeniedOnSubUserDashboard"/>
 
-        <!-- Sub-user must NOT see the company-structure edit/management controls reserved for company admins -->
-        <dontSeeElement selector="{{CompanyAccountsSection.editCompanyStructureButton}}" stepKey="dontSeeEditStructureControl"/>
-        <dontSeeElement selector="{{CompanyAccountsSection.deleteCompanyButton}}" stepKey="dontSeeDeleteCompanyControl"/>
+        <!-- STEP 5: Sub-user's OWN visible company/structure value must equal the post-restructure value the admin just saved -- proving access reflects the NEW position, not the old one. -->
+        <amOnPage url="company/accounts/index" stepKey="subUserOnCompanyStructurePage"/>
+        <waitForPageLoad stepKey="waitForSubUserCompanyStructurePage"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeErrorOnSubUserStructurePage"/>
+        <grabTextFrom selector="//*[contains(@class,'company-structure')][.//*[contains(text(),'{{_ENV.TEST_SUBUSER_EMAIL}}')]]" stepKey="grabSubUserOwnVisibleAssignment"/>
+        <assertEquals stepKey="assertSubUserSeesUpdatedAssignment">
+            <actualResult type="variable">grabSubUserOwnVisibleAssignment</actualResult>
+            <expectedResult type="variable">grabAssignmentAfterRestructure</expectedResult>
+        </assertEquals>
 
-        <!-- Sub-user retains their own permitted action: viewing their order history -->
+        <!-- STEP 6: Sub-user retains their own permitted action (order history) -- scope is not narrowed by the restructure. -->
         <amOnPage url="sales/order/history" stepKey="amOnOrderHistoryPage"/>
         <waitForPageLoad stepKey="waitForOrderHistoryPage"/>
-        <dontSeeElement selector=".message-error" stepKey="dontSeeOrderHistoryError"/>
+        <dontSeeElement selector="{{StorefrontMessagesSection.error}}" stepKey="dontSeeOrderHistoryError"/>
         <seeElement selector="{{StorefrontCustomerOrderHistorySection.orderHistoryTable}}" stepKey="seeOrderHistoryTable"/>
 
-        <!-- Sub-user must not be able to reach the company-wide account management (edit) page outside their scope -->
+        <!-- STEP 7: Sub-user must NOT gain company-wide structure-edit access outside their designated scope, even post-restructure. -->
         <amOnPage url="company/accounts/edit" stepKey="amOnCompanyEditPage"/>
         <waitForPageLoad stepKey="waitForCompanyEditPage"/>
         <seeElement selector="{{StorefrontMessagesSection.error}}" stepKey="seePermissionErrorOnCompanyEdit"/>
-        <dontSeeElement selector="{{CompanyAccountsSection.companyEditForm}}" stepKey="dontSeeCompanyEditForm"/>
+        <dontSeeElement selector=".company-edit-form" stepKey="dontSeeCompanyEditForm"/>
     </test>
 </tests>

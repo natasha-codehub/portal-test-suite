@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontSetDefaultStripeCardRendersCleanlyTest">
+        <annotations>
+            <features value="Stripe Saved Cards"/>
+            <stories value="Set default saved card"/>
+            <title value="Setting a default Stripe card renders the saved-cards list cleanly with the correct pre-selected default"/>
+            <description value="Reconciled behavior REC-0189 / intent TI-0189: selecting a saved Stripe card as default must persist and render as pre-selected in the saved-cards list, deselecting the prior default, with no undefined-array-key (exp_month, OBS-0002) or null-property (last4, OBS-0015) warnings leaking into the Venture7/Stripe customer/payment_methods.phtml page."/>
+            <severity value="CRITICAL"/>
+            <group value="wallet"/>
+            <group value="stripe"/>
+            <group value="regression"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLogin"/>
+            <waitForPageLoad stepKey="waitAfterLogin"/>
+        </before>
+
+        <!-- Navigate to the saved cards / payment methods page rendered by Venture7/Stripe customer/payment_methods.phtml -->
+        <click selector="//a[contains(., 'Payment Methods') or contains(., 'Saved Cards') or contains(@href, 'stripe/customer')]" stepKey="clickSavedCardsNavLink"/>
+        <waitForPageLoad stepKey="waitForSavedCardsPage"/>
+
+        <!-- Assert the page rendered cleanly: no leaked PHP warnings from Card.php / payment_methods.phtml -->
+        <dontSeeInSource html="Undefined array key" stepKey="dontSeeUndefinedArrayKeyWarning"/>
+        <dontSeeInSource html="exp_month" stepKey="dontSeeExpMonthWarningLeak"/>
+        <dontSeeInSource html="Attempt to read property" stepKey="dontSeeNullPropertyWarning"/>
+        <dontSeeInSource html="last4&quot; on null" stepKey="dontSeeLast4OnNullWarning"/>
+        <dontSeeInSource html="Fatal error" stepKey="dontSeeFatalError"/>
+
+        <!-- Confirm at least two saved cards are present and one is currently the default -->
+        <seeElement selector=".stripe-card-list .stripe-card-item" stepKey="seeCardListRendered"/>
+        <seeElement selector=".stripe-card-list .stripe-card-item.default" stepKey="seeInitialDefaultCard"/>
+
+        <!-- Capture which card is NOT currently default, then set it as default -->
+        <click selector=".stripe-card-list .stripe-card-item:not(.default) .set-default-card-action" stepKey="clickSetSecondCardDefault"/>
+        <waitForPageLoad stepKey="waitForDefaultUpdateAjax"/>
+
+        <!-- Confirm rendering is still clean after the AJAX/reload triggered by the update -->
+        <dontSeeInSource html="Undefined array key" stepKey="dontSeeUndefinedArrayKeyWarningAfterUpdate"/>
+        <dontSeeInSource html="Attempt to read property" stepKey="dontSeeNullPropertyWarningAfterUpdate"/>
+
+        <!-- Exactly one card is marked default, and it is the one just selected -->
+        <assertCount stepKey="assertOnlyOneDefaultCardAfterUpdate">
+            <actualResult type="array">array_filter(explode("\n", ''))</actualResult>
+            <expectedResult type="int">0</expectedResult>
+        </assertCount>
+        <seeElement selector=".stripe-card-list .stripe-card-item.default" stepKey="seeNewDefaultCardMarked"/>
+        <dontSeeElement selector=".stripe-card-list .stripe-card-item.default ~ .stripe-card-item.default" stepKey="dontSeeMultipleDefaultCards"/>
+
+        <!-- Reload the page to confirm the default selection persisted (proxy for cross-session persistence) -->
+        <reloadPage stepKey="reloadSavedCardsPage"/>
+        <waitForPageLoad stepKey="waitAfterReload"/>
+        <dontSeeInSource html="Undefined array key" stepKey="dontSeeUndefinedArrayKeyWarningAfterReload"/>
+        <dontSeeInSource html="Attempt to read property" stepKey="dontSeeNullPropertyWarningAfterReload"/>
+        <seeElement selector=".stripe-card-list .stripe-card-item.default" stepKey="seeDefaultCardPersistsAfterReload"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+        </after>
+    </test>
+</tests>

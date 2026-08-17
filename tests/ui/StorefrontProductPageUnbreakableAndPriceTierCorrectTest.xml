@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontProductPageUnbreakableAndPriceTierCorrectTest">
+        <annotations>
+            <stories value="Onboarding - Product Page Stability and Price Correctness"/>
+            <title value="Product page loads without errors and shows tier-correct price for onboarded user"/>
+            <description value="REC-0003 / TI-0003 (decision=no_observation, no cited OBS ids). Verifies the storefront product page renders fully ('unbreakable') for a newly onboarded Primary user with no error markup, and that the displayed price is present and non-zero, consistent with the user's assigned price profile/tier (Venture7_ProductPriceProfileMapping / Venture7_HidePrice.is_price_show)."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="product"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnSignInPage"/>
+            <waitForPageLoad stepKey="waitForSignInPage"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForLogin"/>
+        </before>
+
+        <!-- Navigate to storefront catalog search / category listing to reach a real product page for this company -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=gas" stepKey="amOnSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResults"/>
+
+        <!-- Baseline 'unbreakable' assertions: no error markup / exception page rendered -->
+        <dontSeeElement selector="//h1[contains(., 'Something Went Wrong')]" stepKey="dontSeeExceptionHeading"/>
+        <dontSee userInput="There has been an error processing your request" stepKey="dontSeeErrorText"/>
+        <dontSee userInput="Fatal error" stepKey="dontSeeFatalError"/>
+        <dontSee userInput="Notice: Undefined" stepKey="dontSeeUndefinedNotice"/>
+        <dontSee userInput="Warning: " stepKey="dontSeeWarning"/>
+
+        <!-- Open the first product from the results to land on a real PDP -->
+        <waitForElementVisible selector=".products-grid .product-item-link" stepKey="waitForFirstProductLink"/>
+        <click selector=".products-grid .product-item-link" stepKey="clickFirstProduct"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+
+        <!-- Product page must render its core components -->
+        <waitForElementVisible selector=".page-title span.base" stepKey="waitForProductTitle"/>
+        <seeElement selector=".product-info-main" stepKey="seeProductInfoMain"/>
+        <seeElement selector="#product-addtocart-button, .product-info-main .box-tocart" stepKey="seeAddToCartControl"/>
+
+        <!-- No exception/error markup on the PDP itself -->
+        <dontSeeElement selector="//h1[contains(., 'Something Went Wrong')]" stepKey="dontSeeExceptionOnPdp"/>
+        <dontSee userInput="Fatal error" stepKey="dontSeeFatalErrorOnPdp"/>
+        <dontSee userInput="Notice: Undefined" stepKey="dontSeeUndefinedNoticeOnPdp"/>
+
+        <!-- Price correctness for the onboarded user's assigned tier: price block must be visible, present, and not zero/blank -->
+        <seeElement selector=".product-info-price .price-box .price" stepKey="seePriceBox"/>
+        <grabTextFrom selector=".product-info-price .price-box .price" stepKey="grabPriceText"/>
+        <assertNotEmpty stepKey="assertPriceNotEmpty">
+            <actualResult type="variable">grabPriceText</actualResult>
+        </assertNotEmpty>
+        <dontSee selector=".product-info-price .price-box .price" userInput="$0.00" stepKey="dontSeeZeroPrice"/>
+        <dontSee selector=".product-info-price .price-box .price" userInput="$-" stepKey="dontSeeBlankPriceDash"/>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

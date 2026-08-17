@@ -1,0 +1,805 @@
+{
+ "frozen_at": "2026-08-17T17:05:42",
+ "note": "Frozen labelled subjects. A prompt, threshold or lesson change must not regress these. Labels are the best evidence available now, NOT ground truth \u2014 an execution oracle (P5) would supersede them.",
+ "global_precision_at_freeze": 0.7273,
+ "n": 90,
+ "cases": [
+  {
+   "subject_id": "TI-0002",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0004",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0005",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0034",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0039",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0040",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0041",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0043",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0044",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0045",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0047",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0051",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0053",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0054",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0056",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0057",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0058",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0059",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0060",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0061",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0070",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0081",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0086",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0092",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0093",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0094",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0095",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0096",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0098",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0104",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ]
+  },
+  {
+   "subject_id": "TI-0106",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ]
+  },
+  {
+   "subject_id": "TI-0113",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0126",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED"
+   ]
+  },
+  {
+   "subject_id": "TI-0147",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0153",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0156",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0157",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0164",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0165",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0166",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0167",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT"
+   ]
+  },
+  {
+   "subject_id": "TI-0168",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0169",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0170",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0172",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0176",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0179",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0181",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0182",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0186",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0187",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0188",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0189",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0191",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE"
+   ]
+  },
+  {
+   "subject_id": "TI-0193",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "LIVE",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0200",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0202",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "FIXED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0207",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "CONFLICT_FIRING_BUT_ABSENT",
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0219",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0224",
+   "kind": "intent",
+   "expected": "contradicted",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0270",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "DORMANT",
+    "EXTERNAL_OR_ELSEWHERE"
+   ]
+  },
+  {
+   "subject_id": "TI-0317",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "EXTERNAL_OR_ELSEWHERE",
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0331",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0332",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "TI-0333",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE",
+    "NOT_LOCATED",
+    "UNKNOWN"
+   ]
+  },
+  {
+   "subject_id": "TI-0334",
+   "kind": "intent",
+   "expected": "corroborated",
+   "basis": "code_verdict_on_cited_clusters",
+   "code_labels": [
+    "LIVE"
+   ]
+  },
+  {
+   "subject_id": "OBS-0002",
+   "kind": "cluster",
+   "expected": "FIXED",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0004",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0006",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0007",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0009",
+   "kind": "cluster",
+   "expected": "FIXED",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0012",
+   "kind": "cluster",
+   "expected": "DORMANT",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0013",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0016",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0017",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0020",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0021",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0022",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0033",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0034",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0038",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0067",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-0682",
+   "kind": "cluster",
+   "expected": "CONFLICT_FIRING_BUT_ABSENT",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-1865",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4131",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4132",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4134",
+   "kind": "cluster",
+   "expected": "LIVE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4137",
+   "kind": "cluster",
+   "expected": "LIVE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4138",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  },
+  {
+   "subject_id": "OBS-4149",
+   "kind": "cluster",
+   "expected": "EXTERNAL_OR_ELSEWHERE",
+   "basis": "prescribe_code_verdict"
+  }
+ ]
+}

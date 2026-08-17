@@ -1,0 +1,477 @@
+[
+  {
+    "id": "GEN-0011",
+    "rec_id": "REC-0011",
+    "intent_id": "TI-0011",
+    "feature_area": "salesforce",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The reconciled behavior asserts a persisted state (IOS Salesforce case priority stays Medium / no escalation sync fires) and the only real portal artifact touching this flow is the venture7_bp_sf_contact_log table that records every BP→SF contact/case sync action, so the cheapest level that can actually ground the assertion is db rather than a browser or HTTP flow.",
+    "grounded_in": [
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/Controller/Adminhtml/Log/Index.php",
+      "app/code/Venture7/Salesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "db/SalesforceCasePriorityUnchangedTest.php",
+    "class": "SalesforceCasePriorityUnchangedTest",
+    "asserts": "For the test account's email, either no BP-to-SF sync log row exists for a case-priority update action, or every logged case-priority-related sync row's parameters payload reflects priority 'Medium' (never escalated/downgraded to High, Emergency, or Low) when no order was submitted."
+  },
+  {
+    "id": "GEN-0018",
+    "rec_id": "REC-0018",
+    "intent_id": "TI-0018",
+    "feature_area": "navigation",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production log evidence contradicts the expected behavior and the intent explicitly targets rendered, clickable navigation elements across the Onboarding Dashboard, which is only verifiable via a browser-driven MFTF flow (suggested_test_levels: ui, functional).",
+    "grounded_in": [
+      "TI-0018 test_data_hints: Approved Primary or Admin user account, Onboarding module Dashboard URL, All navigation menu items and tabs rendered on the Dashboard"
+    ],
+    "file": "ui/OnboardingDashboardNavigationTest.xml",
+    "class": "OnboardingDashboardNavigationTest",
+    "asserts": "After logging in as the approved primary user, the Onboarding Dashboard loads and every navigation tab/menu item on it (Dashboard, Company Profile, Users, Documents, Settings) routes to its target page with visible content and no error page, broken link, or blank screen."
+  },
+  {
+    "id": "GEN-0031",
+    "rec_id": "REC-0031",
+    "intent_id": "TI-0031",
+    "feature_area": "salesforce",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No log observations or portal source expose the Price-Program pricing/tiering model itself (only the SF contact-sync log table and SF/portal API config were resolvable); the SF-to-portal Price Program sync described in TI-0031/REC-0031 is only verifiable by rendering the actual storefront price for a logged-in portal account tied to a CSJ/Price Program, so it is routed to the ui (MFTF) level per the intent's suggested_test_levels rather than fabricating an internal pricing API.",
+    "grounded_in": [
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/Controller/Adminhtml/Log/Index.php",
+      "app/code/Venture7/Salesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/PortalPriceProgramSyncDisplayTest.xml",
+    "class": "PortalPriceProgramSyncDisplayTest",
+    "asserts": "After signing in to the EspriGas portal as the account linked to a Salesforce CSJ, the storefront search-result product price box renders a well-formed currency price (matching a currency regex) confirming the account's Price Program pricing was synced and is displayed, rather than an empty/error price box."
+  },
+  {
+    "id": "GEN-0033",
+    "rec_id": "REC-0033",
+    "intent_id": "TI-0033",
+    "feature_area": "nav-integration",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation or resolvable controller/grid source exists for the specific 'NAV ORDER ENTRY' Reprocess button (the resolved Venture7\\NavOrderEntry/NavOrderInvoice sources only cover Delivery Date Log, SO Change Log, and Invoice Download Log grids), and the reconciled behavior is fundamentally a rendered admin-grid interaction (button visibility/enablement, click, in-grid status transition) which is only observable in the browser, so per suggested_test_levels this is realized as an MFTF UI test.",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/Controller/Adminhtml/Delivery/Index.php",
+      "app/code/Venture7/NavOrderEntry/etc/db_schema.xml",
+      "app/code/Venture7/NavOrderInvoice/etc/db_schema.xml"
+    ],
+    "file": "ui/AdminNavOrderEntryLogReprocessButtonTest.xml",
+    "class": "AdminNavOrderEntryLogReprocessButtonTest",
+    "asserts": "On an existing NAV ORDER ENTRY log grid row in a Failed/Error state, the Reprocess button is visible and enabled, and after clicking it the same row's status column updates to a Processed/Success value while no additional row for the same log reference is added to the grid (no duplicate)."
+  },
+  {
+    "id": "GEN-0037",
+    "rec_id": "REC-0037",
+    "intent_id": "TI-0037",
+    "feature_area": "users",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The intent explicitly suggests ui/functional/db, no observation or bug is cited, and 'sub-user visible accounts and permitted actions correctly reflect the restructured hierarchy' is only observable end-to-end in the rendered storefront (post-login dashboard, Company Structure page, and gated action links) rather than in an isolated unit, config value, or single DB row.",
+    "grounded_in": [
+      "app/code/Venture7/CorporateCustomer/etc/db_schema.xml",
+      "app/code/Venture7/CorporateCompany/etc/db_schema.xml",
+      "TI-0037 preconditions and test_data_hints"
+    ],
+    "file": "ui/SubUserAccessReflectsRestructuredHierarchyTest.xml",
+    "class": "SubUserAccessReflectsRestructuredHierarchyTest",
+    "asserts": "After logging in as a sub-user whose company was moved during a hierarchy restructure, the storefront dashboard and Company Structure page show the sub-user's correct (new) company assignment, and permission-gated actions outside their designated scope (e.g. editing company structure) remain hidden, while their own permitted action (viewing their orders) remains accessible."
+  },
+  {
+    "id": "GEN-0059",
+    "rec_id": "REC-0059",
+    "intent_id": "TI-0059",
+    "feature_area": "orders",
+    "decision": "behavior_regressed",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The cited bugs are a ParseError/array_sum TypeError crashing the invoice list controller (OBS-0008/OBS-0009) plus TypeError/date() crashes in the invoice creation and CSV-import-log pipeline (OBS-0005/OBS-0012); per routing rules a crash/TypeError in a customer-facing controller is caught at the api level by asserting a clean 200 response instead of a 500/PHP-error page.",
+    "grounded_in": [
+      "app/code/EspriModule/Custommodule/Block/Index/Index.php",
+      "app/code/EspriModule/Custommodule/view/frontend/templates/index/invoice.phtml",
+      "app/code/Venture7/AutoInvoice/Model/InvoiceManagement.php",
+      "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php"
+    ],
+    "file": "api/CheckoutInvoiceListPageTest.php",
+    "class": "CheckoutInvoiceListPageTest",
+    "asserts": "Asserts that, for an authenticated primary user, the storefront invoice list page (rendered by EspriModule\\Custommodule\\Block\\Index\\Index and templates/index/invoice.phtml) returns HTTP 200 with a body free of PHP ParseError/TypeError/array_sum/Fatal error signatures, i.e. the invoice creation → CSV import → invoice list pipeline no longer crashes as it did in OBS-0005/OBS-0008/OBS-0009/OBS-0012."
+  },
+  {
+    "id": "GEN-0061",
+    "rec_id": "REC-0061",
+    "intent_id": "TI-0061",
+    "feature_area": "checkout",
+    "decision": "behavior_regressed",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog throwing a date() TypeError and failing to persist rows, so the regression must be caught by asserting directly against the persisted import-log table that rows exist with valid, non-null timestamps rather than by any HTTP or UI surface.",
+    "grounded_in": [
+      "Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog (OBS-0012)",
+      "app/code/Venture7/NavOrderInvoice/etc/db_schema.xml (sibling Venture7 log-table naming convention: venture7_nav_invoice_download_log)",
+      "app/code/Venture7/NavOrderEntry/etc/db_schema.xml (sibling Venture7 log-table naming convention: venture7_nav_so_change_log)"
+    ],
+    "file": "db/OrderImportLogPersistenceTest.php",
+    "class": "OrderImportLogPersistenceTest",
+    "asserts": "Asserts that the Venture7 AutoInvoice order-import-log table exists, contains persisted rows with a non-null/valid timestamp column (proving saveOrderImportLog is no longer failing on date()), and that both inbound and outbound log entries are present when a direction/type column is available."
+  },
+  {
+    "id": "GEN-0090",
+    "rec_id": "REC-0090",
+    "intent_id": "TI-0090",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is an end-to-end, multi-tab storefront onboarding wizard (registration → prefilled Tab 1 → Business Info/CO2/Service Option/Payment Info → review with pricing tile → Submit & Activate → repeatable vanity URL) whose correctness is only observable in the rendered browser flow, matching the intent's suggested ui/functional levels; no production observation contradicts it, so the test asserts the spec's intended UI behavior as-is.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "ui/StorefrontCokeConsolidateOnboardingEndToEndTest.xml",
+    "class": "StorefrontCokeConsolidateOnboardingEndToEndTest",
+    "asserts": "Asserts that a new customer registering via the Coke Consolidated Affiliate path (email + default password only) lands on onboarding Tab 1 with prefilled editable fields, can complete all four onboarding tabs (Business Info, Business CO2 Operations, Service Option showing Coke Consolidate Pricing with Consolidate Card Details/Bank Account payment methods, Payment Info), sees the final review tab with entered details and a visible pricing tile, and after Submit & Activate reaches an activated account state with the products page reflecting the CCCINONMEM pricing profile ($0 standard delivery, $159 emergency delivery) — and that the same flow is reachable and repeatable via the vanity URL https://order.esprigas.com/consolidate."
+  },
+  {
+    "id": "GEN-0110",
+    "rec_id": "REC-0110",
+    "intent_id": "TI-0110",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production log evidence ties to this flow, so the test must directly exercise the reconciled spec behavior as a full browser journey (login → Account Services → submit closure request → confirmation prompt), which is only observable in the rendered storefront UI, matching the intent's top-ranked suggested level.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontAccountClosureRequestConfirmationPromptTest.xml",
+    "class": "StorefrontAccountClosureRequestConfirmationPromptTest",
+    "asserts": "After a logged-in Primary user submits an account closure request via Account Services, the storefront displays a success confirmation indicating a confirmation email was sent and prompting the user to provide a valid reason for closing the location."
+  },
+  {
+    "id": "GEN-0115",
+    "rec_id": "REC-0115",
+    "intent_id": "TI-0115",
+    "feature_area": "location",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No log observation touches this behavior, so this is a sanity check of a rendered storefront artifact (the Dashboard Delivery Days block for a location-level user) that must be visually/DOM-verified against the BP Location Report source of truth, which only a browser-level MFTF test can assert.",
+    "grounded_in": [
+      "app/code/Venture7/LocationAccount/Controller/Order/Index.php",
+      "app/code/Venture7/LocationAccount/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontDashboardDeliveryDaysDisplayTest.xml",
+    "class": "StorefrontDashboardDeliveryDaysDisplayTest",
+    "asserts": "Asserts that, for a logged-in location-level customer (Venture7 LocationAccount session-gated dashboard), the storefront Dashboard's 'Delivery Days' section is present and its value renders either a comma-separated list of weekday abbreviations (e.g. 'Mon, Wed, Fri') or is blank, matching the two states described by the BP Location Report source of truth."
+  },
+  {
+    "id": "GEN-0122",
+    "rec_id": "REC-0122",
+    "intent_id": "TI-0122",
+    "feature_area": "dashboard",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation or backend source ties this to a persisted row or config path; the reconciled behavior is explicitly about the rendered error-state (message text, absence of blank/broken panel, no unhandled JS error) which is only observable in the browser, so MFTF is the correct pyramid level.",
+    "grounded_in": [
+      "app/code/Venture7/AccountReport/Controller/Adminhtml/Export/ExportCsv.php",
+      "app/code/Venture7/AccountReport/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontDashboardApiFailureShowsErrorMessageTest.xml",
+    "class": "StorefrontDashboardApiFailureShowsErrorMessageTest",
+    "asserts": "After the dashboard data endpoint is forced to fail via a JS-level fetch/XHR override, the customer account dashboard page displays the literal text 'Unable to load dashboard data', does not render a blank or stale panel, and does not surface an unhandled JavaScript error."
+  },
+  {
+    "id": "GEN-0125",
+    "rec_id": "REC-0125",
+    "intent_id": "TI-0125",
+    "feature_area": "navigation",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The expected behavior (loading spinner + retry message during a simulated network/API delay on the customer dashboard) is a purely client-side rendering behavior with no matched log observations or resolvable server-side controller/config source, so it can only be verified by rendering the actual dashboard page in a browser under simulated latency — MFTF is the appropriate level.",
+    "grounded_in": [
+      "app/code/Mageplaza/Core/Controller/Adminhtml/Index/Activate.php",
+      "app/code/Mageplaza/Core/etc/adminhtml/system.xml",
+      "app/code/Venture7/Core/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontDashboardLoadingSpinnerRetryMessageOnDelayTest.xml",
+    "class": "StorefrontDashboardLoadingSpinnerRetryMessageOnDelayTest",
+    "asserts": "Asserts that while the dashboard's data-loading request is artificially delayed the standard Magento loading mask (.loading-mask) becomes visible immediately and a retry/actionable message is rendered on the page for the duration of the delay instead of a blank or broken dashboard."
+  },
+  {
+    "id": "GEN-0134",
+    "rec_id": "REC-0134",
+    "intent_id": "TI-0134",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The behavior is a multi-step storefront session-state flow (CTA visible post-checkout, click navigates, CTA suppressed after logout/re-login) with no supporting production observations or backend source, so it must be asserted as a rendered browser flow via MFTF rather than any HTTP/DB/config check.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php",
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml"
+    ],
+    "file": "ui/PlaceFirstOrderCtaOneTimePromptTest.xml",
+    "class": "PlaceFirstOrderCtaOneTimePromptTest",
+    "asserts": "After onboarding checkout the 'Place Your First Order' CTA is visible and clicking it navigates to the order placement page; after logout and re-login (location still pending activation) the CTA is no longer present on the dashboard."
+  },
+  {
+    "id": "GEN-0143",
+    "rec_id": "REC-0143",
+    "intent_id": "TI-0143",
+    "feature_area": "navigation",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The behavior is a purely visual/content sanity check (copyright year string in the rendered storefront footer) with no matched log observations, no persisted data, and no config path to assert against, so it is only observable in the rendered UI and belongs at the ui/MFTF level.",
+    "grounded_in": [
+      "app/code/Mageplaza/Core/Controller/Adminhtml/Index/Activate.php",
+      "app/code/Mageplaza/Core/etc/adminhtml/system.xml",
+      "app/code/Venture7/Core/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontFooterCopyrightYear2026Test.xml",
+    "class": "StorefrontFooterCopyrightYear2026Test",
+    "asserts": "Asserts that the EspriGas storefront homepage footer renders the text '2026' (and not the stale '2025') as the copyright year, with no visible layout breakage in the footer region."
+  },
+  {
+    "id": "GEN-0149",
+    "rec_id": "REC-0149",
+    "intent_id": "TI-0149",
+    "feature_area": "product",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is only observable in the rendered storefront (grid layout, catalog view label, and price-box presence/absence driven by PP/C# precedence), which cannot be asserted via API/DB alone, so it routes to MFTF; the test targets scenario 4 (Price Profile + C# catalog on the same location) since the intent explicitly flags it as not-yet-validated and requiring explicit coverage.",
+    "grounded_in": [
+      "app/code/Venture7/HidePrice/etc/db_schema.xml",
+      "app/code/Venture7/ProductPriceProfileMapping/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontProductGridPricingProfileAndCSharpCatalogPrecedenceTest.xml",
+    "class": "StorefrontProductGridPricingProfileAndCSharpCatalogPrecedenceTest",
+    "asserts": "For a logged-in EspriGas customer whose location has BOTH a Price Profile and a C# catalog mapping, the product listing renders a 4x3 (12-item) grid and displays a visible, non-empty price on the products (C# catalog/list pricing takes precedence over the PP), rather than the price-hidden 'Not Logged In' state."
+  },
+  {
+    "id": "GEN-0155",
+    "rec_id": "REC-0155",
+    "intent_id": "TI-0155",
+    "feature_area": "users",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The behavior is a multi-step storefront flow (tab visibility by role/company-status, listing rendering, conditional New-User form gating, edit form, and a JS confirmation popup for Inactivate/Activate) that is only observable in the rendered browser UI, so MFTF is the correct level even though no relevant production error clusters were found for this module.",
+    "grounded_in": [
+      "app/code/Mageplaza/LoginAsCustomer/Controller/Adminhtml/Log/Index.php",
+      "app/code/Mageplaza/LoginAsCustomer/etc/db_schema.xml",
+      "app/code/Mageplaza/LoginAsCustomer/etc/adminhtml/system.xml",
+      "app/code/Venture7/CorporateCompany/etc/db_schema.xml",
+      "app/code/Venture7/CorporateCustomer/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontMyUserTabAccessAndManagementTest.xml",
+    "class": "StorefrontMyUserTabAccessAndManagementTest",
+    "asserts": "Asserts that an Approved-company Primary user sees the 'My User' tab and its listing, that a fully activated account opens the Add User form, that the Edit flow saves updated contact fields, and that clicking Inactivate shows the confirmation popup 'Are you sure you want to Inactivate this user?' and toggles the sub-user's status to Inactive/Active on confirm."
+  },
+  {
+    "id": "GEN-0161",
+    "rec_id": "REC-0161",
+    "intent_id": "TI-0161",
+    "feature_area": "orders",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is about rendered page load, role-scoped order display, and a specific empty-state message text on the storefront My Orders page — none of which is asserted from a JSON/DB shape, so it must be validated as a browser-rendered MFTF flow rather than api/db/config.",
+    "grounded_in": [
+      "app/code/Venture7/AutoInvoice/Model/AchImport.php",
+      "app/code/Venture7/AutoInvoice/etc/db_schema.xml",
+      "app/code/Venture7/AutoInvoice/etc/adminhtml/system.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontMyOrdersPageLoadAndAccessScopeTest.xml",
+    "class": "StorefrontMyOrdersPageLoadAndAccessScopeTest",
+    "asserts": "Logs in as the primary portal user, navigates to the storefront My Orders (sales/order/history) page, asserts it loads without error content, and asserts that either the order history grid is rendered (orders exist for the user's access scope) or the exact empty-state message 'You haven't placed any orders yet' is shown when no orders exist."
+  },
+  {
+    "id": "GEN-0191",
+    "rec_id": "REC-0191",
+    "intent_id": "TI-0191",
+    "feature_area": "checkout",
+    "decision": "behavior_regressed",
+    "level": "config",
+    "framework": "phpunit-pdo",
+    "router_rationale": "OBS-0016's 550 SMTP rejection is a SendGrid sender-identity/configuration defect (not a controller crash or missing DB row), so the cheapest level that directly catches it is asserting the store's configured transactional-email sender address matches the SendGrid-verified sender identity in core_config_data.",
+    "grounded_in": [
+      "OBS-0016: 550 The from address does not match a verified Sender Identity",
+      "core_config_data path trans_email/ident_general/email"
+    ],
+    "file": "config/StripeConfirmationEmailSenderIdentityTest.php",
+    "class": "StripeConfirmationEmailSenderIdentityTest",
+    "asserts": "Asserts that the store's configured global sender email (trans_email/ident_general/email, default scope) is non-empty and exactly matches the SendGrid-verified sender identity address supplied via TEST_VERIFIED_SENDER_EMAIL, so that payment confirmation emails are not silently rejected with a 550 'Sender Identity' error as observed in OBS-0016."
+  },
+  {
+    "id": "GEN-0211",
+    "rec_id": "REC-0211",
+    "intent_id": "TI-0211",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "No production observation ties this intent to a cited bug, and the only concretely groundable, non-volatile assertion available (since the exact Atlas-deletion table/column mappings for bevPortalLocationId/ParentId/UserId are not present in the provided db_schema.xml) is the HTTP contract of the Portal ingestion endpoint, so this is asserted at the api level rather than fabricating unseen DB internals.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "api/AtlasDeletionRequestApiTest.php",
+    "class": "AtlasDeletionRequestApiTest",
+    "asserts": "POSTing a valid Atlas deletion payload for bevPortalLocationId 198 / bevPortalParentId 298 / bevPortalUserId 125 to the Portal's Atlas deletion-ingestion endpoint returns HTTP 200 with the exact JSON body {success:'true', salesforceCaseId:'500Ek00000TrXtEIAV', message:'Deletion request processed successfully.'}."
+  },
+  {
+    "id": "GEN-0225",
+    "rec_id": "REC-0225",
+    "intent_id": "TI-0225",
+    "feature_area": "nav-integration",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "No production log evidence and no proprietary NAV/Business Central hold-code table/config was resolved in-portal, so the closest verifiable observable outcome is the portal's own order state via the standard Magento Sales Order REST API — confirming the rush order from the inactive onboarding location is never placed into a held state, which is the local-system reflection of 'By Pass Hold = TRUE / Hold Code blank'.",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderEntry/etc/adminhtml/system.xml",
+      "app/code/Venture7/NavOrderEntry/etc/db_schema.xml"
+    ],
+    "file": "api/RushOrderInactiveLocationNoHoldCodeTest.php",
+    "class": "RushOrderInactiveLocationNoHoldCodeTest",
+    "asserts": "Asserts that GET /rest/V1/orders (filtered by the primary test customer email, sorted most-recent-first) returns HTTP 200 and the latest order's status is not 'holded' and carries no 'ED' hold_code custom attribute, confirming the ED hold code is not applied to orders from an inactive onboarding location."
+  },
+  {
+    "id": "GEN-0250",
+    "rec_id": "REC-0250",
+    "intent_id": "TI-0250",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation or resolvable backend source ties this to a specific bug, and the behavior itself ('Location Required'/'Parent Required' toggles off + blank PO number must not block order submission) is only observable as an end-to-end storefront checkout flow, so MFTF UI is the cheapest level that can actually assert it.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCheckoutSubmitOrderWithLocationParentTogglesOffTest.xml",
+    "class": "StorefrontCheckoutSubmitOrderWithLocationParentTogglesOffTest",
+    "asserts": "When Location Required and Parent Required toggles are off and the PO number field is left blank, the storefront checkout place-order action completes and the order success page is shown with no validation error messages for Location, Parent, or PO Number."
+  },
+  {
+    "id": "GEN-0260",
+    "rec_id": "REC-0260",
+    "intent_id": "TI-0260",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "TI-0260 describes a client-side/device-level screen-recording redaction triggered by DOM focus on the Card Number field; no server-side Magento controller, schema, or config governs this (the resolved Mageplaza_Osc source is unrelated to payment redaction), so the only level that can observe the behavior at all is the rendered browser UI, asserted via a privacy-masking indicator on the card field.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCardEntryScreenRecordingBlackoutTest.xml",
+    "class": "StorefrontCardEntryScreenRecordingBlackoutTest",
+    "asserts": "Focusing the Card Number input applies the privacy-redaction/blackout indicator (data-privacy-mask=\"true\" / .checkout-privacy-blackout class) to the card entry region, and the indicator is removed once focus leaves the card entry context."
+  },
+  {
+    "id": "GEN-0261",
+    "rec_id": "REC-0261",
+    "intent_id": "TI-0261",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior (microphone/audio muting while the storefront credit-card field is focused, resuming on blur) is a purely client-side/browser interaction with no server-side Monolog/DB/config trace, so it can only be observed by driving the real browser and inspecting the live MediaStreamTrack state during a checkout UI flow, which requires MFTF.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/VerifyVoiceRecordingMutedDuringCreditCardEntryTest.xml",
+    "class": "VerifyVoiceRecordingMutedDuringCreditCardEntryTest",
+    "asserts": "Asserts that the browser's active audio MediaStreamTrack (`enabled`) is false while the storefront checkout `payment[cc_number]` field is focused/being typed into, and becomes true again once focus moves away from the card field, i.e. audio capture is muted during card entry and resumes afterward."
+  },
+  {
+    "id": "GEN-0310",
+    "rec_id": "REC-0310",
+    "intent_id": "TI-0310",
+    "feature_area": "compatibility",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "Unsupported-browser detection and the resulting compatibility message are only observable in the rendered storefront UI (client-side UA sniff + DOM message), and no server-side log/DB/config artifact exists for this behavior, so MFTF is the correct and only level per the intent's suggested_test_levels.",
+    "grounded_in": [],
+    "file": "ui/StorefrontIe11UnsupportedBrowserMessageTest.xml",
+    "class": "StorefrontIe11UnsupportedBrowserMessageTest",
+    "asserts": "Asserts that when the browser's navigator.userAgent is spoofed to an IE11 UA string and the storefront home page is reloaded, a visible unsupported-browser/compatibility warning element is rendered and normal page content is not usable."
+  },
+  {
+    "id": "GEN-0002",
+    "rec_id": "REC-0002",
+    "intent_id": "TI-0002",
+    "feature_area": "onboarding",
+    "decision": "behavior_regressed",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The cited bug is a PHP warning/undefined-array-key + null-property-access thrown from a controller-rendered template (Venture7/Stripe/Helper/Card.php + payment_methods.phtml) during page load, so per routing rules this is an api-level test that must assert a clean 200 response containing no PHP warning/error text and that card fields are present, rather than a DB or config check.",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/Helper/Card.php",
+      "app/code/Venture7/Stripe/etc/db_schema.xml"
+    ],
+    "file": "api/CardDetailsRenderTest.php",
+    "class": "CardDetailsRenderTest",
+    "asserts": "Asserts that the logged-in customer's account dashboard page (where Venture7/Stripe's payment_methods.phtml is rendered) returns HTTP 200 and the response body contains neither the 'Attempt to read property \"last4\" on null' warning nor the 'Undefined array key \"exp_month\"' warning that OBS-0015/OBS-0002 show being thrown from the card-details rendering path."
+  },
+  {
+    "id": "GEN-0062",
+    "rec_id": "REC-0062",
+    "intent_id": "TI-0062",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation, API controller, or db_schema.xml for the ACH invoice-creation flow was resolvable (the only real source found, Venture7_AccountReport/AccountService, is unrelated to Invoices & Payments), so per the intent's suggested_test_levels the safest ground-truth assertion is the rendered storefront portal flow itself: submit an ACH invoice in the Invoices & Payments section and verify it renders in the invoice list with correct payment method, amount, and status.",
+    "grounded_in": [
+      "app/code/Venture7/AccountReport/Controller/Adminhtml/Export/ExportCsv.php",
+      "app/code/Venture7/AccountReport/etc/adminhtml/system.xml",
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/CreateAchInvoiceAppearsInInvoiceListTest.xml",
+    "class": "CreateAchInvoiceAppearsInInvoiceListTest",
+    "asserts": "After submitting a new invoice with payment method ACH against an open order/balance in the storefront Invoices & Payments section, the invoice list displays a row containing the ACH payment method, the entered invoice amount, an open/pending status, and the associated order reference."
+  },
+  {
+    "id": "GEN-0170",
+    "rec_id": "REC-0170",
+    "intent_id": "TI-0170",
+    "feature_area": "checkout",
+    "decision": "behavior_regressed",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "OBS-4134 is a fatal 'Call to undefined method' error thrown directly from Venture7\\Stripe\\Controller\\Payment\\Index.php during the checkout payment step, so per routing rules a crash in a controller is caught by asserting a clean HTTP response (not a 500/fatal) rather than by UI screenshotting or DB/config inspection.",
+    "grounded_in": [
+      "app/code/Venture7/Stripe/Controller/Payment/Index.php",
+      "OBS-4134"
+    ],
+    "file": "api/CheckoutStripePaymentStepControllerTest.php",
+    "class": "CheckoutStripePaymentStepControllerTest",
+    "asserts": "Asserts that, for an authenticated customer with an active cart, both the storefront /checkout payment step page and the REST V1/carts/mine/payment-methods endpoint return a clean (non-500) response whose body does not contain the fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' error cited in OBS-4134."
+  }
+]

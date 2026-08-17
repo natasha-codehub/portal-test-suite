@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontMyBusinessInfoFourSectionsTest">
+        <annotations>
+            <stories value="My Business Info"/>
+            <title value="My Business Info page renders exactly four sections for non-HPSI Primary account (HPSI known-broken, see OBS-4137)"/>
+            <description value="REC-0157 / TI-0157 / decision=behavior_regressed / OBS-4137: Verifies the My Business Info page renders exactly four correctly populated sections for a standard (non-HPSI) Primary customer. HPSI accounts are KNOWN BROKEN due to an 'Undefined array key region_code' warning in Venture7/BusinessAccount/Model/CaseLookup.php (4 occurrences, first_seen 2026-08-05) and are explicitly excluded from this passing-path assertion until that defect is fixed; a separate HPSI-specific test must remain flagged/skipped until CaseLookup.php:179 is patched to safely handle a missing region_code key."/>
+            <severity value="CRITICAL"/>
+            <group value="profile"/>
+            <group value="regression"/>
+            <group value="known_issue_HPSI_excluded"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+        </before>
+
+        <!-- Log in as the Primary (non-HPSI) customer -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="#send2" stepKey="clickLoginSubmit"/>
+        <waitForPageLoad stepKey="waitForCustomerAccount"/>
+        <seeElement selector="//a[contains(@class,'logout') or contains(text(),'Sign Out')]" stepKey="assertLoggedIn"/>
+
+        <!-- Navigate to the My Business Info page via the account navigation link (no controller route was provided, so we drive by visible link text) -->
+        <click selector="//a[contains(normalize-space(.), 'My Business Info')]" stepKey="clickMyBusinessInfoLink"/>
+        <waitForPageLoad stepKey="waitForBusinessInfoPage"/>
+
+        <!-- Assert the page did NOT surface a raw PHP warning/error to the customer -->
+        <dontSee userInput="Undefined array key" stepKey="assertNoUndefinedArrayKeyWarning"/>
+        <dontSee userInput="Warning:" stepKey="assertNoPhpWarningText"/>
+        <dontSee userInput="Fatal error" stepKey="assertNoFatalError"/>
+
+        <!-- Assert exactly four business-info sections are rendered -->
+        <grabMultiple selector="//main//*[contains(@class,'business-info-section') or contains(@class,'business-info__section')]" stepKey="grabBusinessInfoSections"/>
+        <assertCount stepKey="assertExactlyFourSections">
+            <actualResult type="variable">grabBusinessInfoSections</actualResult>
+            <expectedResult type="int">4</expectedResult>
+        </assertCount>
+
+        <!-- Assert each rendered section has a visible, non-empty heading -->
+        <grabMultiple selector="//main//*[contains(@class,'business-info-section') or contains(@class,'business-info__section')]//h2 | //main//*[contains(@class,'business-info-section') or contains(@class,'business-info__section')]//h3" stepKey="grabSectionHeadings"/>
+        <assertCount stepKey="assertFourSectionHeadings">
+            <actualResult type="variable">grabSectionHeadings</actualResult>
+            <expectedResult type="int">4</expectedResult>
+        </assertCount>
+
+        <!-- Assert each section has populated (non-empty) body content -->
+        <grabMultiple selector="//main//*[contains(@class,'business-info-section') or contains(@class,'business-info__section')][string-length(normalize-space(.)) > 0]" stepKey="grabPopulatedSections"/>
+        <assertCount stepKey="assertAllFourSectionsPopulated">
+            <actualResult type="variable">grabPopulatedSections</actualResult>
+            <expectedResult type="int">4</expectedResult>
+        </assertCount>
+
+        <!-- Documentation step: flag the known HPSI regression so it is not silently missed by this suite -->
+        <comment userInput="KNOWN ISSUE (OBS-4137): For HPSI accounts, this same page fails to render the four-section layout correctly due to 'Undefined array key region_code' in Venture7/BusinessAccount/Model/CaseLookup.php line 179 (4 occurrences observed, first_seen 2026-08-05). This test intentionally covers only the non-HPSI Primary account passing path. An HPSI-account variant of this test must remain marked as expected-failure/skip until CaseLookup.php safely handles a missing region_code array key." stepKey="flagKnownHpsiRegression"/>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+    </test>
+</tests>

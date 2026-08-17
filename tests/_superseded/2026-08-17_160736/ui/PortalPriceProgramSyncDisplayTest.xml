@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PortalPriceProgramSyncDisplayTest">
+        <annotations>
+            <features value="Salesforce Account Sync"/>
+            <stories value="CSJ Price Program to Portal Pricing Sync"/>
+            <title value="Portal displays account-specific pricing matching the Salesforce CSJ Price Program"/>
+            <description value="Verifies that a portal account created/updated from a Salesforce CSJ with a given Price Program shows a valid, well-formed tiered price on the storefront, confirming the SF-to-portal pricing sync described in REC-0031/TI-0031 is functioning (no direct log observation exists for this flow)."/>
+            <severity value="CRITICAL"/>
+            <group value="salesforce"/>
+            <group value="pricing"/>
+        </annotations>
+
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        </before>
+
+        <!-- Sign in as the portal account associated with the CSJ / Price Program under test -->
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+        <click selector="#send2" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- Confirm the correct account is logged in (precondition: account linked to CSJ is reviewable) -->
+        <seeElement selector=".page-title" stepKey="seeAccountPageTitle"/>
+        <see selector=".page-title" userInput="My Account" stepKey="seeMyAccountHeading"/>
+
+        <!-- Navigate to a storefront product listing so the account's Price-Program-driven price renders -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=cylinder" stepKey="goToSearchResults"/>
+        <waitForPageLoad stepKey="waitForSearchResultsLoad"/>
+
+        <seeElement selector=".products-grid .product-item:nth-of-type(1) .price-box .price" stepKey="seePriceElementRendered"/>
+        <dontSeeElement selector=".products-grid .product-item:nth-of-type(1) .price-box .price-error" stepKey="dontSeePriceError"/>
+
+        <grabTextFrom selector=".products-grid .product-item:nth-of-type(1) .price-box .price" stepKey="grabRenderedPrice"/>
+
+        <!-- Assert the synced Price Program pricing rendered on the portal is a well-formed currency value (shape, not a volatile exact amount) -->
+        <assertRegExp stepKey="assertPriceFormatMatchesCurrency">
+            <actualResult type="variable">grabRenderedPrice</actualResult>
+            <expectedResult type="string">/^[^\d]*[\d][\d,]*\.\d{2}$/</expectedResult>
+        </assertRegExp>
+
+        <after>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+        </after>
+    </test>
+</tests>

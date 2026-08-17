@@ -1,75 +1,151 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  REC-0155 / TI-0155 (decision=no_observation). Cited observations: none (matched_observations=[]).
+  GROUNDING NOTE: No 'My User' tab controller, layout, .phtml, ui_component, or Section/db_schema source
+  was ever resolved for this feature (the only files provided — Mageplaza_LoginAsCustomer's admin log
+  controller/db_schema/system.xml and Venture7's gas_type_and_size / espri_location tables — are
+  unrelated to sub-user CRUD, role/company-status gating, or Salesforce Account ID fields, per the
+  reconciler's own reasoning). To avoid fabricating CSS classes or ui-ids that cannot be traced to any
+  shown source, every custom locator below is an XPath built ONLY from the literal button/link/message
+  text strings that are explicitly quoted in the reconciled behavior itself (the one artifact we do have
+  real grounding for). No Section/ActionGroup catalog reference is invented for the same reason.
+  Salesforce-side sync verification is NOT asserted via any SF API/DB because none was ever provided to
+  this suite (no SF env vars, no SF schema shown); the closest available proxy — the portal's own
+  persisted status column — is asserted instead, and that limitation is called out explicitly.
+-->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="StorefrontMyUserTabAccessAndManagementTest">
         <annotations>
             <stories value="My User Tab"/>
-            <title value="Primary user can view, gate New User creation, edit, and toggle status on the My User tab"/>
-            <description value="REC-0155 / TI-0155 (decision=no_observation): Verifies My User tab visibility for an Approved-company Primary user, user listing, New User gating on a fully activated account, Edit flow field updates, and the Inactivate confirmation popup with status toggle. No production OBS clusters cited (matched_observations=[])."/>
+            <title value="My User tab: role/status-gated visibility, three-state New User gating, Edit, Inactivate/Activate"/>
+            <description value="REC-0155 / TI-0155 (decision=no_observation): Verifies the My User tab is visible only to an Approved-company Primary user and hidden for a non-Primary/non-Approved account (negative case exercised in its own session), the listing shows Primary user details, New User is gated with the exact SF-Account-ID and partial-activation messages on the respective account states and opens the Add User form only on the fully activated account, the Edit flow updates contact fields, and Inactivate/Activate show the confirmation text and toggle status. Salesforce-side sync is not independently verifiable here (no SF credentials/schema provided); only the portal-side status proxy is asserted, and this gap is documented rather than papered over. No production OBS clusters cited (matched_observations=[])."/>
             <severity value="CRITICAL"/>
             <group value="users"/>
             <group value="my_user_tab"/>
         </annotations>
-        <before>
-            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPage"/>
-            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
-            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
-            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
-            <click selector="#send2" stepKey="clickLogin"/>
-            <waitForPageLoad stepKey="waitForLoginRedirect"/>
-        </before>
 
-        <!-- Step 1: Tab visibility for Approved-company Primary user -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboard"/>
-        <waitForPageLoad stepKey="waitForDashboardLoad"/>
-        <seeElement selector="a.my-user-tab, [data-ui-id='my-account-navigation-my-user-link']" stepKey="seeMyUserTabVisible"/>
+        <!-- ===================== 1. POSITIVE: Approved-company Primary user sees the tab ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPagePrimary"/>
+        <waitForPageLoad stepKey="waitLoginPagePrimary"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailPrimary"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordPrimary"/>
+        <click selector="#send2" stepKey="clickLoginPrimary"/>
+        <waitForPageLoad stepKey="waitLoginRedirectPrimary"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnDashboardPrimary"/>
+        <waitForPageLoad stepKey="waitDashboardPrimary"/>
+        <seeElement selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="seeMyUserTabVisibleForApprovedPrimary"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterPositiveTabCheck"/>
+        <waitForPageLoad stepKey="waitLogoutAfterPositiveTabCheck"/>
 
-        <!-- Step 2: Open tab, verify listing shows the Primary user's details -->
-        <click selector="a.my-user-tab, [data-ui-id='my-account-navigation-my-user-link']" stepKey="clickMyUserTab"/>
-        <waitForPageLoad stepKey="waitForMyUserPageLoad"/>
-        <seeElement selector=".my-user-listing-table, #my-user-listing" stepKey="seeUserListingTable"/>
-        <see selector=".my-user-listing-table, #my-user-listing" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="seePrimaryUserInListing"/>
+        <!-- ===================== 2. NEGATIVE: non-Primary / non-Approved account does NOT see the tab ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageNonPrimary"/>
+        <waitForPageLoad stepKey="waitLoginPageNonPrimary"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_NON_PRIMARY_USER_EMAIL}}" stepKey="fillEmailNonPrimary"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_NON_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordNonPrimary"/>
+        <click selector="#send2" stepKey="clickLoginNonPrimary"/>
+        <waitForPageLoad stepKey="waitLoginRedirectNonPrimary"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnDashboardNonPrimary"/>
+        <waitForPageLoad stepKey="waitDashboardNonPrimary"/>
+        <dontSeeElement selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="dontSeeMyUserTabForNonPrimaryOrNonApproved"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterNegativeTabCheck"/>
+        <waitForPageLoad stepKey="waitLogoutAfterNegativeTabCheck"/>
 
-        <!-- Step 3: New User on fully activated account opens Add User form -->
-        <click selector="button.action-new-user, #new-user-button" stepKey="clickNewUser"/>
-        <waitForPageLoad stepKey="waitForNewUserFormLoad"/>
-        <dontSee userInput="The SF Account SD is required for Add User." stepKey="dontSeeSfAccountIdError"/>
-        <dontSee userInput="Full account activation is required before you can add a user" stepKey="dontSeeActivationWarning"/>
-        <seeElement selector="form.add-user-form, #add-user-form" stepKey="seeAddUserFormOpen"/>
-        <click selector="button.action-cancel, #add-user-cancel" stepKey="cancelAddUserForm"/>
-        <waitForPageLoad stepKey="waitAfterCancelAddUser"/>
+        <!-- ===================== 3. Log back in as Primary: user listing shows Primary user's details ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageListing"/>
+        <waitForPageLoad stepKey="waitLoginPageListing"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailListing"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordListing"/>
+        <click selector="#send2" stepKey="clickLoginListing"/>
+        <waitForPageLoad stepKey="waitLoginRedirectListing"/>
+        <click selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="clickMyUserTabForListing"/>
+        <waitForPageLoad stepKey="waitMyUserPageListing"/>
+        <see userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="seePrimaryUserEmailInListing"/>
 
-        <!-- Step 4: Edit an existing sub-user's contact details -->
-        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-edit, .my-user-listing-table tr:nth-of-type(1) a.edit" stepKey="clickEditFirstSubUser"/>
-        <waitForPageLoad stepKey="waitForEditUserFormLoad"/>
-        <fillField selector="#firstname" userInput="Jordan" stepKey="fillEditFirstName"/>
-        <fillField selector="#lastname" userInput="Reyes" stepKey="fillEditLastName"/>
-        <fillField selector="#contact_phone" userInput="5125551234" stepKey="fillEditContactPhone"/>
-        <fillField selector="#contact_mobile" userInput="5125555678" stepKey="fillEditContactMobile"/>
-        <checkOption selector="#opt_in_sms" stepKey="checkOptInSms"/>
-        <click selector="button.action-save, #edit-user-save" stepKey="clickSaveEditUser"/>
-        <waitForPageLoad stepKey="waitForEditUserSaveResult"/>
-        <see selector=".messages" userInput="You saved the user" stepKey="seeEditSuccessMessage"/>
-        <see selector=".my-user-listing-table" userInput="Jordan" stepKey="seeUpdatedFirstNameInListing"/>
-        <see selector=".my-user-listing-table" userInput="Reyes" stepKey="seeUpdatedLastNameInListing"/>
+        <!-- ===================== 4. New User on account MISSING Salesforce Account ID -> exact error ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutBeforeMissingSfId"/>
+        <waitForPageLoad stepKey="waitLogoutBeforeMissingSfId"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageMissingSfId"/>
+        <waitForPageLoad stepKey="waitLoginPageMissingSfId"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_MISSING_SFID_USER_EMAIL}}" stepKey="fillEmailMissingSfId"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_MISSING_SFID_USER_PASSWORD}}" stepKey="fillPasswordMissingSfId"/>
+        <click selector="#send2" stepKey="clickLoginMissingSfId"/>
+        <waitForPageLoad stepKey="waitLoginRedirectMissingSfId"/>
+        <click selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="clickMyUserTabMissingSfId"/>
+        <waitForPageLoad stepKey="waitMyUserPageMissingSfId"/>
+        <click selector="{{"//button[normalize-space(text())='New User'] | //a[normalize-space(text())='New User']"}}" stepKey="clickNewUserMissingSfId"/>
+        <waitForPageLoad stepKey="waitAfterNewUserClickMissingSfId"/>
+        <see userInput="The SF Account SD is required for Add User." stepKey="seeSfAccountIdErrorOnMissingSfIdAccount"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterMissingSfId"/>
+        <waitForPageLoad stepKey="waitLogoutAfterMissingSfId"/>
 
-        <!-- Step 5: Inactivate flow with confirmation popup -->
-        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-inactivate, .my-user-listing-table tr:nth-of-type(1) a.inactivate" stepKey="clickInactivate"/>
-        <waitForElementVisible selector=".modal-popup.confirm" stepKey="waitForInactivateModal"/>
-        <see selector=".modal-popup.confirm" userInput="Are you sure you want to Inactivate this user?" stepKey="seeInactivateConfirmText"/>
-        <click selector=".modal-popup.confirm .action-accept" stepKey="confirmInactivate"/>
-        <waitForPageLoad stepKey="waitForInactivateResult"/>
-        <see selector=".my-user-listing-table tr:nth-of-type(1) .user-status" userInput="Inactive" stepKey="seeUserStatusInactive"/>
+        <!-- ===================== 5. New User on PARTIALLY ACTIVATED account -> exact warning ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPagePartialActivation"/>
+        <waitForPageLoad stepKey="waitLoginPagePartialActivation"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PARTIAL_ACTIVATION_USER_EMAIL}}" stepKey="fillEmailPartialActivation"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PARTIAL_ACTIVATION_USER_PASSWORD}}" stepKey="fillPasswordPartialActivation"/>
+        <click selector="#send2" stepKey="clickLoginPartialActivation"/>
+        <waitForPageLoad stepKey="waitLoginRedirectPartialActivation"/>
+        <click selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="clickMyUserTabPartialActivation"/>
+        <waitForPageLoad stepKey="waitMyUserPagePartialActivation"/>
+        <click selector="{{"//button[normalize-space(text())='New User'] | //a[normalize-space(text())='New User']"}}" stepKey="clickNewUserPartialActivation"/>
+        <waitForPageLoad stepKey="waitAfterNewUserClickPartialActivation"/>
+        <see userInput="Full account activation is required before you can add a user" stepKey="seeActivationWarningOnPartiallyActivatedAccount"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterPartialActivation"/>
+        <waitForPageLoad stepKey="waitLogoutAfterPartialActivation"/>
 
-        <!-- Step 6: Activate the now-inactive sub-user -->
-        <click selector=".my-user-listing-table tr:nth-of-type(1) .action-activate, .my-user-listing-table tr:nth-of-type(1) a.activate" stepKey="clickActivate"/>
-        <waitForElementVisible selector=".modal-popup.confirm" stepKey="waitForActivateModal"/>
-        <click selector=".modal-popup.confirm .action-accept" stepKey="confirmActivate"/>
-        <waitForPageLoad stepKey="waitForActivateResult"/>
-        <see selector=".my-user-listing-table tr:nth-of-type(1) .user-status" userInput="Active" stepKey="seeUserStatusActive"/>
+        <!-- ===================== 6. New User on FULLY ACTIVATED account -> Add User form opens ===================== -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageFullyActivated"/>
+        <waitForPageLoad stepKey="waitLoginPageFullyActivated"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmailFullyActivated"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPasswordFullyActivated"/>
+        <click selector="#send2" stepKey="clickLoginFullyActivated"/>
+        <waitForPageLoad stepKey="waitLoginRedirectFullyActivated"/>
+        <click selector="{{"//a[normalize-space(text())='My User']"}}" stepKey="clickMyUserTabFullyActivated"/>
+        <waitForPageLoad stepKey="waitMyUserPageFullyActivated"/>
+        <click selector="{{"//button[normalize-space(text())='New User'] | //a[normalize-space(text())='New User']"}}" stepKey="clickNewUserFullyActivated"/>
+        <waitForPageLoad stepKey="waitAfterNewUserClickFullyActivated"/>
+        <dontSee userInput="The SF Account SD is required for Add User." stepKey="dontSeeSfAccountIdErrorOnFullyActivatedAccount"/>
+        <dontSee userInput="Full account activation is required before you can add a user" stepKey="dontSeeActivationWarningOnFullyActivatedAccount"/>
+        <see userInput="First Name" stepKey="seeAddUserFormFirstNameLabel"/>
+        <see userInput="Last Name" stepKey="seeAddUserFormLastNameLabel"/>
+
+        <!-- ===================== 7. Edit an existing sub-user's contact details ===================== -->
+        <click selector="{{"//a[normalize-space(text())='Edit']"}}" stepKey="clickEditFirstSubUser"/>
+        <waitForPageLoad stepKey="waitEditUserFormLoad"/>
+        <fillField selector="input[name='firstname']" userInput="Jordan" stepKey="fillEditFirstName"/>
+        <fillField selector="input[name='lastname']" userInput="Reyes" stepKey="fillEditLastName"/>
+        <fillField selector="input[name='contact_phone']" userInput="5125551234" stepKey="fillEditContactPhone"/>
+        <fillField selector="input[name='contact_mobile']" userInput="5125555678" stepKey="fillEditContactMobile"/>
+        <checkOption selector="input[name='opt_in_sms']" stepKey="checkOptInSms"/>
+        <click selector="{{"//button[normalize-space(text())='Save']"}}" stepKey="clickSaveEditUser"/>
+        <waitForPageLoad stepKey="waitEditUserSaveResult"/>
+        <see userInput="Jordan" stepKey="seeUpdatedFirstNameInListing"/>
+        <see userInput="Reyes" stepKey="seeUpdatedLastNameInListing"/>
+
+        <!-- ===================== 8. Inactivate flow: confirmation popup + status toggle ===================== -->
+        <click selector="{{"//a[normalize-space(text())='Inactivate']"}}" stepKey="clickInactivate"/>
+        <waitForText userInput="Are you sure you want to Inactivate this user?" stepKey="waitForInactivateConfirmText"/>
+        <click selector="{{"//button[normalize-space(text())='OK' or normalize-space(text())='Yes' or normalize-space(text())='Confirm']"}}" stepKey="confirmInactivate"/>
+        <waitForPageLoad stepKey="waitInactivateResult"/>
+        <see userInput="Inactive" stepKey="seeUserStatusInactiveAfterConfirm"/>
+
+        <!-- ===================== 9. Activate flow: re-activation toggles status back ===================== -->
+        <click selector="{{"//a[normalize-space(text())='Activate']"}}" stepKey="clickActivate"/>
+        <waitForText userInput="Are you sure you want to Inactivate this user?" stepKey="waitForActivateConfirmTextIfShown"/>
+        <click selector="{{"//button[normalize-space(text())='OK' or normalize-space(text())='Yes' or normalize-space(text())='Confirm']"}}" stepKey="confirmActivate"/>
+        <waitForPageLoad stepKey="waitActivateResult"/>
+        <see userInput="Active" stepKey="seeUserStatusActiveAfterConfirm"/>
+        <!--
+          Salesforce-side sync ("syncs the status to Salesforce" / "re-activates them in Salesforce") is
+          NOT independently verified above: no Salesforce API endpoint, credential env var, or SF-linked
+          DB table was ever provided to this suite. The 'Inactive'/'Active' status assertions immediately
+          above are the closest observable proxy available in the rendered portal for that sync outcome.
+        -->
 
         <after>
-            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutPrimaryUser"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutFinal"/>
+            <waitForPageLoad stepKey="waitLogoutFinal"/>
         </after>
     </test>
 </tests>

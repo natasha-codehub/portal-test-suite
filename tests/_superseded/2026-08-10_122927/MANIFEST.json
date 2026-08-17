@@ -1,0 +1,54 @@
+[
+  {
+    "id": "GEN-0001",
+    "rec_id": "REC-0001",
+    "intent_id": "TI-0001",
+    "feature_area": "onboarding",
+    "decision": "behavior_regressed",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The cited bug is a NoSuchEntityException thrown by Magento\\Customer\\Model\\CustomerRegistry when resolving a customer by email/websiteId — a controller/service-layer crash, so per routing rules it is caught headlessly at the api level by asserting the authenticated customer entity resolves cleanly (200 + matching email) instead of throwing, rather than a full browser MFTF flow.",
+    "grounded_in": [
+      "magento/module-customer/Model/CustomerRegistry.php",
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "api/OnboardingCustomerEntityResolutionTest.php",
+    "class": "OnboardingCustomerEntityResolutionTest",
+    "asserts": "After authenticating a newly onboarded primary user, the customer token endpoint and /V1/customers/me both return HTTP 200 with the customer resolved by email (no NoSuchEntityException / 401 / 500), and the storefront account page loads cleanly without a NoSuchEntityException surfaced in the response body."
+  },
+  {
+    "id": "GEN-0002",
+    "rec_id": "REC-0002",
+    "intent_id": "TI-0002",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "TI-0002's suggested levels are ui/functional and the reconciled behavior is only observable in the rendered storefront onboarding flow (tab navigation, service-options page, card-details section, signature sub-step); no production observation matched (decision=no_observation), so the test asserts the documented correct UI behavior end-to-end via MFTF.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "ui/OnboardingTabsRenderCorrectlyTest.xml",
+    "class": "OnboardingTabsRenderCorrectlyTest",
+    "asserts": "Asserts that, for a logged-in customer in onboarding, every onboarding tab (company info, service options, card details, Add to Account > Signature) loads without error and each tab's key content (service option choices, card details fields, signature form fields) is visible."
+  },
+  {
+    "id": "GEN-0004",
+    "rec_id": "REC-0004",
+    "intent_id": "TI-0004",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The behavior is about a persisted outbound log record (venture7_onboarding_log) carrying case details and transmission status/payload, which is directly declared in db_schema.xml, so the cheapest level that can actually assert it is a DB-level check on that table rather than a UI/API round-trip.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "db/OnboardingOutboundLogTest.php",
+    "class": "OnboardingOutboundLogTest",
+    "asserts": "Asserts that the venture7_onboarding_log table contains a row for the onboarding-triggered customer email with non-empty company_id/customer_id, a non-empty postfields payload, and a non-empty nav_id or sftoken value indicating successful transmission to the downstream system (Salesforce/NAV)."
+  }
+]

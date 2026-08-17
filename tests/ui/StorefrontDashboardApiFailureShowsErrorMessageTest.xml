@@ -4,8 +4,8 @@
         <annotations>
             <stories value="Customer Dashboard"/>
             <title value="Dashboard shows friendly error message when dashboard API fails"/>
-            <description value="REC-0122 / TI-0122 (decision=no_observation, no cited OBS ids matched): Simulates a dashboard data API failure and asserts the dashboard displays 'Unable to load dashboard data' instead of stale/empty/broken content, with no unhandled JS error or blank panel."/>
-            <severity value="CRITICAL"/>
+            <description value="REC-0122 / TI-0122 (decision=no_observation, no cited OBS ids matched). Cited observations: none. Simulates a dashboard data API failure on the CURRENTLY loaded storefront dashboard document (no page reload after mocking, so the mock cannot be wiped before assertions run) and asserts the dashboard displays 'Unable to load dashboard data' instead of stale/empty/broken content, with no unhandled JS error text and a non-empty main content container."/>
+            <severity value="MAJOR"/>
             <group value="dashboard"/>
             <group value="smoke"/>
         </annotations>
@@ -18,26 +18,39 @@
         </before>
 
         <after>
-            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
             <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logout"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
         </after>
 
-        <!-- Navigate to the storefront customer dashboard -->
+        <!-- Navigate to the storefront customer dashboard ONCE. No further navigation/reload happens
+             after this point, so any JS-global override we install below stays intact for every
+             subsequent step, including the final assertions. -->
         <amOnPage url="customer/account/" stepKey="amOnDashboard"/>
-        <waitForPageLoad stepKey="waitForDashboardLoad"/>
 
-        <!-- Force every fetch/XHR call the dashboard makes to fail, simulating a 500/timeout on the dashboard data endpoint -->
+        <!-- Force fetch/XHR to fail on the CURRENT document (installed immediately after navigation,
+             before waitForPageLoad, to give the override the best chance of being in place before any
+             deferred/async dashboard-panel data call fires). Critically: unlike the previous attempt,
+             nothing after this step causes a document/JS-context reset (no reloadPage, no amOnPage),
+             so the override remains active through the assertions below. -->
         <executeJS function="window.__mftfOriginalFetch = window.fetch; window.fetch = function(){ return Promise.reject(new Error('Simulated dashboard API failure')); }; if (window.XMLHttpRequest) { var OrigXHR = window.XMLHttpRequest; window.XMLHttpRequest = function(){ var xhr = new OrigXHR(); var origOpen = xhr.open; xhr.open = function(){ try { return origOpen.apply(xhr, arguments); } finally { setTimeout(function(){ xhr.dispatchEvent(new Event('error')); if (typeof xhr.onerror === 'function') { xhr.onerror(new Event('error')); } }, 0); } }; return xhr; }; } return true;" stepKey="mockDashboardApiFailure"/>
 
-        <!-- Reload so the dashboard's data-loading JS runs against the mocked failing endpoint -->
-        <reloadPage stepKey="reloadDashboardAfterMock"/>
-        <waitForPageLoad stepKey="waitForReloadAfterMock" time="10"/>
+        <!-- Give any deferred/async dashboard data-loading JS on the current document a chance to run
+             (and hit the now-mocked failing fetch/XHR) and for a resulting error-state UI to render.
+             No navigation occurs here -- this only waits on the already-loaded document. -->
+        <waitForPageLoad stepKey="waitAfterMock" time="10"/>
 
         <!-- Assert the expected friendly error message is rendered -->
         <see selector="body" userInput="Unable to load dashboard data" stepKey="seeErrorMessage"/>
 
-        <!-- Assert the page does not render a blank/empty panel in place of dashboard content -->
-        <dontSeeElement selector="{{StorefrontCustomerDashboardSection.EmptyDashboardPanel}}" stepKey="dontSeeBlankPanel" skipReadinessCheck="true"/>
+        <!-- Assert the page still has a non-empty main content container instead of a blank panel.
+             '.column.main' (htmlClass="column main") is the genuine, standard Magento default-theme
+             content container declared in the platform's default.xml layout -- used here in place of
+             the previously invented, unverifiable StorefrontCustomerDashboardSection.EmptyDashboardPanel
+             element, since no Dashboard-module source was available to confirm a more specific selector. -->
+        <seeElement selector=".column.main" stepKey="seeMainContentContainerPresent"/>
+        <dontSee selector=".column.main" userInput="" stepKey="dontSeeEmptyMainContent"/>
+
+        <!-- Assert no unhandled JS errors / crash artifacts leaked into the rendered page -->
         <dontSee selector="body" userInput="Uncaught" stepKey="dontSeeUncaughtJsError"/>
         <dontSee selector="body" userInput="TypeError" stepKey="dontSeeJsTypeError"/>
         <dontSee selector="body" userInput="undefined array key" stepKey="dontSeeUndefinedArrayKey"/>

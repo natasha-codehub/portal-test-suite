@@ -1,0 +1,21 @@
+[
+  {
+    "id": "GEN-0003",
+    "rec_id": "REC-0003",
+    "intent_id": "TI-0003",
+    "feature_area": "product",
+    "decision": "behavior_regressed",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The cited bug (OBS-0018) is a GraphQL schema-validator rejection of the ProductAttributeFilterInput 'visibility' field that breaks the product-listing query before it ever reaches rendering, so the fastest and most direct way to catch the regression is an HTTP-level GraphQL/API assertion (200 status, no GraphQL error payload, non-empty priced product data) rather than a full browser UI test.",
+    "grounded_in": [
+      "app/code/Venture7/ProductPriceProfileMapping/etc/db_schema.xml",
+      "app/code/Venture7/HidePrice/etc/db_schema.xml",
+      "OBS-0018: webonyx/graphql-php/src/Validator/Rules/ValuesOfCorrectType.php",
+      "OBS-0003: opensearch-project/opensearch-php/src/OpenSearch/Connections/Connection.php"
+    ],
+    "file": "api/ProductCatalogPriceIntegrityTest.php",
+    "class": "ProductCatalogPriceIntegrityTest",
+    "asserts": "Asserts that an authenticated storefront GraphQL products query (using a valid ProductAttributeFilterInput, without the now-invalid 'visibility' field) returns HTTP 200 with no GraphQL 'errors' payload, a non-empty product list, and every returned product's regular price value greater than zero."
+  }
+]

@@ -1,0 +1,1163 @@
+{
+  "meta": {
+    "model": "claude-sonnet-4-6",
+    "generated_at": "2026-08-07T15:52:37",
+    "code_dir": "D:\\Natasha Agarwal\\MyPrototypeCodes\\portal-app",
+    "diff_source": "C:\\Users\\Natasha\\AppData\\Local\\Temp\\claude\\d--Natasha-Agarwal-MyPrototypeCodes-portal-app\\6c8728d9-9ee4-4173-84fb-5d9cacb1ff3e\\scratchpad\\synthetic_rename.patch",
+    "diff_label": "synthetic_rename.patch (2 file(s))",
+    "changed_files": 2,
+    "candidates_found": 42,
+    "candidates_adjudicated": 12,
+    "max_candidates": 12,
+    "files_with_no_test_link": [],
+    "signal_weights": {
+      "table": 10,
+      "config_path": 10,
+      "endpoint": 10,
+      "grounded_file": 8,
+      "column": 7,
+      "symbol": 6,
+      "selector": 5,
+      "module": 3,
+      "cross_cutting": 1
+    },
+    "impacted": 10,
+    "need_update": 2
+  },
+  "changed_files": [
+    {
+      "file": "app/code/Venture7/AutoInvoice/etc/db_schema.xml",
+      "additions": 2,
+      "deletions": 1,
+      "hunks": [
+        {
+          "function_context": "",
+          "added_lines": [
+            "\t\t<column xsi:type=\"varchar\" name=\"bp_order_no\" comment=\"BP Order Number (renamed for NAV 2026 contract)\" nullable=\"true\" />",
+            "\t\t<column xsi:type=\"smallint\" name=\"retry_count\" padding=\"5\" unsigned=\"true\" nullable=\"false\" default=\"0\" comment=\"Import Retry Count\"/>"
+          ],
+          "removed_lines": [
+            "\t\t<column xsi:type=\"varchar\" name=\"bp_order_number\" comment=\"BP Order Number\" nullable=\"true\" />"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+      "additions": 3,
+      "deletions": 2,
+      "hunks": [
+        {
+          "function_context": "class OrderImportLogManagement implements OrderImportLogManagementInterface",
+          "added_lines": [
+            "        $log->setBpOrderNo($orderNumber);",
+            "        $log->setRetryCount(0);",
+            "        $log->setCreatedAt(date('Y-m-d H:i:s'));"
+          ],
+          "removed_lines": [
+            "        $log->setBpOrderNumber($orderNumber);",
+            "        $log->setCreatedAt(date('Y-m-d H:i:s', strtotime($orderNumber)));"
+          ]
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "test_id": "GEN-0058",
+      "score": 31,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "column:venture7_payment_message.display_message",
+        "column:venture7_payment_message.entity_id",
+        "column:venture7_payment_message.stripe_message",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log",
+        "table:venture7_payment_message"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "db/ContentInvoiceInvalidCardRejectionTest.php",
+      "class": "ContentInvoiceInvalidCardRejectionTest",
+      "asserts": "For the target order, no row exists in venture7_invoice_log with a successful/posted status for that order, a descriptive rejection message referencing the invalid card exists in venture7_payment_message, and the order's sales_order.total_invoiced remains unchanged (0.00/NULL), confirming no Content Invoice was created or posted.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0057",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "account-services",
+      "decision": "behavior_regressed",
+      "file": "db/AutoInvoiceCsvImportPersistenceTest.php",
+      "class": "AutoInvoiceCsvImportPersistenceTest",
+      "asserts": "Asserts that after a Content Invoice is created via CSV import against a known order, the venture7_invoice_log table contains a row with correct bp_order_number, a non-empty nav_invoice_number, a valid non-zero created_at timestamp (catching the OBS-0012 date() TypeError regression), and that a linked sales_invoice row exists with at least one sales_invoice_item whose order_item_id is not null (catching the OBS-0005 null-order-item TypeError regression).",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0062",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "account-services",
+      "decision": "behavior_regressed",
+      "file": "db/AchInvoiceCreationPersistenceTest.php",
+      "class": "AchInvoiceCreationPersistenceTest",
+      "asserts": "Asserts that for the ACH-invoiced order, a sales_invoice row exists with a non-empty payment method containing 'ach' and grand_total > 0, that at least one sales_invoice_item row was persisted for that invoice (proving Invoice\\Item::setOrderItem was not called with a null order item as in OBS-0005), and that a corresponding venture7_invoice_log row was written with matching bp_order_number and a non-empty status.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0070",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "db/OrderInvoiceLineItemIntegrityTest.php",
+      "class": "OrderInvoiceLineItemIntegrityTest",
+      "asserts": "For every invoiced order in the store, the invoice's sales_invoice_item row count equals the order's non-child sales_order_item row count and its grand_total matches the order's grand_total, and no venture7_invoice_log row has a null/zero timestamp, proving invoices capture every line item and the AutoInvoice log pipeline is not silently corrupting data.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0165",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "db/AutoInvoiceOrderImportLogAndInvoiceLinkTest.php",
+      "class": "AutoInvoiceOrderImportLogAndInvoiceLinkTest",
+      "asserts": "Asserts that rows in venture7_invoice_log all have a valid non-null datetime created_at (no silent failure from the saveOrderImportLog timestamp TypeError) and that no sales_invoice_item rows exist with a NULL order_item_id (no silent invoice-creation abort from the null-order-item TypeError), for rental-order invoices tracked in venture7_invoice_log.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0166",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "db/AutoInvoiceOrderImportLogTest.php",
+      "class": "AutoInvoiceOrderImportLogTest",
+      "asserts": "Asserts that the venture7_invoice_log table (written by InvoiceManagement::updateInvoiceStatus / OrderImportLogManagement::saveOrderImportLog for the NAV order-import lifecycle) contains at least one row and that every row has a non-null created_at value matching the valid 'Y-m-d H:i:s' datetime format, i.e. no rows were corrupted by the date() Argument #2 TypeError cited in OBS-0012.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0167",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "db/OrderImportLogPersistedTest.php",
+      "class": "OrderImportLogPersistedTest",
+      "asserts": "Asserts that the venture7_invoice_log table exists with the schema-declared columns and that a NAV order/import log row for a failed order exists with a non-null status and a valid non-null created_at timestamp (the exact regression: a date() TypeError in saveOrderImportLog would have blocked this row from ever being written).",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0169",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "db/OrderImportLogPaymentFailureTest.php",
+      "class": "OrderImportLogPaymentFailureTest",
+      "asserts": "Asserts that the venture7_invoice_log table (declared in Venture7_AutoInvoice/etc/db_schema.xml) exists with the expected status/created_at columns and contains at least one row with status = 'Payment Failure' whose created_at is a well-formed, non-null datetime string, proving saveOrderImportLog completed the date() call and persisted the log entry instead of throwing the OBS-0012 TypeError before the insert.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0059",
+      "score": 19,
+      "signals": [
+        "grounded_file",
+        "module",
+        "symbol:OrderImportLogManagement::__construct",
+        "symbol:OrderImportLogManagement::getActivityTypeByNavInvoiceNumber",
+        "symbol:OrderImportLogManagement::getLastLogByBpOrderNumber",
+        "symbol:OrderImportLogManagement::getLastLogByNavInvoiceNumber",
+        "symbol:OrderImportLogManagement::normalizeAllToString",
+        "symbol:OrderImportLogManagement::normalizeRemarks",
+        "symbol:OrderImportLogManagement::saveOrderImportLog",
+        "symbol:OrderImportLogManagement::stringify"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "api/CheckoutInvoiceListPageTest.php",
+      "class": "CheckoutInvoiceListPageTest",
+      "asserts": "Asserts that, for an authenticated primary user, the storefront invoice list page (rendered by EspriModule\\Custommodule\\Block\\Index\\Index and templates/index/invoice.phtml) returns HTTP 200 with a body free of PHP ParseError/TypeError/array_sum/Fatal error signatures, i.e. the invoice creation → CSV import → invoice list pipeline no longer crashes as it did in OBS-0005/OBS-0008/OBS-0009/OBS-0012.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0017",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontRepeatLastOrderRedirectsToProductPageTest.xml",
+      "class": "StorefrontRepeatLastOrderRedirectsToProductPageTest",
+      "asserts": "After logging in and clicking the 'Repeat My Last Order' button on the customer dashboard, the browser is redirected to a catalog product page (URL matches the catalog/product pattern) with no 404/error content displayed.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0051",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "api/ContentInvoiceCreationTest.php",
+      "class": "ContentInvoiceCreationTest",
+      "asserts": "POST invoice-creation call against an existing eligible order returns a successful (non-500, non-TypeError) response with a created invoice id, and the order's payment/status state reflects invoiced/processing rather than an aborted mid-flow state.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0053",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "api/ContentInvoiceAchCreationTest.php",
+      "class": "ContentInvoiceAchCreationTest",
+      "asserts": "Asserts that creating a Content Invoice via the REST API for an eligible ACH-paid order returns HTTP 200 with a non-null numeric invoice ID (no TypeError/500 as in OBS-0005), and that GET /V1/invoices/{invoiceId} shows the invoice correctly associated with the source order and its ACH payment method.",
+      "cross_cutting": false
+    }
+  ],
+  "dropped_candidates": [
+    {
+      "test_id": "GEN-0054",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "api/RentalInvoiceCreationTest.php",
+      "class": "RentalInvoiceCreationTest",
+      "asserts": "POST /rest/V1/order/{orderId}/invoice returns HTTP 200 with a numeric invoice id (no TypeError/500), and the subsequently retrieved invoice via GET /rest/V1/invoices/{invoiceId} has its order_id matching the source order and every invoice item carrying a non-null order_item_id.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0067",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "api/CreditMemoApiTest.php",
+      "class": "CreditMemoApiTest",
+      "asserts": "POSTing a valid refund payload to /rest/V1/order/{orderId}/refund returns HTTP 200 with a numeric credit memo id, the credit memo is retrievable via GET /rest/V1/creditmemos/{id} referencing the same order_id, and the order's status (GET /rest/V1/orders/{orderId}) is updated to a closed/refund-processing state.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0068",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "db/CreditMemoCsvImportTest.php",
+      "class": "CreditMemoCsvImportTest",
+      "asserts": "For the test customer's most recent invoiced order that has an associated credit memo, the credit memo has a valid state and positive grand_total, has at least one line item, and the parent sales_order's total_refunded/base_total_refunded equals the sum of grand_total across all its credit memos (within a small rounding tolerance), confirming the CSV-imported credit memo was correctly created and reflected on the order.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0081",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "nav-integration",
+      "decision": "behavior_regressed",
+      "file": "db/AutoInvoiceNavItemInvoiceCreationTest.php",
+      "class": "AutoInvoiceNavItemInvoiceCreationTest",
+      "asserts": "For a known order placed with a valid NAV item number / correctly mapped SKU (TEST_NAV_ORDER_INCREMENT_ID), asserts a matching row exists in sales_invoice tied to that order AND a corresponding row exists in venture7_invoice_log with a non-null nav_invoice_number, non-empty status, and a well-formed (non zero-date) created_at timestamp — proving the InvoiceManagement TypeError and OrderImportLogManagement date() failure did not prevent invoice creation/logging.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0107",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontVerifyCancelledOrderStatusAndNotificationTest.xml",
+      "class": "StorefrontVerifyCancelledOrderStatusAndNotificationTest",
+      "asserts": "Asserts that a previously cancelled order shows a 'Canceled' status on the customer My Orders page status bar and that the corresponding admin order comments history records the cancellation email as sent to the customer.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0113",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/DashboardNextOrderByTooltipButtonAndFrequencyDateTest.xml",
+      "class": "DashboardNextOrderByTooltipButtonAndFrequencyDateTest",
+      "asserts": "Verifies the 'Next Order by:' info-icon tooltip text, that 'Start My Next Order' redirects to the All Products page, that the field shows today's date with '(Order today)' before any order, and that after placing an order and invoice generation the field re-renders in the 'Mon DD (N days)' format instead of the pre-order label.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0139",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/HeartlandUnevenExchangeWarningPopupTest.xml",
+      "class": "HeartlandUnevenExchangeWarningPopupTest",
+      "asserts": "Asserts that, after a Heartland customer submits an uneven exchange order (tanks ordered > tanks returned), the warning popup renders with title 'Proceed with Tank Purchase?', body text 'You have ordered more tanks than you are returning. Please adjust your order if you do not plan on buying additional tanks ($111.30/ea).', no longer shows the old 'Warning Message' title, and contains a visible 'OK' button.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0140",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/UnevenExchangeHeartlandTankPriceConsistencyTest.xml",
+      "class": "UnevenExchangeHeartlandTankPriceConsistencyTest",
+      "asserts": "Asserts that the tank price '$111.30/ea' is displayed both in the uneven exchange order popup message after order submission and on the Terms of Service – Heartland CMS page, with no mismatched or outdated price text present on either surface.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0154",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontOrderConfirmationNavigationTest.xml",
+      "class": "StorefrontOrderConfirmationNavigationTest",
+      "asserts": "After placing an order, clicking the Order Number link navigates to the Order Summary (sales/order/view) page for that order, clicking Print Receipt opens the print-friendly Order Summary page (sales/order/print), and clicking Continue Shopping returns the customer to their Account Home page.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0161",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontMyOrdersPageLoadAndAccessScopeTest.xml",
+      "class": "StorefrontMyOrdersPageLoadAndAccessScopeTest",
+      "asserts": "Logs in as the primary portal user, navigates to the storefront My Orders (sales/order/history) page, asserts it loads without error content, and asserts that either the order history grid is rendered (orders exist for the user's access scope) or the exact empty-state message 'You haven't placed any orders yet' is shown when no orders exist.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0162",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontOrdersSummaryLocationDropdownUpdatesMetricsTest.xml",
+      "class": "StorefrontOrdersSummaryLocationDropdownUpdatesMetricsTest",
+      "asserts": "Asserts that after switching the Orders Summary location dropdown from one location to another, the Total Orders, Open Orders, and Total Amount Due metric values captured post-switch differ from (are not stale copies of) the values captured for the first location.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0163",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/MyOrdersOrderHistoryAndReorderTest.xml",
+      "class": "MyOrdersOrderHistoryAndReorderTest",
+      "asserts": "Order History shows Reorder only for invoiced Content orders (never for Rental or un-invoiced Content), the Order View page renders all required summary/itemized/financial/disclaimer/order-information sections with correct payment method mapping, and reordering a Content order excludes additional resources (Subscription, Fuel Surcharge) from the cart while a resource-free Content order reorders with all original products.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0164",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "behavior_regressed",
+      "file": "api/PortalInvoiceRenderTest.php",
+      "class": "PortalInvoiceRenderTest",
+      "asserts": "Asserts that, after authenticating as the customer, requesting the Portal invoice view controller (custommodule/index/invoice) returns an HTTP response that is not a server error (no 500/ParseError/Fatal error output), unlike the current regressed behavior caused by the syntax error in invoice.phtml (OBS-0008) and the downstream null-order-item TypeError in InvoiceManagement (OBS-0005).",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0184",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "api/CreditMemoStripeRefundTest.php",
+      "class": "CreditMemoStripeRefundTest",
+      "asserts": "Asserts that POST /rest/V1/order/{id}/refund succeeds (HTTP 200, credit memo id returned), the resulting Magento order's total_refunded/status reflect full vs partial refund correctly, and the corresponding Stripe charge shows refunded=true (full) or amount_refunded matching the partial amount with refunded=false (partial).",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0284",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontStartMyNextOrderLoadPerformanceTest.xml",
+      "class": "StorefrontStartMyNextOrderLoadPerformanceTest",
+      "asserts": "Asserts that clicking the Dashboard 'Start My Next Order' CTA results in the Next Order page/section being fully rendered (visible, interactive heading present) and that measured elapsed time from click to load-complete is less than or equal to 3500 milliseconds.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0285",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontViewAllOrdersPageLoadPerformanceTest.xml",
+      "class": "StorefrontViewAllOrdersPageLoadPerformanceTest",
+      "asserts": "Asserts that after clicking 'View all orders' from the customer dashboard the order history page renders the orders grid with at least one visible order row and a functional Reorder action, and that the browser-measured navigation-to-load timing for that page is at or under 500ms.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0286",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontDashboardToMyOrdersPageLoadPerformanceTest.xml",
+      "class": "StorefrontDashboardToMyOrdersPageLoadPerformanceTest",
+      "asserts": "Asserts that after logging in and clicking the 'My Orders' link from the Dashboard, the browser's performance.timing-derived load time for the My Orders page (sales/order/history) is less than or equal to 0.5 seconds.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0287",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/StorefrontOrderSummaryPageLoadPerformanceTest.xml",
+      "class": "StorefrontOrderSummaryPageLoadPerformanceTest",
+      "asserts": "Asserts that after clicking an order number on the My Orders page, the resulting Order Summary page's navigation timing (loadEventEnd - navigationStart, captured via executeJS) is less than or equal to 2300 milliseconds.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0288",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "ui",
+      "feature_area": "orders",
+      "decision": "no_observation",
+      "file": "ui/PrintOrderPageLoadPerformanceTest.xml",
+      "class": "PrintOrderPageLoadPerformanceTest",
+      "asserts": "Asserts that, after logging in as an onboarded customer, opening an order summary, and following the Print Order hyperlink, the resulting print page's navigation load time (performance.timing.loadEventEnd - navigationStart) is less than or equal to 2100 milliseconds.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0199",
+      "score": 3,
+      "signals": [
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "checkout",
+      "decision": "no_observation",
+      "file": "api/StripeWebhookEventHandlingTest.php",
+      "class": "StripeWebhookEventHandlingTest",
+      "asserts": "Asserts that POSTing payment_intent.succeeded, payment_intent.payment_failed, and an unrecognized Stripe event type to the Magento Stripe webhook endpoint always returns HTTP 200, and that when the referenced order can be resolved, a succeeded event results in a linked sales_invoice row for the order while a failed event leaves the order un-invoiced and not fulfilled.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0319",
+      "score": 3,
+      "signals": [
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "db",
+      "feature_area": "api",
+      "decision": "no_observation",
+      "file": "db/LegacyApiPciCompliancePlaintextCardDataTest.php",
+      "class": "LegacyApiPciCompliancePlaintextCardDataTest",
+      "asserts": "Asserts that no row in the sales_order_payment table (across the legacy-API-generated order set) has a non-empty plaintext cc_number or cc_cid value, i.e. no PAN or CVV cardholder data is persisted unmasked in the database post-upgrade.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0320",
+      "score": 3,
+      "signals": [
+        "module"
+      ],
+      "changed_files_hit": [
+        "app/code/Venture7/AutoInvoice/Model/OrderImportLogManagement.php",
+        "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+      ],
+      "level": "api",
+      "feature_area": "api",
+      "decision": "no_observation",
+      "file": "api/LegacyApiPciLogMaskingTest.php",
+      "class": "LegacyApiPciLogMaskingTest",
+      "asserts": "Submitting a test payment transaction through the configured Legacy API v2019-05 payment endpoint returns a non-5xx response whose raw body never contains the plaintext card number, CVV, or expiry values that were submitted, and never echoes the literal PCI field names with their raw values.",
+      "cross_cutting": false
+    },
+    {
+      "test_id": "GEN-0065",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "api",
+      "feature_area": "performance",
+      "decision": "no_observation",
+      "file": "api/PageLoadPerformanceTest.php",
+      "class": "PageLoadPerformanceTest",
+      "asserts": "For each of the home, catalog search (product listing proxy), cart (checkout proxy), and authenticated customer account (invoices proxy) pages, the HTTP response status is 200/302 and the measured server response time is under the agreed 3-second threshold.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0194",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "ui",
+      "feature_area": "compatibility",
+      "decision": "no_observation",
+      "file": "ui/StorefrontStripeCoreCheckoutMobileResponsiveTest.xml",
+      "class": "StorefrontStripeCoreCheckoutMobileResponsiveTest",
+      "asserts": "On both a 375px (iOS-sized) and 360px (Android-sized) mobile viewport, the storefront checkout page renders the Stripe-Core payment method without horizontal overflow, all payment form fields/buttons remain visible and clickable, and placing a test-card order completes to the success page.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0309",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "ui",
+      "feature_area": "compatibility",
+      "decision": "no_observation",
+      "file": "ui/StorefrontChromeV115KeyTransactionsRegressionTest.xml",
+      "class": "StorefrontChromeV115KeyTransactionsRegressionTest",
+      "asserts": "Asserts that, on Chrome v115+, the login, product browsing, add-to-cart, checkout, and order-placement steps each render successfully with no error banners/exception text visible on the page.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0310",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "ui",
+      "feature_area": "compatibility",
+      "decision": "no_observation",
+      "file": "ui/StorefrontIe11UnsupportedBrowserMessageTest.xml",
+      "class": "StorefrontIe11UnsupportedBrowserMessageTest",
+      "asserts": "Asserts that when the browser's navigator.userAgent is spoofed to an IE11 UA string and the storefront home page is reloaded, a visible unsupported-browser/compatibility warning element is rendered and normal page content is not usable.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0312",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "ui",
+      "feature_area": "mobile",
+      "decision": "no_observation",
+      "file": "ui/StorefrontGalaxyS22ResponsiveRenderingTest.xml",
+      "class": "StorefrontGalaxyS22ResponsiveRenderingTest",
+      "asserts": "At the Galaxy S22 (384x854) viewport, the home, category/product listing, cart, checkout, and customer account pages load with no horizontal document overflow (scrollWidth <= clientWidth) and the primary navigation, add-to-cart button, and account form fields are visible/present in the DOM.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0313",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "api",
+      "feature_area": "performance",
+      "decision": "no_observation",
+      "file": "api/NormalLoadConcurrencyTest.php",
+      "class": "NormalLoadConcurrencyTest",
+      "asserts": "Asserts that, across 500 concurrent GET requests fanned out over key EspriGas portal pages (home, catalog category, cart, checkout), every response completes in under 2 seconds and no response returns a 5xx error or a request-level transport failure (timeout/connection error).",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0314",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "api",
+      "feature_area": "performance",
+      "decision": "no_observation",
+      "file": "api/PeakLoadPageResponseTimeTest.php",
+      "class": "PeakLoadPageResponseTimeTest",
+      "asserts": "Asserts that, under a concurrent batch of requests (a scaled-down proxy for the 1500-VU peak-load scenario) against representative storefront journeys (home, catalog category listing), every response returns HTTP 200 and completes within the 3-second SLA threshold, with no errors or timeouts.",
+      "cross_cutting": true
+    },
+    {
+      "test_id": "GEN-0315",
+      "score": 1,
+      "signals": [
+        "cross_cutting"
+      ],
+      "changed_files_hit": [],
+      "level": "api",
+      "feature_area": "performance",
+      "decision": "no_observation",
+      "file": "api/OverloadGracefulDegradationTest.php",
+      "class": "OverloadGracefulDegradationTest",
+      "asserts": "Under a concurrent burst of requests against the storefront homepage and login page, every response status is either a normal 2xx/3xx or an explicit throttling/queue signal (429/503), never an unhandled 5xx (500/502/504), and a follow-up request after the burst returns 200 with the same authenticated session cookie still valid (no session loss/data corruption).",
+      "cross_cutting": true
+    }
+  ],
+  "verdicts": [
+    {
+      "test_id": "GEN-0058",
+      "impacted": false,
+      "confidence": 0.4,
+      "severity": "low",
+      "needs_update": false,
+      "no_update_reason": "not_applicable",
+      "reason": "Asserts focus on absence of a posted invoice row, a rejection message in venture7_payment_message, and unchanged total_invoiced — none of which depend on the bp_order_number/bp_order_no value or the created_at fix. The column signal likely reflects a SELECT * against the table rather than an explicit filter/assertion on that field, so the rename is unlikely to change this test's outcome.",
+      "score": 31,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "column:venture7_payment_message.display_message",
+        "column:venture7_payment_message.entity_id",
+        "column:venture7_payment_message.stripe_message",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log",
+        "table:venture7_payment_message"
+      ],
+      "level": "db",
+      "file": "db/ContentInvoiceInvalidCardRejectionTest.php"
+    },
+    {
+      "test_id": "GEN-0057",
+      "impacted": true,
+      "confidence": 0.75,
+      "severity": "high",
+      "needs_update": true,
+      "no_update_reason": "needs_update",
+      "reason": "Test explicitly asserts a row with 'correct bp_order_number', but db_schema.xml renamed that column to bp_order_no, so the query/assertion will error or read a null field. The created_at/date() TypeError part of this test (OBS-0012) is now genuinely fixed by the removal of strtotime($orderNumber), but the test still needs editing for the renamed column before it can validate that. The OBS-0005 order_item_id check is unrelated to this diff.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/AutoInvoiceCsvImportPersistenceTest.php"
+    },
+    {
+      "test_id": "GEN-0062",
+      "impacted": true,
+      "confidence": 0.7,
+      "severity": "high",
+      "needs_update": true,
+      "no_update_reason": "needs_update",
+      "reason": "Test explicitly asserts a venture7_invoice_log row with 'matching bp_order_number', but that column has been renamed to bp_order_no in db_schema.xml, so the assertion will fail to find/match the expected value. Requires updating the test to reference the new column name; the sales_invoice_item/OBS-0005 portion is unaffected by this diff.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/AchInvoiceCreationPersistenceTest.php"
+    },
+    {
+      "test_id": "GEN-0070",
+      "impacted": true,
+      "confidence": 0.55,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "The 'no venture7_invoice_log row has a null/zero timestamp' check directly targets the OBS-0012 date() TypeError; saveOrderImportLog now calls date('Y-m-d H:i:s') without the faulty strtotime($orderNumber) argument, so created_at will always be a valid current timestamp. This test does not reference bp_order_number explicitly, so the column rename does not appear to affect it.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/OrderInvoiceLineItemIntegrityTest.php"
+    },
+    {
+      "test_id": "GEN-0165",
+      "impacted": true,
+      "confidence": 0.5,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "The created_at validity check (OBS-0012) is fixed by removing strtotime($orderNumber) from the date() call in saveOrderImportLog. The companion order_item_id null check (OBS-0005) is unrelated to this diff and may still fail independently, so full test pass isn't guaranteed, but this diff's contribution to the timestamp assertion is a genuine fix.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/AutoInvoiceOrderImportLogAndInvoiceLinkTest.php"
+    },
+    {
+      "test_id": "GEN-0166",
+      "impacted": true,
+      "confidence": 0.65,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "This test solely checks that venture7_invoice_log.created_at is a valid 'Y-m-d H:i:s' datetime for every row, which is exactly what OBS-0012 (date() TypeError from strtotime($orderNumber)) broke. The diff removes the faulty strtotime call, so this assertion should now pass.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/AutoInvoiceOrderImportLogTest.php"
+    },
+    {
+      "test_id": "GEN-0167",
+      "impacted": true,
+      "confidence": 0.5,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "The status/created_at validity check for the OBS-0012 regression is fixed. The 'schema-declared columns' check is not asserted to hardcode the old bp_order_number name in the given description, so it likely reflects the schema dynamically (now including bp_order_no and retry_count) and should not break.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/OrderImportLogPersistedTest.php"
+    },
+    {
+      "test_id": "GEN-0169",
+      "impacted": true,
+      "confidence": 0.6,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "Test checks only status and created_at columns, not bp_order_number, and asserts saveOrderImportLog completes without the OBS-0012 date() TypeError. That defect is fixed by removing strtotime($orderNumber) from the date() call, so this test should now pass.",
+      "score": 30,
+      "signals": [
+        "column:venture7_invoice_log.bp_order_number",
+        "column:venture7_invoice_log.created_at",
+        "column:venture7_invoice_log.entity_id",
+        "column:venture7_invoice_log.nav_invoice_number",
+        "column:venture7_invoice_log.status",
+        "grounded_file",
+        "module",
+        "table:venture7_invoice_log"
+      ],
+      "level": "db",
+      "file": "db/OrderImportLogPaymentFailureTest.php"
+    },
+    {
+      "test_id": "GEN-0059",
+      "impacted": true,
+      "confidence": 0.4,
+      "severity": "medium",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "The invoice-list-page crash check cites OBS-0012 among others; this diff fixes that specific defect (date() TypeError in saveOrderImportLog). However OBS-0005/0008/0009 are unrelated to this diff and may still cause failures, and other OrderImportLogManagement methods (e.g. getLastLogByBpOrderNumber) were not shown updated for the bp_order_number→bp_order_no rename, which could introduce a new SQL error on this page — confidence is moderate given this uncertainty.",
+      "score": 19,
+      "signals": [
+        "grounded_file",
+        "module",
+        "symbol:OrderImportLogManagement::__construct",
+        "symbol:OrderImportLogManagement::getActivityTypeByNavInvoiceNumber",
+        "symbol:OrderImportLogManagement::getLastLogByBpOrderNumber",
+        "symbol:OrderImportLogManagement::getLastLogByNavInvoiceNumber",
+        "symbol:OrderImportLogManagement::normalizeAllToString",
+        "symbol:OrderImportLogManagement::normalizeRemarks",
+        "symbol:OrderImportLogManagement::saveOrderImportLog",
+        "symbol:OrderImportLogManagement::stringify"
+      ],
+      "level": "api",
+      "file": "api/CheckoutInvoiceListPageTest.php"
+    },
+    {
+      "test_id": "GEN-0017",
+      "impacted": false,
+      "confidence": 0.1,
+      "severity": "none",
+      "needs_update": false,
+      "no_update_reason": "not_applicable",
+      "reason": "Storefront 'Repeat My Last Order' redirect test has no relation to venture7_invoice_log schema or OrderImportLogManagement logic; only a weak module-level signal links it to this change.",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "level": "ui",
+      "file": "ui/StorefrontRepeatLastOrderRedirectsToProductPageTest.xml"
+    },
+    {
+      "test_id": "GEN-0051",
+      "impacted": true,
+      "confidence": 0.8,
+      "severity": "high",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "The prior implementation called strtotime($orderNumber) to build created_at, which would fail/produce invalid dates for non-date order numbers (the OBS-0005 regression this test targets); the fix now uses date('Y-m-d H:i:s') directly and the renamed setBpOrderNo() setter matches the renamed schema column, so the invoice-creation call should now succeed as asserted.",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "level": "api",
+      "file": "api/ContentInvoiceCreationTest.php"
+    },
+    {
+      "test_id": "GEN-0053",
+      "impacted": true,
+      "confidence": 0.8,
+      "severity": "high",
+      "needs_update": false,
+      "no_update_reason": "bug_fixed",
+      "reason": "Same underlying fix as GEN-0051: removing the strtotime($orderNumber) misuse in saveOrderImportLog and aligning the setter with the bp_order_no column rename resolves the TypeError/500 this ACH invoice-creation test was written to catch, so it should now pass.",
+      "score": 11,
+      "signals": [
+        "grounded_file",
+        "module"
+      ],
+      "level": "api",
+      "file": "api/ContentInvoiceAchCreationTest.php"
+    }
+  ],
+  "new_test_recommendations": [
+    {
+      "description": "DB test asserting venture7_invoice_log.retry_count exists, defaults to 0 on insert, and is incremented correctly across NAV import retries.",
+      "reason": "The new retry_count column and the setRetryCount(0) call in OrderImportLogManagement introduce behavior with no existing test coverage in the shortlist.",
+      "suggested_level": "db"
+    },
+    {
+      "description": "DB/integration test verifying that all OrderImportLogManagement read paths (getLastLogByBpOrderNumber, getLastLogByNavInvoiceNumber, getActivityTypeByNavInvoiceNumber) correctly reference the renamed bp_order_no column without SQL errors.",
+      "reason": "db_schema.xml renamed bp_order_number to bp_order_no but the diff only updates the write path (saveOrderImportLog); other methods referencing the old column name (per symbol signals) were not shown updated and risk silent breakage.",
+      "suggested_level": "db"
+    },
+    {
+      "description": "DB-level test asserting venture7_invoice_log has column bp_order_no (not bp_order_number) and a new retry_count smallint column defaulting to 0, and that saveOrderImportLog() persists retry_count=0 and a valid created_at timestamp regardless of the order number format.",
+      "reason": "The schema rename (bp_order_number -> bp_order_no) and new retry_count column with a default are not directly covered by any db-level candidate in the shortlist, and are core mechanical changes introduced by this diff.",
+      "suggested_level": "db"
+    }
+  ]
+}

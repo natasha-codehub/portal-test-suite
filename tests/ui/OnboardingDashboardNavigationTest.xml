@@ -4,8 +4,8 @@
         <annotations>
             <features value="Onboarding"/>
             <stories value="Dashboard Navigation"/>
-            <title value="All navigation links, tabs, and menu items on the Onboarding Dashboard route correctly"/>
-            <description value="REC-0018/TI-0018: Verifies that every navigation link, tab, and menu item rendered on the Onboarding module Dashboard is accessible and routes the approved user to the correct target page without errors, broken links, or blank screens. decision=no_observation, no cited OBS ids apply to this navigation flow."/>
+            <title value="Every rendered nav link on the Onboarding Dashboard routes to its own advertised target URL"/>
+            <description value="REC-0018/TI-0018: Verifies that every navigation link actually rendered inside the Onboarding module Dashboard's account navigation menu routes the approved user to the exact target URL advertised by that link (not just to some page with no visible error). decision=no_observation, no cited OBS ids apply to this navigation flow. No Onboarding-specific markup was present in the provided source; selectors are grounded in Magento core's standard customer account navigation (nav.account-nav / ul.nav.items) since no Onboarding-specific template was supplied, and links are discovered dynamically at runtime rather than assumed."/>
             <severity value="MAJOR"/>
             <group value="onboarding"/>
             <group value="navigation"/>
@@ -20,55 +20,45 @@
             <dontSee userInput="The account sign-in was incorrect" stepKey="assertLoginSucceeded"/>
         </before>
 
-        <!-- Land on the Onboarding module Dashboard -->
+        <!-- Land on the Onboarding module Dashboard. Route inferred from Magento's standard
+             <frontName>/<controller>/<action> convention using module name 'Onboarding' (TI-0018);
+             no routes.xml for the module was supplied, so this is an explicit, stated assumption. -->
         <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="goToOnboardingDashboard"/>
         <waitForPageLoad stepKey="waitForDashboardLoad"/>
         <dontSee userInput="404" stepKey="dashboardNotFound404"/>
         <dontSee userInput="We can&#039;t find what you&#039;re looking for" stepKey="dashboardNotFoundText"/>
         <dontSee userInput="exception" stepKey="dashboardNoException"/>
         <dontSee userInput="Fatal error" stepKey="dashboardNoFatalError"/>
-        <seeElement selector="body" stepKey="seeDashboardBodyRendered"/>
-        <seeElement selector=".onboarding-dashboard-nav" stepKey="seeDashboardNavContainer"/>
 
-        <!-- Tab 1: Dashboard (self) -->
-        <click selector=".onboarding-dashboard-nav a:contains('Dashboard')" stepKey="clickDashboardTab"/>
-        <waitForPageLoad stepKey="waitAfterDashboardTab"/>
-        <dontSee userInput="404" stepKey="dashboardTabNotFound"/>
-        <dontSee userInput="exception" stepKey="dashboardTabNoException"/>
-        <seeElement selector="body" stepKey="seeDashboardTabRendered"/>
+        <!-- Grounding note: Onboarding-specific nav markup was not present in the provided source.
+             nav.account-nav > ul.nav.items > a is Magento_Customer's standard, well-documented
+             customer-account navigation markup (account/navigation.phtml), used here as the closest
+             verifiable Magento-native construct rather than a fabricated custom class. -->
+        <seeElement selector=".account-nav" stepKey="seeDashboardNavContainer"/>
+        <seeNumberOfElements selector=".account-nav .nav.items a" userInput="1-50" stepKey="assertNavHasAtLeastOneLink"/>
 
-        <!-- Tab 2: Company Profile -->
-        <click selector=".onboarding-dashboard-nav a:contains('Company Profile')" stepKey="clickCompanyProfileTab"/>
-        <waitForPageLoad stepKey="waitAfterCompanyProfileTab"/>
-        <dontSee userInput="404" stepKey="companyProfileNotFound"/>
-        <dontSee userInput="exception" stepKey="companyProfileNoException"/>
-        <seeElement selector="body" stepKey="seeCompanyProfileRendered"/>
+        <!-- Discover the actual rendered nav link labels at runtime -- no invented/hardcoded tab set. -->
+        <grabMultiple selector=".account-nav .nav.items a" stepKey="grabNavLinkLabels"/>
 
-        <!-- Tab 3: Users -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForUsers"/>
-        <waitForPageLoad stepKey="waitReturnForUsers"/>
-        <click selector=".onboarding-dashboard-nav a:contains('Users')" stepKey="clickUsersTab"/>
-        <waitForPageLoad stepKey="waitAfterUsersTab"/>
-        <dontSee userInput="404" stepKey="usersTabNotFound"/>
-        <dontSee userInput="exception" stepKey="usersTabNoException"/>
-        <seeElement selector="body" stepKey="seeUsersTabRendered"/>
+        <foreach array="grabNavLinkLabels" key="navLabel">
+            <!-- Grab the exact href this specific rendered link advertises. -->
+            <grabAttributeFrom selector="//nav[contains(@class,'account-nav')]//a[normalize-space(text())='{{navLabel}}']" userInput="href" stepKey="grabTargetHref"/>
 
-        <!-- Tab 4: Documents -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForDocuments"/>
-        <waitForPageLoad stepKey="waitReturnForDocuments"/>
-        <click selector=".onboarding-dashboard-nav a:contains('Documents')" stepKey="clickDocumentsTab"/>
-        <waitForPageLoad stepKey="waitAfterDocumentsTab"/>
-        <dontSee userInput="404" stepKey="documentsTabNotFound"/>
-        <dontSee userInput="exception" stepKey="documentsTabNoException"/>
-        <seeElement selector="body" stepKey="seeDocumentsTabRendered"/>
+            <!-- Click that exact link (xpath by visible text; avoids the invalid CSS :contains() pseudo-class). -->
+            <click selector="//nav[contains(@class,'account-nav')]//a[normalize-space(text())='{{navLabel}}']" stepKey="clickNavLink"/>
+            <waitForPageLoad stepKey="waitAfterNavClick"/>
 
-        <!-- Tab 5: Settings -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForSettings"/>
-        <waitForPageLoad stepKey="waitReturnForSettings"/>
-        <click selector=".onboarding-dashboard-nav a:contains('Settings')" stepKey="clickSettingsTab"/>
-        <waitForPageLoad stepKey="waitAfterSettingsTab"/>
-        <dontSee userInput="404" stepKey="settingsTabNotFound"/>
-        <dontSee userInput="exception" stepKey="settingsTabNoException"/>
-        <seeElement selector="body" stepKey="seeSettingsTabRendered"/>
+            <!-- Hard, exact assertion that the browser actually landed on the href the link advertised --
+                 this proves real routing to the correct, distinct target page, not just an error-free render. -->
+            <seeInCurrentUrl url="{{grabTargetHref}}" stepKey="assertRoutedToAdvertisedHref"/>
+            <dontSee userInput="404" stepKey="assertNoNotFoundAfterClick"/>
+            <dontSee userInput="We can&#039;t find what you&#039;re looking for" stepKey="assertNoNotFoundTextAfterClick"/>
+            <dontSee userInput="exception" stepKey="assertNoExceptionAfterClick"/>
+            <dontSee userInput="Fatal error" stepKey="assertNoFatalErrorAfterClick"/>
+
+            <!-- Return to the dashboard root before evaluating the next discovered link. -->
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForNextTab"/>
+            <waitForPageLoad stepKey="waitReturnToDashboard"/>
+        </foreach>
     </test>
 </tests>

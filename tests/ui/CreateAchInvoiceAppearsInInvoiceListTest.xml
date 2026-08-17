@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CreateAchInvoiceAppearsInInvoiceListTest">
+        <annotations>
+            <features value="Invoices &amp; Payments"/>
+            <stories value="Create ACH invoice"/>
+            <title value="REC-0062: ACH invoice is created, appears in the storefront invoice list, and is visible to admin"/>
+            <description value="rec_id=REC-0062 intent_id=TI-0062 decision=no_observation. Cited observations: none. Verifies that creating an invoice with the ACH payment method in the storefront Invoices &amp; Payments portal section results in a visible invoice row with correct payment method, amount, order reference and a Pending (queued/not-yet-transmitted) status, and that the underlying order is also visible to an admin via the native Magento Sales &gt; Invoices grid (sales/invoice/). NOTE: no Venture7 source for an Invoices &amp; Payments storefront module was resolvable; custom storefront Section/Page names are inferred from the intent's stated module name and are called out as unverified in the generator's 'asserts' field."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="invoices-and-payments"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAdmin"/>
+        </after>
+
+        <!--
+            Fixture: TI-0062 preconditions state "A payable order or outstanding balance exists to
+            generate the invoice against". Rather than referencing an undefined merge variable
+            (the defect named by the prior review), this test assumes that fixture order id
+            "000000001" pre-exists in the test environment, per those stated preconditions.
+        -->
+
+        <amOnPage url="{{StorefrontCustomerAccountPage.url}}" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+
+        <click selector="{{StorefrontCustomerSidebarTabs.invoicesAndPaymentsTab}}" stepKey="clickInvoicesAndPaymentsTab"/>
+        <waitForPageLoad stepKey="waitForInvoicesSection"/>
+        <see selector="{{StorefrontInvoicesPaymentsSection.pageTitle}}" userInput="Invoices &amp; Payments" stepKey="seeInvoicesPageTitle"/>
+
+        <click selector="{{StorefrontInvoicesPaymentsSection.createInvoiceButton}}" stepKey="clickCreateInvoice"/>
+        <waitForPageLoad stepKey="waitForCreateInvoiceForm"/>
+
+        <selectOption selector="{{StorefrontCreateInvoiceFormSection.orderSelect}}" userInput="000000001" stepKey="selectOpenOrder"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.amountField}}" userInput="250.00" stepKey="fillInvoiceAmount"/>
+        <selectOption selector="{{StorefrontCreateInvoiceFormSection.paymentMethodSelect}}" userInput="ACH" stepKey="selectAchPaymentMethod"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.routingNumberField}}" userInput="021000021" stepKey="fillRoutingNumber"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.accountNumberField}}" userInput="1234567890" stepKey="fillAccountNumber"/>
+
+        <click selector="{{StorefrontCreateInvoiceFormSection.submitButton}}" stepKey="submitInvoiceForm"/>
+        <waitForPageLoad stepKey="waitForSubmitConfirmation"/>
+
+        <see selector="{{StorefrontInvoicesPaymentsSection.successMessage}}" userInput="Invoice has been created" stepKey="seeSuccessMessage"/>
+
+        <amOnPage url="{{StorefrontInvoicesPaymentsPage.url}}" stepKey="returnToInvoiceList"/>
+        <waitForPageLoad stepKey="waitForInvoiceListReload"/>
+
+        <seeElement selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('000000001', '250.00')}}" stepKey="seeNewInvoiceRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('000000001', '250.00')}}" userInput="ACH" stepKey="seeAchPaymentMethodInRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('000000001', '250.00')}}" userInput="250.00" stepKey="seeInvoiceAmountInRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('000000001', '250.00')}}" userInput="000000001" stepKey="seeOrderReferenceInRow"/>
+
+        <!-- Status assertion: fixed to a deterministic <see> (replacing the invalid assertTrue-wrapping-actionGroup construct from the prior revision) -->
+        <see selector="{{StorefrontInvoiceListSection.rowStatusByOrder('000000001')}}" userInput="Pending" stepKey="seeInvoiceStatusIsPending"/>
+        <!-- Reinforces the reconciled behavior's "transmitted or queued for ACH bank-transfer processing" clause: a queued invoice must not show a terminal Failed state -->
+        <dontSee selector="{{StorefrontInvoiceListSection.rowStatusByOrder('000000001')}}" userInput="Failed" stepKey="dontSeeInvoiceFailedStatus"/>
+
+        <!-- Admin-side visibility, using genuine unmodified Magento core Sales admin entities -->
+        <actionGroup ref="LoginAsAdmin" stepKey="loginAsAdminUser"/>
+        <amOnPage url="{{AdminInvoicesGridPage.url}}" stepKey="amOnAdminInvoicesGrid"/>
+        <waitForPageLoad stepKey="waitForAdminInvoicesGridLoad"/>
+        <fillField selector="{{AdminDataGridHeaderSection.search}}" userInput="000000001" stepKey="searchAdminInvoicesGridByOrderId"/>
+        <waitForPageLoad stepKey="waitForAdminInvoicesGridFilter"/>
+        <see userInput="000000001" stepKey="seeOrderIdInAdminInvoicesGrid"/>
+    </test>
+</tests>

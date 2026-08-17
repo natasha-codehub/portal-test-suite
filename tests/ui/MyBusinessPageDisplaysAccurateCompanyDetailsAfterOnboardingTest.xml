@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0001
+  intent_id: TI-0001
+  decision: no_observation
+  cited_obs: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="MyBusinessPageDisplaysAccurateCompanyDetailsAfterOnboardingTest">
+        <annotations>
+            <stories value="Onboarding - My Business Page"/>
+            <title value="My Business page shows accurate company and account details after onboarding completes"/>
+            <description value="After a Primary user completes onboarding for an Approved company (REC-0001/TI-0001), the My Business page must be accessible and render company name, billing/shipping address, contact information, and account status without errors, reflecting data submitted during onboarding."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="businessaccount"/>
+        </annotations>
+
+        <!-- Log in as the already-onboarded Primary customer -->
+        <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPage"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+        <seeElement selector="{{StorefrontCustomerSidebarSection.sidebarUsername}}" stepKey="seeLoggedIn"/>
+
+        <!-- Navigate to the My Business (company account) page -->
+        <amOnPage url="company/accounts/index" stepKey="amOnMyBusinessPage"/>
+        <waitForPageLoad stepKey="waitForMyBusinessPage"/>
+
+        <!-- Page must render without a Magento error/exception page -->
+        <dontSee selector="body" userInput="There has been an error processing your request" stepKey="dontSeeGenericError"/>
+        <dontSee selector="body" userInput="404 Not Found" stepKey="dontSee404"/>
+        <dontSee selector="body" userInput="Exception" stepKey="dontSeeException"/>
+
+        <!-- Company / account section headings must be present -->
+        <seeElement selector="{{StorefrontCompanyAccountSection.pageTitle}}" stepKey="seeCompanyPageTitle"/>
+        <see selector="{{StorefrontCompanyAccountSection.companyNameLabel}}" userInput="Company Name" stepKey="seeCompanyNameLabel"/>
+        <seeElement selector="{{StorefrontCompanyAccountSection.companyNameValue}}" stepKey="seeCompanyNameValue"/>
+
+        <!-- Billing/shipping (legal) address section renders with real values, not blank -->
+        <seeElement selector="{{StorefrontCompanyAccountSection.addressStreetValue}}" stepKey="seeStreetAddressValue"/>
+        <seeElement selector="{{StorefrontCompanyAccountSection.addressCityValue}}" stepKey="seeCityValue"/>
+        <seeElement selector="{{StorefrontCompanyAccountSection.addressZipValue}}" stepKey="seeZipValue"/>
+
+        <!-- Contact information section renders -->
+        <seeElement selector="{{StorefrontCompanyAccountSection.contactEmailValue}}" stepKey="seeContactEmailValue"/>
+        <seeElement selector="{{StorefrontCompanyAccountSection.contactPhoneValue}}" stepKey="seeContactPhoneValue"/>
+
+        <!-- Account status is shown and reflects an Approved company -->
+        <see selector="{{StorefrontCompanyAccountSection.statusLabel}}" userInput="Status" stepKey="seeStatusLabel"/>
+        <see selector="{{StorefrontCompanyAccountSection.statusValue}}" userInput="Approved" stepKey="seeApprovedStatusValue"/>
+    </test>
+</tests>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CheckoutSavedCardRadioButtonLabelTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Conditional Radio Button Label for Credit Card"/>
+            <title value="Saved card radio label renders correctly without PHP warnings on checkout payment step"/>
+            <description value="REC-0202 / TI-0202 (decision=behavior_regressed, cites OBS-0002, OBS-0015): verifies that when a logged-in customer has at least one saved Stripe card, the checkout payment step radio label reads 'Use my saved card below', the saved card details render cleanly, and the payment_methods.phtml / Card.php PHP warnings (undefined array key exp_month, null last4) are not present in the rendered output, then the saved card can be selected to proceed."/>
+            <severity value="CRITICAL"/>
+            <group value="checkout"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerSignInPage.url}}" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
+            <fillField selector="{{StorefrontCustomerSignInFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
+            <click selector="{{StorefrontCustomerSignInFormSection.signInAccountButton}}" stepKey="clickSignIn"/>
+            <waitForPageLoad stepKey="waitForSignInComplete"/>
+        </before>
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogoutComplete"/>
+        </after>
+
+        <!-- Precondition: cart already has at least one item for this account per TI-0202 preconditions -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad time="30" stepKey="waitForCheckoutLoad"/>
+        <waitForElementVisible selector="#checkout-payment-method-load" time="30" stepKey="waitForPaymentStepVisible"/>
+
+        <!-- Assert the saved-card radio label text per spec (OBS-0002/OBS-0015 regression: this should read 'Use my saved card below', not error/blank) -->
+        <see selector="#checkout-payment-method-load" userInput="Use my saved card below" stepKey="seeSavedCardLabel"/>
+        <dontSee selector="#checkout-payment-method-load" userInput="Add card details" stepKey="dontSeeAddCardLabelWhenCardExists"/>
+
+        <!-- Assert no PHP warnings from the cited bugs have leaked into the rendered payment step markup -->
+        <dontSeeInSource userInput="Undefined array key" stepKey="dontSeeUndefinedArrayKeyWarning"/>
+        <dontSeeInSource userInput="exp_month" stepKey="dontSeeRawExpMonthKeyLeak"/>
+        <dontSeeInSource userInput="Attempt to read property" stepKey="dontSeeAttemptReadPropertyWarning"/>
+        <dontSeeInSource userInput="last4&quot; on null" stepKey="dontSeeLast4OnNullWarning"/>
+
+        <!-- Assert the saved card's rendered details are non-empty (regression guards against exp_month/last4 being blank due to null card object) -->
+        <seeElement selector="#checkout-payment-method-load .stripe-saved-card-details" stepKey="seeSavedCardDetailsBlock"/>
+        <dontSee selector="#checkout-payment-method-load .stripe-saved-card-details" userInput="undefined" stepKey="dontSeeUndefinedInCardDetails"/>
+
+        <!-- Select the saved card radio and confirm checkout can proceed -->
+        <click selector="#checkout-payment-method-load input[value='stripe_payments']" stepKey="selectSavedCardRadio"/>
+        <waitForPageLoad stepKey="waitAfterSelectRadio"/>
+        <seeElement selector="#checkout-payment-method-load input[value='stripe_payments']:checked" stepKey="seeSavedCardRadioSelected"/>
+        <seeElement selector="button.checkout" stepKey="seePlaceOrderButtonAvailable"/>
+    </test>
+</tests>

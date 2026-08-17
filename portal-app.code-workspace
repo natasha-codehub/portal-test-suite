@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"name": "portal-app",
+			"path": "../portal-app"
+		},
+		{
+			"name": "portal-test-suite",
+			"path": "."
+		},
+		{
+			"path": "../sentinel-portal"
+		}
+	],
+	"settings": {}
+}

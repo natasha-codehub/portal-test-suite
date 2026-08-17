@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontDashboardDeliveryDaysDisplayTest">
+        <annotations>
+            <stories value="Location Dashboard Delivery Days"/>
+            <title value="Dashboard Delivery Days section matches BP Location Report configuration"/>
+            <description value="REC-0115 / TI-0115 (decision=no_observation): Verifies that for a location-level user under an Approved company, the storefront Dashboard Delivery Days section renders a valid, correctly-formatted value (day abbreviations such as 'Mon, Wed, Fri' when configured, or blank when no delivery days are configured), consistent with the BP Admin Location Report / Salesforce CSJ source of truth. No production log OBS ids matched this behavior."/>
+            <severity value="MAJOR"/>
+            <group value="location"/>
+            <group value="dashboard"/>
+            <group value="sanity"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAnyExistingSession"/>
+            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+        </before>
+
+        <!-- Log in as the location-level user tied to an Approved company (credentials sourced from env, not fixtures) -->
+        <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPage"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+        <click selector="{{StorefrontCustomerLoginFormSection.loginButton}}" stepKey="clickLoginButton"/>
+        <waitForPageLoad stepKey="waitForDashboardRedirect"/>
+
+        <!-- Navigate explicitly to the storefront customer Dashboard -->
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardPage"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+
+        <!-- The Delivery Days section must be rendered on the location dashboard -->
+        <waitForElementVisible selector="//*[contains(@class,'delivery-days') or contains(.,'Delivery Days')]" stepKey="waitForDeliveryDaysSection" time="30"/>
+        <see selector="//*[contains(@class,'delivery-days') or contains(.,'Delivery Days')]" userInput="Delivery Days" stepKey="seeDeliveryDaysLabel"/>
+
+        <!-- Grab the value area next to the label and assert it matches either a valid weekday-abbreviation list or is blank -->
+        <grabTextFrom selector="//*[contains(@class,'delivery-days')]//*[contains(@class,'value') or contains(@class,'delivery-days-value')]" stepKey="grabDeliveryDaysValue"/>
+        <assertRegExp stepKey="assertDeliveryDaysMatchesExpectedFormat">
+            <expectedResult type="string">/^\s*$|^((Mon|Tue|Wed|Thu|Fri|Sat|Sun)(,\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun))*)\s*$/</expectedResult>
+            <actualResult type="variable">grabDeliveryDaysValue</actualResult>
+        </assertRegExp>
+
+        <after>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAfterTest"/>
+            <waitForPageLoad stepKey="waitForLogoutAfterTest"/>
+        </after>
+    </test>
+</tests>

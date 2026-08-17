@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0134
+  intent_id: TI-0134
+  decision: no_observation
+  cited OBS ids: none
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="PlaceFirstOrderCtaOneTimePromptTest">
+        <annotations>
+            <stories value="Post Onboarding Checkout"/>
+            <title value="Place Your First Order CTA is one-time and session-bound after onboarding"/>
+            <description value="Verifies that the 'Place Your First Order' CTA appears immediately after onboarding checkout, navigates to the order placement page when clicked, and does NOT reappear after a logout/re-login cycle while the location is still pending activation. Covers TI-0134 / REC-0134 (no_observation)."/>
+            <severity value="CRITICAL"/>
+            <group value="onboarding"/>
+            <group value="smoke"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="StorefrontCustomerLoginActionGroup" stepKey="loginAsOnboardedPrimaryUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForLoginToComplete"/>
+        </before>
+
+        <!-- Step 1: Immediately after onboarding checkout, CTA is displayed -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboardAfterOnboardingCheckout"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad1"/>
+        <waitForElementVisible selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="waitForCtaVisible"/>
+        <seeElement selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="assertCtaVisibleAfterCheckout"/>
+
+        <!-- Step 2: Clicking CTA navigates to the order placement page -->
+        <click selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="clickPlaceFirstOrderCta"/>
+        <waitForPageLoad stepKey="waitForOrderPlacementPageLoad"/>
+        <seeElement selector="//*[contains(@class,'checkout') or contains(@class,'order-placement') or self::h1[contains(., 'Order')]]" stepKey="assertNavigatedToOrderPlacementPage"/>
+
+        <!-- Step 3: Logout without placing an order -->
+        <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutWithoutPlacingOrder"/>
+
+        <!-- Step 4: Re-login with same credentials before location activation -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="amOnLoginPageForReLogin"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillReLoginEmail"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillReLoginPassword"/>
+        <click selector="#send2" stepKey="clickReLoginButton"/>
+        <waitForPageLoad stepKey="waitForReLoginComplete"/>
+
+        <!-- Step 5: CTA must NOT reappear on next login (one-time, session-bound) -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/" stepKey="amOnAccountDashboardAfterReLogin"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad2"/>
+        <dontSeeElement selector="//button[contains(., 'Place Your First Order')] | //a[contains(., 'Place Your First Order')]" stepKey="assertCtaDoesNotReappearAfterReLogin"/>
+
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutAtEndOfTest"/>
+        </after>
+    </test>
+</tests>

@@ -1,0 +1,798 @@
+[
+  {
+    "id": "GEN-0005",
+    "rec_id": "REC-0005",
+    "intent_id": "TI-0005",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The behavior is about downstream Parent/Location records being persisted to system logs immediately after onboarding, and the only concrete source artifact available is the venture7_onboarding_log table (db_schema.xml) which stores customer_id/company_id/location_id/nav_id/sftoken per onboarding event, so this is directly assertable as a persisted-row check rather than a UI/API assertion.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml"
+    ],
+    "file": "db/OnboardingLogRecordsTest.php",
+    "class": "OnboardingLogRecordsTest",
+    "asserts": "After onboarding completes for the test customer, the most recent row in venture7_onboarding_log has non-null company_id and location_id (Parent and Location records logged) and at least one downstream sync identifier (nav_id or sftoken) populated."
+  },
+  {
+    "id": "GEN-0026",
+    "rec_id": "REC-0026",
+    "intent_id": "TI-0026",
+    "feature_area": "login",
+    "decision": "agree",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is a multi-step storefront flow (login -> Primary dashboard) whose assertion is full rendered visibility of orders/invoices, business info, wallet, and Pay Now — only observable in the rendered browser UI, matching the intent's suggested ui/functional levels.",
+    "grounded_in": [
+      "app/code/Mageplaza/LoginAsCustomer/Controller/Adminhtml/Log/Index.php",
+      "app/code/Mageplaza/LoginAsCustomer/etc/db_schema.xml",
+      "app/code/Mageplaza/LoginAsCustomer/etc/adminhtml/system.xml",
+      "app/code/Venture7/AdminOtp2FA/etc/db_schema.xml",
+      "app/code/Venture7/AdminOtp2FA/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/PrimaryUserLoginDashboardAccessTest.xml",
+    "class": "PrimaryUserLoginDashboardAccessTest",
+    "asserts": "After logging in with valid Primary User credentials, the user lands on the Primary dashboard and sees the orders/invoices list, business information section, wallet balance/details, and the Pay Now option, with no error messages or restricted/hidden-feature indicators present."
+  },
+  {
+    "id": "GEN-0034",
+    "rec_id": "REC-0034",
+    "intent_id": "TI-0034",
+    "feature_area": "users",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The intent explicitly requires visually confirming a newly created location-level user renders correctly and non-orphaned inside the restructured company hierarchy tree on the storefront portal — an outcome only observable in the rendered UI, and 'ui' is both a suggested level and the cheapest level able to assert tree placement/visibility scoping.",
+    "grounded_in": [
+      "app/code/Venture7/CorporateCustomer/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontCreateUserAtLocationLevelHierarchyTest.xml",
+    "class": "StorefrontCreateUserAtLocationLevelHierarchyTest",
+    "asserts": "After a Primary/Admin user creates a new sub-user and assigns them to a location-level node, the Company Structure page shows that user's email nested directly under the correct location node (and nowhere else / not orphaned at the company root)."
+  },
+  {
+    "id": "GEN-0040",
+    "rec_id": "REC-0040",
+    "intent_id": "TI-0040",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior spans a full storefront journey (multi-item cart, Stripe payment initiation/completion, order confirmation, and order-history display) that is only observable end-to-end in the rendered browser flow, matching the intent's 'ui'/'functional' suggested levels; no regression was found (no_observation) so the test asserts the correct happy-path flow as documented.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontActivatedAccountMultiProductStripeOrderTest.xml",
+    "class": "StorefrontActivatedAccountMultiProductStripeOrderTest",
+    "asserts": "After logging into an activated account, adding two distinct products with different quantities to the cart, and completing checkout with Stripe as the payment method, the order success page confirms the order and the customer's Order History (My Orders) page lists that order with the correct line items, quantities, and a paid/processing status."
+  },
+  {
+    "id": "GEN-0041",
+    "rec_id": "REC-0041",
+    "intent_id": "TI-0041",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The behavior is a multi-step storefront flow (login post-activation → add product via Mageplaza Osc's Add/Index controller → apply coupon on the One Step Checkout page → pay via Stripe → verify discounted total on the confirmation page and in order history), which is only fully observable in the rendered browser UI, so MFTF is the correct level per the intent's suggested ui/functional levels.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontPlaceOrderWithStripeAndPromoAfterActivationTest.xml",
+    "class": "StorefrontPlaceOrderWithStripeAndPromoAfterActivationTest",
+    "asserts": "Assert that after logging into a newly activated account, adding a product via the Osc add-to-cart route, and applying a promo code on the One Step Checkout page, the order summary shows the discounted total, the Stripe payment succeeds with a success message, and the order in order history displays the same discounted grand total."
+  },
+  {
+    "id": "GEN-0044",
+    "rec_id": "REC-0044",
+    "intent_id": "TI-0044",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "This is a full multi-step storefront checkout flow (login → cart → Stripe iframe card entry → order confirmation → order history status) whose success is only observable in the rendered browser UI, matching the intent's suggested ui/functional levels with no contradicting log evidence.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StripeNewCardPlaceOrderPrimaryUserTest.xml",
+    "class": "StripeNewCardPlaceOrderPrimaryUserTest",
+    "asserts": "After a Primary user logs in, adds a product to cart, enters a new Stripe test card at checkout, and places the order, the storefront displays the order confirmation (success) page and the newly placed order appears in the customer's Order History grid with a Processing status."
+  },
+  {
+    "id": "GEN-0045",
+    "rec_id": "REC-0045",
+    "intent_id": "TI-0045",
+    "feature_area": "wallet",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "No production observation implicates a specific defect, so this is a fresh end-to-end assertion of a checkout controller flow (cart -> shipping-information -> payment-information via Stripe's stripe_payments method), which is best proven headlessly through Magento's REST checkout API rather than a full browser UI run.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/etc/adminhtml/system.xml",
+      "app/code/StripeIntegration/Payments/etc/db_schema.xml"
+    ],
+    "file": "api/PrimaryUserSubUserWalletCheckoutTest.php",
+    "class": "PrimaryUserSubUserWalletCheckoutTest",
+    "asserts": "Asserts that a Primary user, authenticated via the customer token endpoint, can complete /rest/V1/carts/mine/payment-information using the stripe_payments method with a Sub-user's saved Stripe payment method id and receive a 200 response with a numeric order id, confirming the order was created against the Sub-user's wallet."
+  },
+  {
+    "id": "GEN-0047",
+    "rec_id": "REC-0047",
+    "intent_id": "TI-0047",
+    "feature_area": "checkout",
+    "decision": "agree",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is a browser interaction (clicking the Pay Now button on the Stripe Payment Element and being redirected to the rendered order confirmation page), which is only observable end-to-end in the rendered storefront UI, matching the intent's suggested 'ui' level and confirming OBS-0006/OBS-0007 declines are expected card-specific errors rather than a Pay Now defect on the happy path.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/Model/PaymentElement.php",
+      "app/code/StripeIntegration/Payments/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCheckoutStripePayNowSuccessTest.xml",
+    "class": "StorefrontCheckoutStripePayNowSuccessTest",
+    "asserts": "After selecting Stripe as the payment method, filling in the Stripe Payment Element with a valid test card, and clicking the Pay Now / Place Order button, the customer is redirected to the checkout success page (URL contains checkout/onepage/success) showing the order confirmation block with no error message displayed."
+  },
+  {
+    "id": "GEN-0049",
+    "rec_id": "REC-0049",
+    "intent_id": "TI-0049",
+    "feature_area": "checkout",
+    "decision": "agree",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The behavior is an end-to-end storefront checkout flow (place order with TERMS payment) whose success is observable via the Magento REST checkout API (cart, payment-methods, order placement, order lookup) — no regression is cited and no dedicated NAV/TERMS source was resolvable, so we assert the observable HTTP/JSON outcome of the real checkout API rather than fabricate internal NAV routing logic.",
+    "grounded_in": [
+      "TI-0049 preconditions: TERMS payment method enabled and approved for company account",
+      "REC-0049 final_expected_behavior: order submitted successfully with TERMS, appears in order history with TERMS as payment method",
+      "OBS-0748..OBS-0752: successful downstream NAV order creation for TERMS-eligible orders (observed only as INFO log evidence, not directly asserted here)"
+    ],
+    "file": "api/CheckoutPlaceOrderTermsTest.php",
+    "class": "CheckoutPlaceOrderTermsTest",
+    "asserts": "Placing an order through the Magento REST checkout API (cart -> payment-methods -> shipping-information -> order) using the company's TERMS/net-account payment method returns a successful order placement and the subsequently retrieved order reflects that TERMS payment method, with no HTTP error along the flow."
+  },
+  {
+    "id": "GEN-0058",
+    "rec_id": "REC-0058",
+    "intent_id": "TI-0058",
+    "feature_area": "orders",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The reconciled behavior's hard assertion is persisted-state (no Content Invoice row created/posted, order invoice totals unchanged, and a descriptive rejection recorded) and the only concrete ground truth provided is the Venture7\\AutoInvoice db_schema.xml tables (venture7_invoice_log, venture7_payment_message) plus core sales_order invoicing fields, so this is asserted directly against the database rather than fabricating an unshown admin controller/route.",
+    "grounded_in": [
+      "app/code/Venture7/AutoInvoice/etc/db_schema.xml",
+      "app/code/Venture7/AutoInvoice/Model/AchImport.php"
+    ],
+    "file": "db/ContentInvoiceInvalidCardRejectionTest.php",
+    "class": "ContentInvoiceInvalidCardRejectionTest",
+    "asserts": "For the target order, no row exists in venture7_invoice_log with a successful/posted status for that order, a descriptive rejection message referencing the invalid card exists in venture7_payment_message, and the order's sales_order.total_invoiced remains unchanged (0.00/NULL), confirming no Content Invoice was created or posted."
+  },
+  {
+    "id": "GEN-0060",
+    "rec_id": "REC-0060",
+    "intent_id": "TI-0060",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "No cited observation implicates a controller crash or persisted-row defect; the reconciled behavior is a black-box request/response contract (CSV upload with invalid card must be rejected with a validation error and must not mutate order/invoice state), which is best and most cheaply asserted at the HTTP layer against the Venture7 AccountService storefront import endpoint rather than a full browser flow.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml",
+      "app/code/Venture7/AccountReport/Controller/Adminhtml/Export/ExportCsv.php"
+    ],
+    "file": "api/RentalInvoiceCsvInvalidCardTest.php",
+    "class": "RentalInvoiceCsvInvalidCardTest",
+    "asserts": "Asserts that submitting a Rental Invoice CSV import with an invalid card does not return a server error, redirects/renders with an invalid-card validation message rather than a success/created response, and does not silently succeed (no success flash / redirect to a created-invoice view)."
+  },
+  {
+    "id": "GEN-0062",
+    "rec_id": "REC-0062",
+    "intent_id": "TI-0062",
+    "feature_area": "account-services",
+    "decision": "behavior_regressed",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "OBS-0005 is a TypeError inside Venture7\\AutoInvoice\\Model\\InvoiceManagement.php's invoice-item creation path (Magento\\Sales\\Model\\Order\\Invoice\\Item::setOrderItem receiving null), which aborts persistence of sales_invoice_item rows and the venture7_invoice_log entry — the most direct, cheapest way to catch that regression is to assert the persisted rows in the DB rather than re-render the UI (which OBS-0008's phtml ParseError also breaks, but that is a rendering-only symptom of the same broken invoice data and is not independently assertable without a browser).",
+    "grounded_in": [
+      "app/code/Venture7/AutoInvoice/Model/InvoiceManagement.php",
+      "app/code/Venture7/AutoInvoice/etc/db_schema.xml"
+    ],
+    "file": "db/AchInvoiceCreationPersistenceTest.php",
+    "class": "AchInvoiceCreationPersistenceTest",
+    "asserts": "Asserts that for the ACH-invoiced order, a sales_invoice row exists with a non-empty payment method containing 'ach' and grand_total > 0, that at least one sales_invoice_item row was persisted for that invoice (proving Invoice\\Item::setOrderItem was not called with a null order item as in OBS-0005), and that a corresponding venture7_invoice_log row was written with matching bp_order_number and a non-empty status."
+  },
+  {
+    "id": "GEN-0082",
+    "rec_id": "REC-0082",
+    "intent_id": "TI-0082",
+    "feature_area": "nav-integration",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "No production observation directly confirms or refutes the SKU-fallback invoice flow (OBS-1865 covers an unrelated ACR-sync sub-flow), so per the no_observation rule we assert the concrete, schema-backed observable outcome — a persisted success row in venture7_nav_invoice_download_log for the placed order — rather than fabricating internals of the NAV item resolution logic.",
+    "grounded_in": [
+      "app/code/Venture7/NavOrderInvoice/etc/db_schema.xml",
+      "app/code/Venture7/NavOrderEntry/etc/db_schema.xml"
+    ],
+    "file": "db/NavInvoiceSkuFallbackTest.php",
+    "class": "NavInvoiceSkuFallbackTest",
+    "asserts": "For the primary test customer's most recent order (placed with a product whose NAV item number mapping is invalid but whose SKU is valid), a row exists in venture7_nav_invoice_download_log with a non-null nav_invoice_number and a status that does not indicate an error, proving the invoice was created via SKU fallback rather than failing."
+  },
+  {
+    "id": "GEN-0086",
+    "rec_id": "REC-0086",
+    "intent_id": "TI-0086",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No regression signal was matched (decision=no_observation) so the reconciled behavior is verified as specified; the assertions (success message, onboarding tab content, WIENER pricing label, payment method options, filtered product listing, and checkout delivery-fee text) are only observable in the rendered storefront across both the main portal and vanity URL, making UI/MFTF the correct level over db (which only exposes the onboarding log row, not the tab UI, pricing, or fees).",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "ui/StorefrontWienerschnitzelAffiliateOnboardingTest.xml",
+    "class": "StorefrontWienerschnitzelAffiliateOnboardingTest",
+    "asserts": "Verifies that registering through the Wienerschnitzel affiliate (via both order.esprigas.com and order.esprigas.com/Wienerschnitzel) shows the account-activated success message, exposes only email/password as required fields, displays WIENER Pricing on the Service Option tab with ACH and Stripe as payment options, lists only WIENER-profile products, and shows a $32 standard / $150 emergency delivery fee at checkout, identically on both URLs."
+  },
+  {
+    "id": "GEN-0092",
+    "rec_id": "REC-0092",
+    "intent_id": "TI-0092",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The reconciled behavior's most concretely-schema-backed, non-volatile claim is 'Onboarding logs record all 5 steps' for the Sodexo affiliate flow, which maps directly to the venture7_onboarding_log table (steps, affiliate_type, customer_email, company_id, location_id columns) declared in Venture7_BusinessAccount db_schema.xml, so a direct DB assertion is cheaper and more grounded than re-deriving the full multi-system (Magento+BP+Salesforce) flow at UI/api level; no cited production observation contradicts the intent's own passing status, so the test simply asserts the reconciled correct persisted state.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml"
+    ],
+    "file": "db/SodexoOnboardingLogStepsTest.php",
+    "class": "SodexoOnboardingLogStepsTest",
+    "asserts": "For the Sodexo-affiliate test customer, the venture7_onboarding_log table contains rows for all 5 distinct step values (1-5) with affiliate_type='SODEXO', and the final step row has non-null company_id and location_id linking the onboarding log to the created company/location records."
+  },
+  {
+    "id": "GEN-0093",
+    "rec_id": "REC-0093",
+    "intent_id": "TI-0093",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The only concretely grounded artifact for this multi-system SODEXO onboarding flow is the venture7_onboarding_log table (db_schema.xml), whose steps/lookup_zipcode/lookup_coke_id/affiliate_type columns directly encode the reconciled requirements that a valid Unit Number + ZIP triggers a data fetch and that onboarding logs register all 5 steps, so a db-level assertion against that table is the cheapest level that can verify real, persisted evidence of this behavior.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml"
+    ],
+    "file": "db/OnboardingSodexoLogTest.php",
+    "class": "OnboardingSodexoLogTest",
+    "asserts": "Asserts that the venture7_onboarding_log table contains a SODEXO-affiliate row for the test customer with a populated lookup_zipcode/lookup_coke_id (proving account lookup/prefill occurred) and steps = 5 (proving all 5 onboarding steps were registered)."
+  },
+  {
+    "id": "GEN-0094",
+    "rec_id": "REC-0094",
+    "intent_id": "TI-0094",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "No production observation is tied to this intent, so the test simply asserts the reconciled outcome; the only concretely-grounded, non-invented artifact available is the venture7_onboarding_log table (declared in Venture7_BusinessAccount db_schema.xml), which is exactly what the spec's 'all 5 onboarding steps are registered in onboarding logs' assertion maps to, making db the cheapest level that can verify it without fabricating unseen UI/controller internals.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml"
+    ],
+    "file": "db/AvendraOnboardingLogTest.php",
+    "class": "AvendraOnboardingLogTest",
+    "asserts": "After completing the Avendra affiliate onboarding flow, the venture7_onboarding_log table has the schema-declared columns and contains a row for the test customer's email with affiliate_type='avendra', steps=5, and a non-empty lookup_zipcode."
+  },
+  {
+    "id": "GEN-0095",
+    "rec_id": "REC-0095",
+    "intent_id": "TI-0095",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No matched observation implicates a defect (OBS-0001 is an unrelated registry lookup for a different email), so this is a clean end-to-end smoke assertion of the reconciled Aramark onboarding + checkout flow, which is only observable as a rendered, multi-page storefront journey (sign-up form → success → checkout delivery fee display → Vanity URL repeat) and therefore belongs at the UI/MFTF level.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php",
+      "app/code/Venture7/BusinessAccount/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontAramarkAffiliateOnboardingSmokeTest.xml",
+    "class": "StorefrontAramarkAffiliateOnboardingSmokeTest",
+    "asserts": "Asserts the Aramark Affiliate sign-up flow completes (NY + New York city selects the ARAMKNYC-mapped confirmation, blank Location Number and blank CO2-tank question produce the base 'Aramark' identifier / no first-order-quantity comment), the resulting checkout shows a standard delivery fee of $32.56 and an emergency delivery fee of $250, and that repeating the identical flow via the Aramark Vanity URL produces the same success confirmation and fees."
+  },
+  {
+    "id": "GEN-0098",
+    "rec_id": "REC-0098",
+    "intent_id": "TI-0098",
+    "feature_area": "onboarding",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior spans a multi-step storefront registration wizard (four onboarding tabs), rendered BP admin report grids, a products listing filtered by price profile, and checkout fee display — outcomes only observable in the rendered browser UI, so MFTF is the correct level even though decision=no_observation means this asserts the spec behavior directly with no bug to reproduce.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/db_schema.xml",
+      "app/code/Venture7/BusinessAccount/Controller/Ajax/acksupportsms.php"
+    ],
+    "file": "ui/CompassAffiliateOnboardingFourTabFlowTest.xml",
+    "class": "CompassAffiliateOnboardingFourTabFlowTest",
+    "asserts": "Verifies that a new customer registering via the Coke Compass affiliate path (both the main registration URL and the https://order.esprigas.com/compass vanity URL) completes all four onboarding tabs with Avendra/Compass pricing and Leasing payment option, and that post-activation the products page shows only Compass-profile products and checkout displays a $47.25 standard / $175 emergency delivery fee."
+  },
+  {
+    "id": "GEN-0101",
+    "rec_id": "REC-0101",
+    "intent_id": "TI-0101",
+    "feature_area": "onboarding",
+    "decision": "behavior_regressed",
+    "level": "config",
+    "framework": "phpunit-pdo",
+    "router_rationale": "OBS-0016's cited bug is a SendGrid '550 sender identity not verified' rejection of the 'from' address used for transactional mail, which is a store-config problem (trans_email/ident_general/email plus the Venture7_BusinessAccount v7businessaccount/general email-sending flags), so the cheapest test that directly catches this regression asserts the persisted config values in core_config_data rather than attempting a full UI registration + live inbox check.",
+    "grounded_in": [
+      "app/code/Venture7/BusinessAccount/etc/adminhtml/system.xml"
+    ],
+    "file": "config/PortalNewRegistrationSenderIdentityConfigTest.php",
+    "class": "PortalNewRegistrationSenderIdentityConfigTest",
+    "asserts": "Asserts that core_config_data has a non-empty, verified-matching value for trans_email/ident_general/email (the SendGrid 'from' sender identity used by the Portal_NewRegistration_custom activation email) and that the Venture7_BusinessAccount v7businessaccount/general/is_send_email flag is enabled with a non-empty v7businessaccount/general/email recipient list, so the activation email dispatch path is not silently suppressed as it was during the OBS-0016 550 sender-identity failures."
+  },
+  {
+    "id": "GEN-0102",
+    "rec_id": "REC-0102",
+    "intent_id": "TI-0102",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "No log evidence (matched_observations empty) and no controller/service source was resolvable for the 'Transaction Failed' email trigger, so the only grounded, non-fabricated assertion is that the email_template record for this notification exists in the database with the exact reconciled message text, rather than inventing an internal trigger class.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "db/TransactionFailedEmailTemplateTest.php",
+    "class": "TransactionFailedEmailTemplateTest",
+    "asserts": "Asserts that the Magento email_template table contains a 'Transaction Failed' template whose stored template_text/template_subject content includes the exact reconciled message about updating the default credit card and account being brought current within 2-3 business days."
+  },
+  {
+    "id": "GEN-0113",
+    "rec_id": "REC-0113",
+    "intent_id": "TI-0113",
+    "feature_area": "orders",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation implicates this flow and no Dashboard module source was resolvable; the reconciled behavior is only observable via rendered page elements (tooltip text, button redirect, date/label formatting), so UI/MFTF is the only level that can assert it end-to-end.",
+    "grounded_in": [
+      "app/code/Venture7/AutoInvoice/Model/AchImport.php",
+      "app/code/Venture7/AutoInvoice/etc/db_schema.xml",
+      "app/code/Venture7/AutoInvoice/etc/adminhtml/system.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/DashboardNextOrderByTooltipButtonAndFrequencyDateTest.xml",
+    "class": "DashboardNextOrderByTooltipButtonAndFrequencyDateTest",
+    "asserts": "Verifies the 'Next Order by:' info-icon tooltip text, that 'Start My Next Order' redirects to the All Products page, that the field shows today's date with '(Order today)' before any order, and that after placing an order and invoice generation the field re-renders in the 'Mon DD (N days)' format instead of the pre-order label."
+  },
+  {
+    "id": "GEN-0156",
+    "rec_id": "REC-0156",
+    "intent_id": "TI-0156",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is only observable in the rendered storefront (menu-option visibility per industry type, form warnings, modals); with no cited production observations to contradict it, the cheapest level that can assert the concrete, deterministic Request-Different-Delivery-Days non-standard-date warning text is a browser-level MFTF flow.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/AccountServicesDeliveryDayNonStandardWarningTest.xml",
+    "class": "AccountServicesDeliveryDayNonStandardWarningTest",
+    "asserts": "After logging in as a Primary portal user and opening the Request Different Delivery Days form under Account Services, selecting a non-standard delivery date displays the exact warning text: \"While we'll make every effort to accommodate your selected date, please be aware that it cannot be guaranteed if it falls outside our standard delivery schedule.\""
+  },
+  {
+    "id": "GEN-0157",
+    "rec_id": "REC-0157",
+    "intent_id": "TI-0157",
+    "feature_area": "profile",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No log observation or persisted-data assertion exists for this behavior; it is purely a rendered-page/section-visibility check on the storefront My Business Info page, which is only observable in the browser, so MFTF UI is the correct level.",
+    "grounded_in": [],
+    "file": "ui/MyBusinessInfoFourSectionsDisplayTest.xml",
+    "class": "MyBusinessInfoFourSectionsDisplayTest",
+    "asserts": "After logging in as a non-HPSI Primary customer and navigating to the My Business Info page, exactly four section headings (Company Information, Billing Information, Shipping Information, Account Contacts) are visible, each rendering populated field values without layout or data errors."
+  },
+  {
+    "id": "GEN-0159",
+    "rec_id": "REC-0159",
+    "intent_id": "TI-0159",
+    "feature_area": "location",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "TI-0159 explicitly requires ui/functional levels and the assertion (list rendering, clickable location names, expand/navigate to a detail view with 'Location Address' and 'Location Contacts' sections) is only observable in the rendered storefront/portal UI, with no cited log observation forcing a different level.",
+    "grounded_in": [
+      "app/code/Venture7/LocationAccount/Controller/Order/Index.php",
+      "app/code/Venture7/LocationAccount/etc/db_schema.xml",
+      "app/code/Venture7/LocationMessage/etc/db_schema.xml"
+    ],
+    "file": "ui/MyLocationPageListAndDetailTest.xml",
+    "class": "MyLocationPageListAndDetailTest",
+    "asserts": "Asserts that, as a logged-in Primary user with multiple locations, the My Location page lists location names/status without error and clicking a location name reveals a detail view containing both 'Location Address' and 'Location Contacts' sections."
+  },
+  {
+    "id": "GEN-0170",
+    "rec_id": "REC-0170",
+    "intent_id": "TI-0170",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is only observable as rendered DOM state (Stripe iFrame with card/expiry/CVV fields, no JS error banner, no fallback payment method), which requires a real browser render — matching the intent's suggested 'ui' level; no cited observation ties this to a controller/db/config bug, so the test simply guards the current passing UI state.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCheckoutStripePaymentFormRendersTest.xml",
+    "class": "StorefrontCheckoutStripePaymentFormRendersTest",
+    "asserts": "On the checkout payment step, the Stripe payment method's card iFrame is visible and rendered without a fallback/error message replacing it, and the CVC input placeholder is present inside the Stripe iFrame."
+  },
+  {
+    "id": "GEN-0172",
+    "rec_id": "REC-0172",
+    "intent_id": "TI-0172",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation confirms or contradicts this path, and the behavior (submit Stripe test card 4242 4242 4242 4242 at the payment step, confirm success, and see paid status in order history) is only observable end-to-end in the rendered storefront checkout and order-history UI, so it is realized as an MFTF functional/ui flow per the intent's suggested_test_levels.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StripeTestCardSuccessfulPaymentTest.xml",
+    "class": "StripeTestCardSuccessfulPaymentTest",
+    "asserts": "After submitting the Stripe test card 4242 4242 4242 4242 at the payment step, the order success page displays an order confirmation, and the resulting order appears in the customer's order history with a Processing/paid payment status."
+  },
+  {
+    "id": "GEN-0176",
+    "rec_id": "REC-0176",
+    "intent_id": "TI-0176",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior (Stripe popup open/close lifecycle, responsive layout across viewports, absence of JS errors) is only observable in the rendered browser DOM/viewport and has no matched log observation or persisted-data assertion, so it belongs at the UI level as an MFTF browser flow rather than api/db/config.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StripePaymentPopupOpenCloseResponsiveTest.xml",
+    "class": "StripePaymentPopupOpenCloseResponsiveTest",
+    "asserts": "Asserts that the Stripe payment popup becomes visible on reaching the checkout payment step, closes cleanly on close-button click, remains visible and non-overlapping when the viewport is resized to desktop, tablet, and mobile widths, and that no JavaScript error was captured on window.onerror during the entire flow."
+  },
+  {
+    "id": "GEN-0179",
+    "rec_id": "REC-0179",
+    "intent_id": "TI-0179",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No matched production observation and no directly-touched Stripe source were found, but the reconciled behavior is inherently a browser-only flow (3DS modal/redirect appears, authentication is completed in an iframe, and a rendered order-confirmation page shows the payment method), so it can only be observed and asserted through MFTF UI automation rather than API/db/config checks.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontStripe3DSecureCheckoutTest.xml",
+    "class": "StorefrontStripe3DSecureCheckoutTest",
+    "asserts": "After submitting the Stripe 3DS2 test card (4000 0025 0000 3155) and completing the simulated 3D Secure authentication challenge, the storefront renders the order success page with a valid order number and the payment method section reflects Stripe as the recorded payment method."
+  },
+  {
+    "id": "GEN-0181",
+    "rec_id": "REC-0181",
+    "intent_id": "TI-0181",
+    "feature_area": "checkout",
+    "decision": "agree",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "The reconciled behavior asserts a persisted state transition (Pending Payment → Processing) that must be visible in sales_order, the admin order grid projection, and the status history audit trail, which is most directly and cheaply verified against the database rather than re-driving a live Stripe checkout.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/etc/db_schema.xml (confirms sales_order is the live, extended order table on this portal)",
+      "Magento core sales_order_status_history (order status transition audit trail)",
+      "Magento core sales_order_grid (admin order grid status projection)"
+    ],
+    "file": "db/OrderStatusPendingToProcessingTest.php",
+    "class": "OrderStatusPendingToProcessingTest",
+    "asserts": "For the Stripe-paid order identified by TEST_STRIPE_ORDER_INCREMENT_ID, asserts sales_order.status/state = 'processing', sales_order_grid.status = 'processing' (admin grid reflects same state), and sales_order_status_history contains a 'pending_payment' entry followed chronologically by a 'processing' entry, proving the automatic transition occurred and propagated consistently."
+  },
+  {
+    "id": "GEN-0182",
+    "rec_id": "REC-0182",
+    "intent_id": "TI-0182",
+    "feature_area": "checkout",
+    "decision": "agree",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior spans a full storefront checkout flow (Stripe decline -> user-facing error -> cart/order state) that is only fully observable by driving the rendered checkout UI, matching the intent's top suggested level (ui) and the StripeIntegration\\Payments\\Model\\PaymentElement catch-and-display-message path confirmed by the paired CRITICAL/ERROR log observations.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/Model/PaymentElement.php",
+      "app/code/StripeIntegration/Payments/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StripeCheckoutCardDeclinedShowsErrorAndKeepsCartTest.xml",
+    "class": "StripeCheckoutCardDeclinedShowsErrorAndKeepsCartTest",
+    "asserts": "After submitting a Stripe checkout payment with the generic-decline test card (4000000000000002), the checkout page displays the user-facing decline message ('Your card was declined.'), the order success page ('Thank you for your order') is never shown, and the cart/mini-cart still reflects the item that was never purchased."
+  },
+  {
+    "id": "GEN-0189",
+    "rec_id": "REC-0189",
+    "intent_id": "TI-0189",
+    "feature_area": "wallet",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation exercises the set-default-card path and no controller/table for card-default preference was resolved from the portal source, so per suggested levels (ui/functional/api) the only level that can actually observe 'pre-selected at checkout', 'deselected in saved-cards list', and 'persists across sessions' simultaneously is a rendered, multi-step storefront UI flow.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/etc/db_schema.xml",
+      "app/code/StripeIntegration/Payments/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontSetDefaultStripeCardPersistsTest.xml",
+    "class": "StorefrontSetDefaultStripeCardPersistsTest",
+    "asserts": "After marking a second saved Stripe card as default on the Stored Payment Methods page, the UI shows that card labeled Default (and the previously-default card no longer labeled Default), and after logging out and back in the same card is still shown as Default and pre-selected on the checkout payment step."
+  },
+  {
+    "id": "GEN-0190",
+    "rec_id": "REC-0190",
+    "intent_id": "TI-0190",
+    "feature_area": "checkout",
+    "decision": "behavior_regressed",
+    "level": "config",
+    "framework": "phpunit-pdo",
+    "router_rationale": "OBS-0016's root cause is a store-level configuration defect (the transactional 'from' address is not a verified Sender Identity in SendGrid, producing SMTP 550s), so the cited bug is best caught by asserting the Magento core_config_data sender-identity value directly rather than by attempting to receive a live email in an api/ui flow.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/Model/PaymentElement.php",
+      "OBS-0016: 550 The from address does not match a verified Sender Identity"
+    ],
+    "file": "config/StripePaymentFailureEmailSenderIdentityConfigTest.php",
+    "class": "StripePaymentFailureEmailSenderIdentityConfigTest",
+    "asserts": "Asserts that the store's default transactional email sender address (core_config_data path trans_email/ident_general/email, scope=default) is present, well-formed, and matches the known-verified SendGrid Sender Identity address, so that payment-failure notification emails triggered by a Stripe CardException are not silently dropped with an SMTP 550 rejection."
+  },
+  {
+    "id": "GEN-0193",
+    "rec_id": "REC-0193",
+    "intent_id": "TI-0193",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "TI-0193 is a cross-browser rendering/behavior parity check for the Stripe-Core checkout flow, which is only observable in a real rendered browser session (MFTF drives Selenium against Chrome/Firefox/Safari/Edge via the configured .env BROWSER), and no server-side observation exists to redirect it to a cheaper level.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontStripeCoreCheckoutCrossBrowserTest.xml",
+    "class": "StorefrontStripeCoreCheckoutCrossBrowserTest",
+    "asserts": "Asserts that a logged-in customer can complete the Stripe-Core checkout flow (shipping -> payment -> place order) with no rendering/error elements and lands on the order success page showing a confirmation/order-number message, regardless of which desktop browser executes the run."
+  },
+  {
+    "id": "GEN-0200",
+    "rec_id": "REC-0200",
+    "intent_id": "TI-0200",
+    "feature_area": "checkout",
+    "decision": "agree",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is a multi-step, browser-only flow (click Pay Now → Stripe iframe authorization → redirect to a rendered order-confirmation page) that production evidence (OBS-0006/OBS-0007) confirms works correctly for valid cards, so it is best proven end-to-end in the real UI via MFTF rather than mocked at the API/db level.",
+    "grounded_in": [
+      "app/code/StripeIntegration/Payments/Model/PaymentElement.php",
+      "app/code/StripeIntegration/Payments/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCheckoutStripePayNowOrderSuccessTest.xml",
+    "class": "StorefrontCheckoutStripePayNowOrderSuccessTest",
+    "asserts": "Asserts that clicking Pay Now on the Stripe payment element at checkout with a valid test card authorizes payment and redirects to the order success page displaying a valid order number."
+  },
+  {
+    "id": "GEN-0202",
+    "rec_id": "REC-0202",
+    "intent_id": "TI-0202",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "The reconciled behavior is a conditional radio-button label rendered on the storefront checkout payment step that only manifests in the rendered DOM depending on wallet state, so it must be asserted in the browser via MFTF rather than at the API/DB level; no cited observation or resolved backend source targets this specific label logic, so the test simply asserts the reconciled spec behavior end-to-end.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/StorefrontCheckoutPaymentRadioButtonLabelSavedCardTest.xml",
+    "class": "StorefrontCheckoutPaymentRadioButtonLabelSavedCardTest",
+    "asserts": "When the logged-in customer has at least one saved credit card, the checkout payment step radio button label reads 'Use my saved card below', the saved card can be selected, and the order places successfully (checkout success page is shown)."
+  },
+  {
+    "id": "GEN-0207",
+    "rec_id": "REC-0207",
+    "intent_id": "TI-0207",
+    "feature_area": "location",
+    "decision": "agree",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The reconciled behavior centers on the Atlas->Portal 'DeleteOrphanedLocation' inbound API call (OBS-0004/OBS-0682) whose contract is an HTTP request/response — a parent-ID mismatch must yield a structured, non-500 error response and no deletion side-effect, which is directly and cheaply assertable via an HTTP client without needing a browser or raw schema inspection.",
+    "grounded_in": [
+      "app/code/Venture7/LocationAccount/etc/db_schema.xml",
+      "app/code/Venture7/LocationAccount/Controller/Order/Index.php",
+      "OBS-0004: DeleteOrphanedLocation Error: Provided parent id (32389) is not aligned with parent id(13985) of provided location (69739)",
+      "OBS-0682: Location Data for location_id = 69739 (company_id 13985)"
+    ],
+    "file": "api/DeleteOrphanedLocationMismatchTest.php",
+    "class": "DeleteOrphanedLocationMismatchTest",
+    "asserts": "A DeleteOrphanedLocation request whose Bev_Portal_Parent_ID__c does not match the location's actual stored parent id returns a non-500 structured error response (not a success/deleted response) whose message matches the 'not aligned with parent id' mismatch pattern observed in OBS-0004."
+  },
+  {
+    "id": "GEN-0219",
+    "rec_id": "REC-0219",
+    "intent_id": "TI-0219",
+    "feature_area": "salesforce",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "This behavior is defined by an HTTP controller contract (POST /rest/V1/delete-orphaned-account) whose response shape/status is the assertable outcome; no production observation or DB/config artifact was resolvable for this endpoint, so the cheapest level that can directly assert the spec'd response is api.",
+    "grounded_in": [
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/adminhtml/system.xml",
+      "app/code/Venture7/Salesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "api/DeleteOrphanedAccountNullLocationIdTest.php",
+    "class": "DeleteOrphanedAccountNullLocationIdTest",
+    "asserts": "Asserts that POSTing to /rest/V1/delete-orphaned-account with Bev_Portal_Location_ID__c=null and a valid Parent ID does NOT return a server error (5xx) or a validation error referencing the missing Location ID, and that a successful (2xx) response confirms deletion of the Parent entity."
+  },
+  {
+    "id": "GEN-0220",
+    "rec_id": "REC-0220",
+    "intent_id": "TI-0220",
+    "feature_area": "salesforce",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The behavior is defined entirely by the observable request/response contract of the delete-orphaned-account REST endpoint (no Location/Parent DB schema was resolved from the portal source), so per the no-fabrication rule we assert HTTP status/shape and idempotency instead of inventing table names.",
+    "grounded_in": [
+      "test_data_hints: POST https://qaorder.esprigas.com/rest/V1/delete-orphaned-account",
+      "OBS-0004 error text pattern: 'Provided parent id (...) is not aligned with parent id(...) of provided location (...)'"
+    ],
+    "file": "api/DeleteOrphanedLocationNullParentIdTest.php",
+    "class": "DeleteOrphanedLocationNullParentIdTest",
+    "asserts": "POSTing to /rest/V1/delete-orphaned-account with Bev_Portal_Parent_ID__c=null and a valid location ID returns a non-error response with no parent-mismatch error text, and a repeat call for the same location ID afterward returns a not-found/already-deleted style response, proving only the Location record (not the Parent) was removed."
+  },
+  {
+    "id": "GEN-0224",
+    "rec_id": "REC-0224",
+    "intent_id": "TI-0224",
+    "feature_area": "salesforce",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "The behavior is defined entirely by the HTTP response shape/status of two sequential POSTs to the REST controller /rest/V1/delete-orphaned-account, with no observation to anchor a DB/config assertion, so the cheapest level that can assert idempotent duplicate-request handling is api.",
+    "grounded_in": [
+      "app/code/Venture7/ContactPortalSalesforce/etc/db_schema.xml",
+      "app/code/Venture7/ContactPortalSalesforce/etc/adminhtml/system.xml",
+      "app/code/Venture7/Salesforce/etc/adminhtml/system.xml"
+    ],
+    "file": "api/DeleteOrphanedAccountDuplicateRequestTest.php",
+    "class": "DeleteOrphanedAccountDuplicateRequestTest",
+    "asserts": "Asserts the first POST to /rest/V1/delete-orphaned-account succeeds (2xx) and the second identical POST returns a non-500 response whose body indicates the entity is already deleted rather than an unhandled server error."
+  },
+  {
+    "id": "GEN-0317",
+    "rec_id": "REC-0317",
+    "intent_id": "TI-0317",
+    "feature_area": "checkout",
+    "decision": "no_observation",
+    "level": "api",
+    "framework": "phpunit-guzzle",
+    "router_rationale": "No production log evidence exists for a gateway-timeout path (no_observation), and the only resolved source (Mageplaza_Osc add-to-cart controller) is unrelated to payment processing, so the reconciled behavior must be verified at the REST checkout API layer by asserting the observable HTTP/JSON outcome (friendly error body, unchanged/active cart) rather than any fabricated gateway internal.",
+    "grounded_in": [
+      "app/code/Mageplaza/Osc/Controller/Add/Index.php",
+      "app/code/Mageplaza/Osc/etc/db_schema.xml",
+      "app/code/Mageplaza/Osc/etc/adminhtml/system.xml"
+    ],
+    "file": "api/PaymentGatewayTimeoutGracefulHandlingTest.php",
+    "class": "PaymentGatewayTimeoutGracefulHandlingTest",
+    "asserts": "When payment-information submission fails on the simulated/unavailable gateway method, the REST endpoint returns a structured JSON error (no PHP stack trace/exception class strings) and the customer's cart remains active with its item count unchanged, meaning no duplicate order/charge was created and the cart is intact for a retry."
+  },
+  {
+    "id": "GEN-0330",
+    "rec_id": "REC-0330",
+    "intent_id": "TI-0330",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "No production log evidence exists for this Salesforce case-creation flow and the actual portal-side artifact of the account closure form submission is the persisted venture7_account_closure_request row (which carries case_sfid plus every field the user entered), so the cheapest level that can ground the reconciled behavior is a db-level assertion against that Venture7_AccountService schema rather than a fabricated Salesforce/UI mock.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "db/AccountClosureCaseCreationTest.php",
+    "class": "AccountClosureCaseCreationTest",
+    "asserts": "Asserts that the venture7_account_closure_request table exposes the columns needed to capture the closure form (contact/tank/pickup/case reference fields) and that a submitted closure request row persists the exact form values entered by the user alongside a populated case_sfid reference to the Salesforce case."
+  },
+  {
+    "id": "GEN-0331",
+    "rec_id": "REC-0331",
+    "intent_id": "TI-0331",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "db",
+    "framework": "phpunit-pdo",
+    "router_rationale": "No matching log observation and no storefront controller/API source was resolved for this flow, but Venture7\\AccountService\\etc\\db_schema.xml exposes the venture7_location_request table (location_name, case_sfid, status) that persists the delivery-address-change request and its resulting Salesforce case id, making the persisted row the most concrete, source-grounded proxy for 'form transmitted -> Salesforce case created -> confirmation'.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml"
+    ],
+    "file": "db/DeliveryAddressChangeRequestSalesforceCaseTest.php",
+    "class": "DeliveryAddressChangeRequestSalesforceCaseTest",
+    "asserts": "Asserts the venture7_location_request table declares the location_name/case_sfid/status/company_id columns and that at least one persisted delivery-address-change request row has a non-empty case_sfid, evidencing a Salesforce case was created and linked back to the submitted form data."
+  },
+  {
+    "id": "GEN-0332",
+    "rec_id": "REC-0332",
+    "intent_id": "TI-0332",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation exists for this flow and no Salesforce case-creation controller/table was resolvable in source, so the only externally-observable assertion available is the rendered storefront confirmation after submitting the Delivery Days update form through the Account Services portal (v7accountservice module, 'deliveryday_request' config group) — a full-page browser flow best captured with MFTF.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml",
+      "app/code/Venture7/AccountService/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontAccountServicesDeliveryDaysUpdateSalesforceCaseTest.xml",
+    "class": "StorefrontAccountServicesDeliveryDaysUpdateSalesforceCaseTest",
+    "asserts": "After submitting the Delivery Days update form with specific values through the Account Services portal, the storefront confirms submission with a success message that reflects the submitted details and references the 'Delivery days update request from Account services' portal flow (the flow that creates the 'Delivery Day Change Request -' Salesforce case owned by 'Beverage Select')."
+  },
+  {
+    "id": "GEN-0333",
+    "rec_id": "REC-0333",
+    "intent_id": "TI-0333",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation exists for this behavior and the assertion (data preserved across a 4-step storefront wizard plus a resulting Salesforce case) is only observable in the rendered multi-step Account Services UI flow, so it is realized as an MFTF browser test rather than a unit/db/api check.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/db_schema.xml",
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml"
+    ],
+    "file": "ui/AccountServicesNewLocationWizardAllStepsSalesforceCaseTest.xml",
+    "class": "AccountServicesNewLocationWizardAllStepsSalesforceCaseTest",
+    "asserts": "After completing and submitting all 4 steps of the New Location wizard in Account Services with distinct field values per step, the confirmation view shows a success message referencing the submitted location/site name and a Salesforce case confirmation (case created for 'New location from account service'), demonstrating no data loss across steps."
+  },
+  {
+    "id": "GEN-0334",
+    "rec_id": "REC-0334",
+    "intent_id": "TI-0334",
+    "feature_area": "account-services",
+    "decision": "no_observation",
+    "level": "ui",
+    "framework": "mftf",
+    "router_rationale": "No production observation or resolvable controller/schema exists for the Account Services 'Contact Us' form or its Salesforce case-creation downstream, so this must be validated as an end-to-end storefront flow (per suggested_test_levels ui/functional) asserting the observable UI confirmation rather than fabricated Salesforce internals.",
+    "grounded_in": [
+      "app/code/Venture7/AccountService/etc/adminhtml/system.xml",
+      "app/code/Venture7/AccountService/etc/db_schema.xml"
+    ],
+    "file": "ui/StorefrontAccountServicesContactUsSubmissionTest.xml",
+    "class": "StorefrontAccountServicesContactUsSubmissionTest",
+    "asserts": "After a logged-in portal customer submits the Account Services Contact Us form for their Location (Beverage Select), the storefront displays a success confirmation that reflects the submitted subject/message/location values with no data loss."
+  }
+]

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0170
+  intent_id: TI-0170
+  decision: behavior_regressed
+  Cited observations: OBS-4134
+
+  OBS-4134: CRITICAL fatal error "Call to undefined method
+  Venture7\Stripe\Helper\Generic::saveQuote()" thrown from
+  app/code/Venture7/Stripe/Controller/Payment/Index.php:79 inside success(),
+  which is reached only after the Stripe-hosted payment iFrame collects card
+  details and the customer places the order. This test drives a real browser
+  through login -> add to cart -> checkout payment step -> select Stripe ->
+  assert the Stripe iFrame renders its card fields -> submit a Stripe test
+  card -> place order, then asserts the flow actually reaches
+  checkout/onepage/success (the literal redirect target at the end of
+  success()) instead of failing on the cited fatal error.
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CheckoutStripePaymentFormRendersAndCompletesTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Stripe Payment Step"/>
+            <title value="Stripe payment form renders on checkout payment step and order reaches success without Venture7 Stripe saveQuote fatal error"/>
+            <description value="REC-0170/TI-0170 (behavior_regressed). OBS-4134: CRITICAL fatal error 'Call to undefined method Venture7\Stripe\Helper\Generic::saveQuote()' thrown from Venture7/Stripe/Controller/Payment/Index.php:79 inside success(). This test asserts the Stripe payment iFrame renders card/expiry/CVC fields on the checkout payment step, and that submitting a test card actually reaches checkout/onepage/success (the redirect target coded at the end of success()) instead of erroring out."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="REC-0170"/>
+            <group value="checkout"/>
+            <group value="stripe"/>
+            <group value="regression"/>
+        </annotations>
+        <before>
+            <amOnPage url="customer/account/login" stepKey="goToLoginPage"/>
+            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginButton"/>
+            <waitForPageLoad stepKey="waitForCustomerLogin"/>
+            <dontSeeElement selector=".message-error" stepKey="assertNoLoginError"/>
+
+            <amOnPage url="catalogsearch/result/?q=gas" stepKey="searchForProduct"/>
+            <waitForPageLoad stepKey="waitForSearchResults"/>
+            <waitForElementVisible selector=".products.list.items.product-items li.product-item:nth-of-type(1)" time="30" stepKey="waitForFirstProduct"/>
+            <click selector=".products.list.items.product-items li.product-item:nth-of-type(1) button.tocart" stepKey="clickAddToCart"/>
+            <waitForElementVisible selector=".message-success" time="30" stepKey="waitForAddToCartSuccess"/>
+        </before>
+        <after>
+            <amOnPage url="customer/account/logout" stepKey="logoutCustomer"/>
+            <waitForPageLoad stepKey="waitForLogout"/>
+        </after>
+
+        <amOnPage url="checkout" stepKey="goToCheckout"/>
+        <waitForPageLoad stepKey="waitForCheckoutPageLoad"/>
+        <dontSeeElement selector=".message-error" stepKey="assertNoCheckoutPageError"/>
+
+        <waitForElementVisible selector="#checkout-payment-method-load, .checkout-payment-method" time="30" stepKey="waitForPaymentMethodsSection"/>
+        <waitForElementVisible selector="#stripe_payments" time="30" stepKey="waitForStripeRadio"/>
+        <click selector="#stripe_payments" stepKey="selectStripePaymentMethod"/>
+
+        <!-- Stripe's Payment Element (StripeIntegration\Payments\Model\PaymentElement, injected into Venture7\Stripe\Controller\Payment\Index) renders inside a Stripe-hosted iFrame with the publicly documented accessible title "Secure payment input frame". -->
+        <waitForElementVisible selector="iframe[title='Secure payment input frame']" time="30" stepKey="waitForStripeIframe"/>
+        <seeElement selector="iframe[title='Secure payment input frame']" stepKey="assertStripeIframePresent"/>
+
+        <switchToIFrame selector="iframe[title='Secure payment input frame']" stepKey="switchIntoStripeIframe"/>
+        <waitForElementVisible selector="input[aria-label='Card number']" time="30" stepKey="waitForCardNumberField"/>
+        <seeElement selector="input[aria-label='Card number']" stepKey="assertCardNumberFieldPresent"/>
+        <seeElement selector="input[aria-label='Expiration']" stepKey="assertExpiryFieldPresent"/>
+        <seeElement selector="input[aria-label='CVC']" stepKey="assertCvcFieldPresent"/>
+
+        <fillField selector="input[aria-label='Card number']" userInput="4242424242424242" stepKey="fillCardNumber"/>
+        <fillField selector="input[aria-label='Expiration']" userInput="1230" stepKey="fillCardExpiry"/>
+        <fillField selector="input[aria-label='CVC']" userInput="123" stepKey="fillCardCvc"/>
+        <switchToIFrame stepKey="switchBackToMainContext"/>
+
+        <waitForElementVisible selector="button.action.primary.checkout" time="30" stepKey="waitForPlaceOrderButton"/>
+        <click selector="button.action.primary.checkout" stepKey="clickPlaceOrder"/>
+        <waitForPageLoad time="60" stepKey="waitForOrderPlacement"/>
+
+        <!-- success() in Venture7\Stripe\Controller\Payment\Index.php currently throws a fatal error calling Helper\Generic::saveQuote() before reaching "return $this->redirect('checkout/onepage/success')". This assertion is what actually fails against the buggy system and passes once the bug is fixed. -->
+        <seeInCurrentUrl url="checkout/onepage/success" stepKey="assertRedirectedToSuccessPage"/>
+        <see selector="{{CheckoutSuccessMainSection.successTitle}}" userInput="Thank you for your order" stepKey="assertThankYouMessageVisible"/>
+        <dontSee userInput="Call to undefined method Venture7\Stripe\Helper\Generic::saveQuote()" stepKey="assertNoCitedFatalErrorText"/>
+        <dontSeeElement selector=".message-error" stepKey="assertNoErrorMessageOnSuccessPage"/>
+    </test>
+</tests>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CreateAchInvoiceAppearsInInvoiceListTest">
+        <annotations>
+            <features value="Invoices & Payments"/>
+            <stories value="Create ACH invoice"/>
+            <title value="REC-0062: ACH invoice is created and appears in invoice list with correct payment method, amount, status, and order reference"/>
+            <description value="rec_id=REC-0062 intent_id=TI-0062 decision=no_observation obs=none. Verifies that creating an invoice with the ACH payment method in the storefront Invoices & Payments portal section results in a visible invoice row with correct payment method, amount, status, and order/account details."/>
+            <severity value="CRITICAL"/>
+            <group value="account-services"/>
+            <group value="invoices-and-payments"/>
+        </annotations>
+        <before>
+            <actionGroup ref="LoginToStorefrontActionGroup" stepKey="loginAsPrimaryUser">
+                <argument name="Customer" value="_defaultCustomer"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer"/>
+        </after>
+
+        <amOnPage url="{{StorefrontCustomerAccountPage.url}}" stepKey="amOnAccountDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboard"/>
+
+        <click selector="{{StorefrontCustomerSidebarTabs.invoicesAndPaymentsTab}}" stepKey="clickInvoicesAndPaymentsTab"/>
+        <waitForPageLoad stepKey="waitForInvoicesSection"/>
+        <see selector="{{StorefrontInvoicesPaymentsSection.pageTitle}}" userInput="Invoices &amp; Payments" stepKey="seeInvoicesPageTitle"/>
+
+        <click selector="{{StorefrontInvoicesPaymentsSection.createInvoiceButton}}" stepKey="clickCreateInvoice"/>
+        <waitForPageLoad stepKey="waitForCreateInvoiceForm"/>
+
+        <selectOption selector="{{StorefrontCreateInvoiceFormSection.orderSelect}}" userInput="$$approvedOrder.increment_id$$" stepKey="selectOpenOrder"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.amountField}}" userInput="250.00" stepKey="fillInvoiceAmount"/>
+        <selectOption selector="{{StorefrontCreateInvoiceFormSection.paymentMethodSelect}}" userInput="ACH" stepKey="selectAchPaymentMethod"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.routingNumberField}}" userInput="021000021" stepKey="fillRoutingNumber"/>
+        <fillField selector="{{StorefrontCreateInvoiceFormSection.accountNumberField}}" userInput="1234567890" stepKey="fillAccountNumber"/>
+
+        <click selector="{{StorefrontCreateInvoiceFormSection.submitButton}}" stepKey="submitInvoiceForm"/>
+        <waitForPageLoad stepKey="waitForSubmitConfirmation"/>
+
+        <see selector="{{StorefrontInvoicesPaymentsSection.successMessage}}" userInput="Invoice has been created" stepKey="seeSuccessMessage"/>
+
+        <amOnPage url="{{StorefrontInvoicesPaymentsPage.url}}" stepKey="returnToInvoiceList"/>
+        <waitForPageLoad stepKey="waitForInvoiceListReload"/>
+
+        <seeElement selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('$$approvedOrder.increment_id$$', '250.00')}}" stepKey="seeNewInvoiceRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('$$approvedOrder.increment_id$$', '250.00')}}" userInput="ACH" stepKey="seeAchPaymentMethodInRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('$$approvedOrder.increment_id$$', '250.00')}}" userInput="250.00" stepKey="seeInvoiceAmountInRow"/>
+        <see selector="{{StorefrontInvoiceListSection.rowByOrderAndAmount('$$approvedOrder.increment_id$$', '250.00')}}" userInput="$$approvedOrder.increment_id$$" stepKey="seeOrderReferenceInRow"/>
+
+        <assertTrue stepKey="assertInvoiceStatusIsPendingOrOpen">
+            <actionGroup ref="AssertElementContainsAnyOfTextActionGroup" stepKey="assertStatusText">
+                <argument name="selector" value="{{StorefrontInvoiceListSection.rowStatusByOrder('$$approvedOrder.increment_id$$')}}"/>
+                <argument name="expectedValues" value="Pending,Open"/>
+            </actionGroup>
+        </assertTrue>
+    </test>
+</tests>

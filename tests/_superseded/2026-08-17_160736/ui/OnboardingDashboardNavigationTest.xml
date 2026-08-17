@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="OnboardingDashboardNavigationTest">
+        <annotations>
+            <features value="Onboarding"/>
+            <stories value="Dashboard Navigation"/>
+            <title value="All navigation links, tabs, and menu items on the Onboarding Dashboard route correctly"/>
+            <description value="REC-0018/TI-0018: Verifies that every navigation link, tab, and menu item rendered on the Onboarding module Dashboard is accessible and routes the approved user to the correct target page without errors, broken links, or blank screens. decision=no_observation, no cited OBS ids apply to this navigation flow."/>
+            <severity value="MAJOR"/>
+            <group value="onboarding"/>
+            <group value="navigation"/>
+        </annotations>
+        <before>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login" stepKey="goToLogin"/>
+            <waitForPageLoad stepKey="waitForLoginPage"/>
+            <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
+            <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
+            <click selector="#send2" stepKey="clickLoginSubmit"/>
+            <waitForPageLoad stepKey="waitForLoginComplete"/>
+            <dontSee userInput="The account sign-in was incorrect" stepKey="assertLoginSucceeded"/>
+        </before>
+
+        <!-- Land on the Onboarding module Dashboard -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="goToOnboardingDashboard"/>
+        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <dontSee userInput="404" stepKey="dashboardNotFound404"/>
+        <dontSee userInput="We can&#039;t find what you&#039;re looking for" stepKey="dashboardNotFoundText"/>
+        <dontSee userInput="exception" stepKey="dashboardNoException"/>
+        <dontSee userInput="Fatal error" stepKey="dashboardNoFatalError"/>
+        <seeElement selector="body" stepKey="seeDashboardBodyRendered"/>
+        <seeElement selector=".onboarding-dashboard-nav" stepKey="seeDashboardNavContainer"/>
+
+        <!-- Tab 1: Dashboard (self) -->
+        <click selector=".onboarding-dashboard-nav a:contains('Dashboard')" stepKey="clickDashboardTab"/>
+        <waitForPageLoad stepKey="waitAfterDashboardTab"/>
+        <dontSee userInput="404" stepKey="dashboardTabNotFound"/>
+        <dontSee userInput="exception" stepKey="dashboardTabNoException"/>
+        <seeElement selector="body" stepKey="seeDashboardTabRendered"/>
+
+        <!-- Tab 2: Company Profile -->
+        <click selector=".onboarding-dashboard-nav a:contains('Company Profile')" stepKey="clickCompanyProfileTab"/>
+        <waitForPageLoad stepKey="waitAfterCompanyProfileTab"/>
+        <dontSee userInput="404" stepKey="companyProfileNotFound"/>
+        <dontSee userInput="exception" stepKey="companyProfileNoException"/>
+        <seeElement selector="body" stepKey="seeCompanyProfileRendered"/>
+
+        <!-- Tab 3: Users -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForUsers"/>
+        <waitForPageLoad stepKey="waitReturnForUsers"/>
+        <click selector=".onboarding-dashboard-nav a:contains('Users')" stepKey="clickUsersTab"/>
+        <waitForPageLoad stepKey="waitAfterUsersTab"/>
+        <dontSee userInput="404" stepKey="usersTabNotFound"/>
+        <dontSee userInput="exception" stepKey="usersTabNoException"/>
+        <seeElement selector="body" stepKey="seeUsersTabRendered"/>
+
+        <!-- Tab 4: Documents -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForDocuments"/>
+        <waitForPageLoad stepKey="waitReturnForDocuments"/>
+        <click selector=".onboarding-dashboard-nav a:contains('Documents')" stepKey="clickDocumentsTab"/>
+        <waitForPageLoad stepKey="waitAfterDocumentsTab"/>
+        <dontSee userInput="404" stepKey="documentsTabNotFound"/>
+        <dontSee userInput="exception" stepKey="documentsTabNoException"/>
+        <seeElement selector="body" stepKey="seeDocumentsTabRendered"/>
+
+        <!-- Tab 5: Settings -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}onboarding/dashboard" stepKey="returnToDashboardForSettings"/>
+        <waitForPageLoad stepKey="waitReturnForSettings"/>
+        <click selector=".onboarding-dashboard-nav a:contains('Settings')" stepKey="clickSettingsTab"/>
+        <waitForPageLoad stepKey="waitAfterSettingsTab"/>
+        <dontSee userInput="404" stepKey="settingsTabNotFound"/>
+        <dontSee userInput="exception" stepKey="settingsTabNoException"/>
+        <seeElement selector="body" stepKey="seeSettingsTabRendered"/>
+    </test>
+</tests>

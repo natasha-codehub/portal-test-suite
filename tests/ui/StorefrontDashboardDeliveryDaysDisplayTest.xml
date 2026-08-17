@@ -1,43 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0115 | intent_id: TI-0115 | decision: no_observation
+  Cited observations: none matched (OBS-0010, OBS-0004, OBS-0037, OBS-0682 all concern location entity/address management or routine INFO location dumps, not Delivery Days rendering)
+
+  .env contract required for this test (document before running):
+    TEST_PRIMARY_USER_EMAIL / TEST_PRIMARY_USER_PASSWORD
+      -> location-level user under an Approved company whose location HAS delivery days configured
+         in Salesforce CSJ / BP Admin Location Report.
+    TEST_PRIMARY_USER_EXPECTED_DELIVERY_DAYS
+      -> the exact string curated from the BP Location Report for that location (e.g. "Mon, Wed, Fri").
+    TEST_SECONDARY_USER_EMAIL / TEST_SECONDARY_USER_PASSWORD
+      -> location-level user under an Approved company whose location has NO delivery days configured
+         in Salesforce CSJ / BP Admin Location Report (expected Dashboard value is blank).
+-->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="StorefrontDashboardDeliveryDaysDisplayTest">
         <annotations>
             <stories value="Location Dashboard Delivery Days"/>
-            <title value="Dashboard Delivery Days section matches BP Location Report configuration"/>
-            <description value="REC-0115 / TI-0115 (decision=no_observation): Verifies that for a location-level user under an Approved company, the storefront Dashboard Delivery Days section renders a valid, correctly-formatted value (day abbreviations such as 'Mon, Wed, Fri' when configured, or blank when no delivery days are configured), consistent with the BP Admin Location Report / Salesforce CSJ source of truth. No production log OBS ids matched this behavior."/>
+            <title value="Dashboard Delivery Days section matches BP Location Report / Salesforce CSJ source of truth for both configured and unconfigured locations"/>
+            <description value="REC-0115 / TI-0115 (decision=no_observation, no OBS matched): For a location-level user under an Approved company whose location has delivery days configured in Salesforce CSJ / BP Admin, the Dashboard Delivery Days value must equal exactly the curated BP Location Report value (env TEST_PRIMARY_USER_EXPECTED_DELIVERY_DAYS, e.g. 'Mon, Wed, Fri'). For a second location-level user whose location has NO delivery days configured, the same Dashboard field must be exactly blank. No provided source (Venture7 LocationAccount/LocationMessage db_schema.xml, Order/Index controller) declares a Delivery Days block or selector, so the locator is a text-anchored XPath off the visible 'Delivery Days' label rather than a fabricated CSS class, pending live-DOM confirmation by QA."/>
             <severity value="MAJOR"/>
             <group value="location"/>
             <group value="dashboard"/>
             <group value="sanity"/>
         </annotations>
         <before>
-            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAnyExistingSession"/>
-            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+            <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAnyExistingSessionBefore"/>
+            <waitForPageLoad stepKey="waitForLogoutLoadBefore"/>
         </before>
 
-        <!-- Log in as the location-level user tied to an Approved company (credentials sourced from env, not fixtures) -->
-        <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPage"/>
-        <waitForPageLoad stepKey="waitForLoginPageLoad"/>
-        <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmail"/>
-        <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPassword"/>
-        <click selector="{{StorefrontCustomerLoginFormSection.loginButton}}" stepKey="clickLoginButton"/>
-        <waitForPageLoad stepKey="waitForDashboardRedirect"/>
+        <!-- ============ Scenario 1: location WITH delivery days configured ============ -->
+        <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPageScenario1"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoadScenario1"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillLoginEmailScenario1"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillLoginPasswordScenario1"/>
+        <click selector="{{StorefrontCustomerLoginFormSection.loginButton}}" stepKey="clickLoginButtonScenario1"/>
+        <waitForPageLoad stepKey="waitForDashboardRedirectScenario1"/>
 
-        <!-- Navigate explicitly to the storefront customer Dashboard -->
-        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardPage"/>
-        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardPageScenario1"/>
+        <waitForPageLoad stepKey="waitForDashboardLoadScenario1"/>
 
-        <!-- The Delivery Days section must be rendered on the location dashboard -->
-        <waitForElementVisible selector="//*[contains(@class,'delivery-days') or contains(.,'Delivery Days')]" stepKey="waitForDeliveryDaysSection" time="30"/>
-        <see selector="//*[contains(@class,'delivery-days') or contains(.,'Delivery Days')]" userInput="Delivery Days" stepKey="seeDeliveryDaysLabel"/>
+        <!-- Text-anchored locator on the visible 'Delivery Days' label; no CSS class/Section is grounded in the provided source -->
+        <waitForElementVisible selector="//*[normalize-space(text())='Delivery Days']" stepKey="waitForDeliveryDaysLabelScenario1" time="30"/>
+        <grabTextFrom selector="//*[normalize-space(text())='Delivery Days']/following::*[1]" stepKey="grabDeliveryDaysValueScenario1"/>
+        <assertEquals stepKey="assertDeliveryDaysExactMatchScenario1">
+            <expectedResult type="string">{{_ENV.TEST_PRIMARY_USER_EXPECTED_DELIVERY_DAYS}}</expectedResult>
+            <actualResult type="variable">grabDeliveryDaysValueScenario1</actualResult>
+        </assertEquals>
 
-        <!-- Grab the value area next to the label and assert it matches either a valid weekday-abbreviation list or is blank -->
-        <grabTextFrom selector="//*[contains(@class,'delivery-days')]//*[contains(@class,'value') or contains(@class,'delivery-days-value')]" stepKey="grabDeliveryDaysValue"/>
-        <assertRegExp stepKey="assertDeliveryDaysMatchesExpectedFormat">
-            <expectedResult type="string">/^\s*$|^((Mon|Tue|Wed|Thu|Fri|Sat|Sun)(,\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun))*)\s*$/</expectedResult>
-            <actualResult type="variable">grabDeliveryDaysValue</actualResult>
-        </assertRegExp>
+        <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAfterScenario1"/>
+        <waitForPageLoad stepKey="waitForLogoutLoadAfterScenario1"/>
+
+        <!-- ============ Scenario 2: location with NO delivery days configured ============ -->
+        <amOnPage url="{{StorefrontCustomerLoginPage.url}}" stepKey="amOnLoginPageScenario2"/>
+        <waitForPageLoad stepKey="waitForLoginPageLoadScenario2"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.emailField}}" userInput="{{_ENV.TEST_SECONDARY_USER_EMAIL}}" stepKey="fillLoginEmailScenario2"/>
+        <fillField selector="{{StorefrontCustomerLoginFormSection.passwordField}}" userInput="{{_ENV.TEST_SECONDARY_USER_PASSWORD}}" stepKey="fillLoginPasswordScenario2"/>
+        <click selector="{{StorefrontCustomerLoginFormSection.loginButton}}" stepKey="clickLoginButtonScenario2"/>
+        <waitForPageLoad stepKey="waitForDashboardRedirectScenario2"/>
+
+        <amOnPage url="{{StorefrontCustomerDashboardPage.url}}" stepKey="amOnDashboardPageScenario2"/>
+        <waitForPageLoad stepKey="waitForDashboardLoadScenario2"/>
+
+        <waitForElementVisible selector="//*[normalize-space(text())='Delivery Days']" stepKey="waitForDeliveryDaysLabelScenario2" time="30"/>
+        <grabTextFrom selector="//*[normalize-space(text())='Delivery Days']/following::*[1]" stepKey="grabDeliveryDaysValueScenario2"/>
+        <assertEquals stepKey="assertDeliveryDaysBlankScenario2">
+            <expectedResult type="string"></expectedResult>
+            <actualResult type="variable">grabDeliveryDaysValueScenario2</actualResult>
+        </assertEquals>
 
         <after>
             <amOnPage url="{{StorefrontCustomerLogoutPage.url}}" stepKey="logoutAfterTest"/>

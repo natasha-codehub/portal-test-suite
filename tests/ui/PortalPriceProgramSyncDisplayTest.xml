@@ -1,49 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  rec_id: REC-0031 | intent_id: TI-0031 | decision: no_observation
+  Cited observations: none (no CRITICAL/ERROR log cluster touches Price Programs, CSJ records, or portal pricing sync in the observation window).
+  Grounding note: no Salesforce CSJ / Price Program object, and no portal price-tier source, was resolvable from the provided
+  Venture7_Salesforce / Venture7_ContactPortalSalesforce source (system.xml only exposes the SF connection credentials/URLs and a
+  BP->SF contact sync log table). Salesforce Lightning selectors below are therefore standard/documented conventions, not verified
+  against real markup, and this test asserts the reconciled behavior's observable outcome: PP switch on a CSJ -> different portal price.
+-->
 <tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
     <test name="PortalPriceProgramSyncDisplayTest">
         <annotations>
             <features value="Salesforce Account Sync"/>
             <stories value="CSJ Price Program to Portal Pricing Sync"/>
-            <title value="Portal displays account-specific pricing matching the Salesforce CSJ Price Program"/>
-            <description value="Verifies that a portal account created/updated from a Salesforce CSJ with a given Price Program shows a valid, well-formed tiered price on the storefront, confirming the SF-to-portal pricing sync described in REC-0031/TI-0031 is functioning (no direct log observation exists for this flow)."/>
+            <title value="Switching a CSJ's Price Program in Salesforce produces correspondingly different pricing on the EspriGas portal"/>
+            <description value="REC-0031/TI-0031: Creates/updates a CSJ in Salesforce with Price Program A, verifies the linked EspriGas portal account shows the exact price configured for PP-A, then switches the same CSJ to Price Program B and verifies the portal price changes to the exact PP-B value and differs from the PP-A value. No production log observation exists for this flow (decision=no_observation); this test asserts the spec's reconciled expected behavior directly."/>
             <severity value="CRITICAL"/>
             <group value="salesforce"/>
             <group value="pricing"/>
         </annotations>
 
         <before>
-            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToLoginPage"/>
-            <waitForPageLoad stepKey="waitForLoginPageLoad"/>
+            <!-- Sign into Salesforce Lightning to manage the CSJ record -->
+            <amOnUrl url="{{_ENV.SALESFORCE_BASE_URL}}" stepKey="goToSalesforceLogin"/>
+            <waitForPageLoad stepKey="waitForSfLoginLoad"/>
+            <fillField selector="input#username" userInput="{{_ENV.SALESFORCE_USERNAME}}" stepKey="fillSfUsername"/>
+            <fillField selector="input#password" userInput="{{_ENV.SALESFORCE_PASSWORD}}" stepKey="fillSfPassword"/>
+            <click selector="input#Login" stepKey="clickSfLogin"/>
+            <waitForPageLoad stepKey="waitForSfHomeLoad"/>
         </before>
 
-        <!-- Sign in as the portal account associated with the CSJ / Price Program under test -->
-        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillEmail"/>
-        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPassword"/>
-        <click selector="#send2" stepKey="clickSignIn"/>
-        <waitForPageLoad stepKey="waitForDashboardLoad"/>
+        <!-- Step 1: Open the CSJ record and set Price Program to PP-A -->
+        <amOnUrl url="{{_ENV.SALESFORCE_BASE_URL}}lightning/r/CSJ__c/{{_ENV.SALESFORCE_CSJ_RECORD_ID}}/view" stepKey="goToCsjRecordForPpA"/>
+        <waitForPageLoad stepKey="waitForCsjRecordLoadA"/>
+        <click selector="button[name='Edit']" stepKey="clickEditCsjForPpA"/>
+        <waitForPageLoad stepKey="waitForCsjEditModalA"/>
+        <click selector="[data-target-selection-name='sfdc:RecordField.CSJ__c.Price_Program__c']" stepKey="clickPricingProgramFieldA"/>
+        <click selector="lightning-base-combobox-item[data-value='{{_ENV.TEST_PRICE_PROGRAM_A}}']" stepKey="selectPricingProgramA"/>
+        <click selector="button[name='SaveEdit']" stepKey="saveCsjPpA"/>
+        <waitForPageLoad stepKey="waitForCsjSavedA"/>
+        <see selector=".slds-form-element__static[data-target-selection-name='sfdc:RecordField.CSJ__c.Price_Program__c']" userInput="{{_ENV.TEST_PRICE_PROGRAM_A}}" stepKey="seeCsjShowsPpA"/>
 
-        <!-- Confirm the correct account is logged in (precondition: account linked to CSJ is reviewable) -->
-        <seeElement selector=".page-title" stepKey="seeAccountPageTitle"/>
-        <see selector=".page-title" userInput="My Account" stepKey="seeMyAccountHeading"/>
+        <!-- Step 2: Verify the linked portal account shows the price configured for PP-A -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToPortalLoginForPpA"/>
+        <waitForPageLoad stepKey="waitForPortalLoginLoadA"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillPortalEmailA"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPortalPasswordA"/>
+        <click selector="#send2" stepKey="clickPortalSignInA"/>
+        <waitForPageLoad stepKey="waitForPortalDashboardA"/>
 
-        <!-- Navigate to a storefront product listing so the account's Price-Program-driven price renders -->
-        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalogsearch/result/?q=cylinder" stepKey="goToSearchResults"/>
-        <waitForPageLoad stepKey="waitForSearchResultsLoad"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/view/sku/{{_ENV.TEST_PRODUCT_SKU}}" stepKey="goToProductPageForPpA"/>
+        <waitForPageLoad stepKey="waitForProductPageLoadA"/>
+        <dontSeeElement selector=".price-box .price-error" stepKey="dontSeePriceErrorA"/>
+        <grabTextFrom selector=".price-box .price" stepKey="grabPortalPriceForPpA"/>
+        <assertEquals stepKey="assertPortalPriceMatchesPpA">
+            <actualResult type="variable">grabPortalPriceForPpA</actualResult>
+            <expectedResult type="string">{{_ENV.EXPECTED_PRICE_FOR_PP_A}}</expectedResult>
+        </assertEquals>
 
-        <seeElement selector=".products-grid .product-item:nth-of-type(1) .price-box .price" stepKey="seePriceElementRendered"/>
-        <dontSeeElement selector=".products-grid .product-item:nth-of-type(1) .price-box .price-error" stepKey="dontSeePriceError"/>
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutPortalAfterPpA"/>
+        <waitForPageLoad stepKey="waitForPortalLogoutA"/>
 
-        <grabTextFrom selector=".products-grid .product-item:nth-of-type(1) .price-box .price" stepKey="grabRenderedPrice"/>
+        <!-- Step 3: Switch the same CSJ's Price Program to PP-B -->
+        <amOnUrl url="{{_ENV.SALESFORCE_BASE_URL}}lightning/r/CSJ__c/{{_ENV.SALESFORCE_CSJ_RECORD_ID}}/view" stepKey="goToCsjRecordForPpB"/>
+        <waitForPageLoad stepKey="waitForCsjRecordLoadB"/>
+        <click selector="button[name='Edit']" stepKey="clickEditCsjForPpB"/>
+        <waitForPageLoad stepKey="waitForCsjEditModalB"/>
+        <click selector="[data-target-selection-name='sfdc:RecordField.CSJ__c.Price_Program__c']" stepKey="clickPricingProgramFieldB"/>
+        <click selector="lightning-base-combobox-item[data-value='{{_ENV.TEST_PRICE_PROGRAM_B}}']" stepKey="selectPricingProgramB"/>
+        <click selector="button[name='SaveEdit']" stepKey="saveCsjPpB"/>
+        <waitForPageLoad stepKey="waitForCsjSavedB"/>
+        <see selector=".slds-form-element__static[data-target-selection-name='sfdc:RecordField.CSJ__c.Price_Program__c']" userInput="{{_ENV.TEST_PRICE_PROGRAM_B}}" stepKey="seeCsjShowsPpB"/>
 
-        <!-- Assert the synced Price Program pricing rendered on the portal is a well-formed currency value (shape, not a volatile exact amount) -->
-        <assertRegExp stepKey="assertPriceFormatMatchesCurrency">
-            <actualResult type="variable">grabRenderedPrice</actualResult>
-            <expectedResult type="string">/^[^\d]*[\d][\d,]*\.\d{2}$/</expectedResult>
-        </assertRegExp>
+        <!-- Step 4: Verify the portal price for the SAME account/product now reflects PP-B, and differs from PP-A -->
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/login/" stepKey="goToPortalLoginForPpB"/>
+        <waitForPageLoad stepKey="waitForPortalLoginLoadB"/>
+        <fillField selector="#email" userInput="{{_ENV.TEST_PRIMARY_USER_EMAIL}}" stepKey="fillPortalEmailB"/>
+        <fillField selector="#pass" userInput="{{_ENV.TEST_PRIMARY_USER_PASSWORD}}" stepKey="fillPortalPasswordB"/>
+        <click selector="#send2" stepKey="clickPortalSignInB"/>
+        <waitForPageLoad stepKey="waitForPortalDashboardB"/>
+
+        <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}catalog/product/view/sku/{{_ENV.TEST_PRODUCT_SKU}}" stepKey="goToProductPageForPpB"/>
+        <waitForPageLoad stepKey="waitForProductPageLoadB"/>
+        <dontSeeElement selector=".price-box .price-error" stepKey="dontSeePriceErrorB"/>
+        <grabTextFrom selector=".price-box .price" stepKey="grabPortalPriceForPpB"/>
+        <assertEquals stepKey="assertPortalPriceMatchesPpB">
+            <actualResult type="variable">grabPortalPriceForPpB</actualResult>
+            <expectedResult type="string">{{_ENV.EXPECTED_PRICE_FOR_PP_B}}</expectedResult>
+        </assertEquals>
+
+        <assertNotEquals stepKey="assertPpASwitchToPpBChangedPortalPrice">
+            <actualResult type="variable">grabPortalPriceForPpA</actualResult>
+            <expectedResult type="variable">grabPortalPriceForPpB</expectedResult>
+        </assertNotEquals>
 
         <after>
-            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutAfterTest"/>
-            <waitForPageLoad stepKey="waitForLogoutLoad"/>
+            <amOnPage url="{{_ENV.MAGENTO_BASE_URL}}customer/account/logout/" stepKey="logoutPortalFinal"/>
+            <waitForPageLoad stepKey="waitForPortalLogoutFinal"/>
         </after>
     </test>
 </tests>
