@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0188",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "The saved-cards page (Venture7/Stripe payment_methods.phtml and its Card.php helper) \u2014 the exact page this intent exercises for viewing/removing tokenized cards \u2014 throws recurring warnings: 'Undefined array key exp_month' (28 occurrences, CRITICAL) and 'Attempt to read property last4 on null' in Card.php:494 (14 occurrences, spanning June-Aug, still active). These indicate the saved-card rendering logic breaks when a card record is missing/null fields, directly contradicting the intent's requirement that 'the remaining saved cards (if any) continue to display correctly' with 'no error displayed' after a removal.",
+ "final_expected_behavior": "The selected saved card is successfully deleted from the user's account; the card no longer appears in the saved payment methods list on the portal; the corresponding Stripe token is detached/removed from the Stripe customer record; no error is displayed and the remaining saved cards (if any) continue to display correctly. REGRESSION TO CATCH: the payment_methods.phtml template and Card.php helper",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0014",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "OBS-0001 is tagged 'onboarding' and involves NoSuchEntityException on customer lookup by email (CustomerRegistry.php), but it describes a customer record not being found entirely, not the specific flow of a pending-activation account successfully placing an order and receiving a 'Pending Account Activation' order status. No observation captures order creation, order status assignment, or an activation-gate failure during checkout for a pending account, so there is no genuine signal confirming or contradicting this intent's expected behavior.",
+ "final_expected_behavior": "The order is accepted and created, but its status is set to 'Pending Account Activation', indicating it cannot be processed or fulfilled until the account is fully activated; the status label is visible in the order history/confirmation",
+ "extracted_at": "2026-08-17"
+}

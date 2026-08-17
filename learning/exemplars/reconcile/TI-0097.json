@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0097",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters reference the Coke Liberty affiliate flow, price profile assignment, BP admin record creation, onboarding step logging, Salesforce case creation with the specified SOP/Owner, or the LIBERTY delivery fee/product listing behavior this intent exercises. The closest candidates \u2014 OBS-0001 (generic NoSuchEntityException on customer email lookup, which is normal behavior when checking for an existing account before registration) and OBS-4137 (a BusinessAccount/CaseLookup 'region_code' warning under feature_area 'checkout', unrelated to onboarding case SOP/Owner logic) \u2014 are too generic/ambiguous to confidently tie to this specific affiliate onboarding flow. T",
+ "final_expected_behavior": "Customer successfully onboards via the Coke Liberty affiliate; sign-up form exposes only email and default password fields; price profiles SSMEM SM, SSMEM MED, SSMEM LG, SSMEM XLG, and LCCB CON are assigned appropriately; Medium price profile is highlighted for monthly membership and selecting monthly membership sets profile to SSMEM CON; selecting CO2 Pay-as-you-go sets profile to LCCB CON; BP ad",
+ "extracted_at": "2026-08-17"
+}

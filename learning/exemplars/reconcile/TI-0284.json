@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0284",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side page-load performance measurement (time-to-interactive for the 'Start My Next Order' CTA/workflow). None of the ~38 CRITICAL/ERROR clusters concern the Dashboard, Next Order scheduling, or page load timing\u2014they are almost all Stripe payment failures, checkout template/permission errors, address/location entity issues, and bot scanning noise unrelated to this flow. Log-derived error clusters cannot substantiate or refute a frontend performance/timing assertion, so there is no relevant signal.",
+ "final_expected_behavior": "Clicking 'Start My Next Order' completes loading within 3.5 seconds; the Next Order page or workflow is fully rendered and interactive within that performance threshold on Magento 2.4.6-p9",
+ "extracted_at": "2026-08-17"
+}

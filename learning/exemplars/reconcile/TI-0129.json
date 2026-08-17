@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0129",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is about Subuser-specific access control: a restricted left-nav menu, location-scoped access, and order-visibility rules for location- vs parent-level subusers, plus a checkout card that must not be saved as default. None of the ~38 CRITICAL/ERROR clusters touch subuser role/permission logic, navigation rendering, or default-card-save behavior \u2014 the checkout-area errors are generic Stripe card-decline scenarios (insufficient funds, declined, incorrect number) and unrelated template/session issues (exp_month, last4-on-null in the saved payment methods page) that apply to any customer, not specifically to the subuser role-based flow being tested. The location-module errors (OBS-000",
+ "final_expected_behavior": "Subuser's left navigation menu displays exactly four sections \u2014 Dashboard, My Order, My Business Info, and My Profile \u2014 with no additional admin-level items. Subuser access is restricted to assigned locations only. A payment card can be added during checkout but must not be saved as the default card. A location-level Subuser can view all orders belonging to their assigned location. A parent-level ",
+ "extracted_at": "2026-08-17"
+}

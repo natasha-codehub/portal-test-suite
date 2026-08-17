@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0300",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a performance/timing check for the Account Closure Request page redirect, specifically 'account-services' feature area. No candidate observation touches account closure, account services navigation, or redirect timing; the closest matches (location/CorporateAccount NoSuchEntityException, DeleteOrphanedLocation) concern address/location management, not account closure redirects, and none report latency or performance issues. No relevant log signal exists in the observation window for this specific flow.",
+ "final_expected_behavior": "The redirect to the Account Closure Request page completes within 1.9 seconds",
+ "extracted_at": "2026-08-17"
+}

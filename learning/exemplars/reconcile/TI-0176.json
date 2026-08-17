@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0176",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a fatal PHP error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown directly from Venture7/Stripe/Controller/Payment/Index.php \u2014 the controller that services the Stripe payment step/popup trigger during checkout \u2014 occurring 4 times in the first week of August. This means the flow that is supposed to open the Stripe popup cleanly can instead fail with a backend fatal error, contradicting the spec's expectation that the popup opens correctly with no errors. Other Stripe-related clusters (card declines, exp_month/last4 warnings on the saved-payment-methods page) are either expected business-logic outcomes or concern a different page (customer account pa",
+ "final_expected_behavior": "The Stripe payment popup opens correctly when the payment step is reached; it closes cleanly when dismissed (via close button or clicking outside); the modal renders responsively without layout breaks or overlapping elements across desktop, tablet, and mobile viewports; no JavaScript errors are thrown during any of these interactions. REGRESSION TO CATCH: the observed system throws a fatal 'Call t",
+ "extracted_at": "2026-08-17"
+}

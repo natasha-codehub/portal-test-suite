@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0164",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "dormant",
+  "detail": "defect presence established by reading source: DORMANT"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-0005"
+ ],
+ "reasoning": "The Venture7\\AutoInvoice module \u2014 which handles order/invoice synchronization between NAV and the Portal (the exact mechanism this intent's Portal_order_to_Nav cron and invoice-visibility flow relies on) \u2014 is throwing two distinct defects: OBS-0012 shows saveOrderImportLog failing 30 times with a date() TypeError (Argument #2 must be ?int, false given), and OBS-0005 shows a TypeError in invoice creation where Invoice\\Item::setOrderItem() receives a null order item instead of a valid Magento\\Sales\\Model\\Order\\Item. Both indicate the NAV order-import/invoice-generation pipeline is failing to correctly log or link order items during processing, which would break the 'invoice created in NAV beco",
+ "final_expected_behavior": "Order is created on the Portal with a generated order number; order details are pushed to NAV with matching order number and data; an invoice is created in NAV and becomes visible in the Portal under the customer account; payment is marked successful in both Portal and NAV; refund process is triggered when applicable; credit memo is generated and visible on the Portal; credit memo appears in NAV r",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0179",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.68,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a fatal PHP Error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown from Venture7/Stripe/Controller/Payment/Index.php \u2014 the exact Stripe payment controller responsible for finalizing/returning from a Stripe payment (the endpoint a 3DS redirect/authentication callback lands on before order placement). It fired 4 times on 2026-08-03, right in the window flagged by the intent's own note about verifying the Stripe flow post-Magento-upgrade. This directly contradicts the expected outcome that after 3DS authentication completes the order should be placed successfully \u2014 instead the checkout would crash with an undefined method fatal error. Other Stripe-area",
+ "final_expected_behavior": "The 3D Secure authentication modal or redirect appears as expected; after simulated authentication is completed, the payment is authorised, the order is placed successfully, and an order confirmation is displayed with the correct payment method recorded. NOTE \u2014 regression to catch: observed logs show a fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' Error in Venture7/S",
+ "extracted_at": "2026-08-17"
+}

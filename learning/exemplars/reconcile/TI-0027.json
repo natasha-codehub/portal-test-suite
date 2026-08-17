@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0027",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation in the candidate set concerns Sub-user role-based dashboard access, order/invoice visibility, or Pay Now permission restriction. Login-area clusters found (OBS-0024 invalid login, OBS-0025 Stripe PaymentMethods authentication trace, OBS-0031 session expiry, OBS-0029 bot probe on /media/login.do) are generic auth/checkout noise unrelated to Sub-user role gating of the Pay Now feature, and the login INFO clusters (OBS-0042, OBS-4179) are routine, unrelated activity. This is a UI/role-permission flow with no relevant log signal in the observation window.",
+ "final_expected_behavior": "Sub-user authenticates successfully and can view orders and invoices on the dashboard; the 'Pay Now' option is not visible or accessible to the Sub-user, confirming payment actions are restricted to Primary/Admin roles",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0039",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "The flow requires rendering/selecting a saved card (the Primary user's default card) during checkout, which relies on Venture7/Stripe's payment_methods template and Card helper. OBS-0002 (CRITICAL, 28 occurrences) shows an undefined 'exp_month' array key in payment_methods.phtml \u2014 the exact saved-card rendering surface used to present the default card as a selectable option \u2014 and OBS-0015 (ERROR, 14 occurrences, spanning the full week) shows 'Attempt to read property last4 on null' in the same Stripe Card helper, indicating the underlying saved-card object is sometimes incomplete/null when read. These recurring defects in saved-card data/rendering directly threaten the 'default card availabl",
+ "final_expected_behavior": "The Primary user's default card must be available as a selectable payment method for the Sub-user during checkout, and the order should submit successfully with the correct payment method recorded in order history. Regression to catch: the observed system throws 'Undefined array key exp_month' in Venture7/Stripe payment_methods.phtml (28 occurrences) and 'Attempt to read property last4 on null' in",
+ "extracted_at": "2026-08-17"
+}

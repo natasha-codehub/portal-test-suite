@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0034",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [
+  "OBS-0004",
+  "OBS-0010",
+  "OBS-0037"
+ ],
+ "reasoning": "The intent's own module tag is 'Check the hierachy restructure' and its expected_behavior explicitly requires 'no orphaned or misplaced user records exist' within the location hierarchy. OBS-0004 (DeleteOrphanedLocation Error: parent id mismatch between a location and its expected parent, 6 occurrences over 5+ weeks) and the related OBS-0010/OBS-0037 (NoSuchEntityException: No such entity with addressId, thrown from Venture7/CorporateAccount/Model/LocationManagement.php, 7 occurrences) come from exactly the corporate-account location/hierarchy module this intent exercises, and they show the platform actively producing orphaned/misaligned hierarchy nodes and failed address/location lookups \u2014 ",
+ "final_expected_behavior": "The newly created user is successfully associated with the location-level node in the company hierarchy; the portal reflects the user under the correct location within the restructured hierarchy, with access and visibility scoped to that location level, and no orphaned or misplaced user/location records exist. Regression to catch: Venture7/CorporateAccount/Model/LocationManagement.php is throwing ",
+ "extracted_at": "2026-08-17"
+}

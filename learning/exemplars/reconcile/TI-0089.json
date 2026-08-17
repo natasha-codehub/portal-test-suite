@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0089",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only observation tagged 'onboarding' (OBS-0001, NoSuchEntityException 'No such entity with email=...' in CustomerRegistry.php) is the routine, expected exception Magento throws internally when checking email availability during signup \u2014 it is not a failure of the Heartland-specific flow (BP contact/company/location statuses, Tab pre-fill, Service Option/Payment Info restrictions, pricing profile products, delivery fees, or vanity URL). The 'location' cluster errors (OBS-0004, OBS-0010, OBS-0037) involve blank/mismatched addressId and orphaned-location cleanup in Venture7/CorporateAccount, which is plausibly adjacent but too generic and low-volume to confidently tie to the detailed multi-",
+ "final_expected_behavior": "Customer is successfully onboarded as a Heartland affiliate account: (1) initial sign-up form exposes only email and default password fields; (2) BP contact is created in active status and appears in BP contact report, Email Log, Customer log, and Customer activity; (3) onboarding Tab 1 pre-fills with editable customer details; (4) BP Admin shows company with status=new and location with status=in",
+ "extracted_at": "2026-08-17"
+}

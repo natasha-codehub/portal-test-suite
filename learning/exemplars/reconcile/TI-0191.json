@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0191",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.78,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0016"
+ ],
+ "reasoning": "OBS-0016 shows the transactional mail transport failing with SMTP code 550 'The from address does not match a verified Sender Identity' via SendGrid, which is the exact mechanism used to deliver order/payment confirmation emails; 6 occurrences confirm real delivery failures rather than noise. This directly contradicts the intent's expectation that customers reliably receive a payment confirmation email, and the tester's own note flags that email delivery was not observed in the initial run \u2014 corroborating a genuine defect in outbound email configuration rather than an intentional redesign.",
+ "final_expected_behavior": "After a Stripe payment is processed successfully, the customer receives a payment confirmation email at their registered email address containing order and payment details; no email should be missing or delayed. This is a regression to catch: SendGrid transactional email delivery is failing with SMTP 550 'from address does not match a verified Sender Identity' (OBS-0016, 6 occurrences), meaning co",
+ "extracted_at": "2026-08-17"
+}

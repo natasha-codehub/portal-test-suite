@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0273",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent concerns a client-side page-load performance measurement (Chrome DevTools timing) of a third-party Formstack page reached via a 'Request a Login' hyperlink \u2014 a UI/network-timing check with no server-side backend flow. None of the platform's backend CRITICAL/ERROR clusters (Stripe, checkout, customer registry, location, search) relate to this homepage hyperlink or external Formstack destination; Magento's application logs would not capture browser-side page load timing or third-party site latency.",
+ "final_expected_behavior": "The Formstack registration/request page opens within 0.3 seconds of clicking the 'Request a Login' hyperlink, with no browser errors, broken assets, or redirects that would inflate load time.",
+ "extracted_at": "2026-08-17"
+}

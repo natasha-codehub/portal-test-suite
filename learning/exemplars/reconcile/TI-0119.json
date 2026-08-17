@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0119",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.6,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters clearly involve the customer Dashboard's Monthly Spent chart widget or account-services area. The closest tangential hit, OBS-0009 (array_sum() type error in EspriModule/Custommodule/Block/Index/Index.php), fired only once in the whole week and its source module/context don't clearly identify it as the account Dashboard's spending-graph block rather than an unrelated Index page, so it is too weak/ambiguous to attribute to this specific chart-rendering flow. No stronger, unambiguous signal touches the Dashboard or Monthly Spent feature.",
+ "final_expected_behavior": "The Monthly Spent section renders a graphical chart (e.g. bar or line graph) showing the customer's monthly order expenditure when order history exists; if the account has no order history, no graph is rendered and the section either shows a placeholder or is blank",
+ "extracted_at": "2026-08-17"
+}

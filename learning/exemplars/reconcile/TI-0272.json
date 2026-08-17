@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0272",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.92,
+ "feature_area": "navigation",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI/performance check on the Forgot Password page's 'Go Back' link navigation and load-time threshold. None of the candidate CRITICAL/ERROR clusters relate to the forgot-password flow, navigation link, or page-load performance\u2014they concern Stripe/checkout payment errors, customer registry lookups, location management, cache/permission issues, and bot-scan 404s. No relevant log signal exists in this observation window.",
+ "final_expected_behavior": "Clicking 'Go Back' navigates the user back to the login page (previous screen) in \u2264 1.39 seconds; the returned page renders fully with no errors, broken elements, or layout issues",
+ "extracted_at": "2026-08-17"
+}

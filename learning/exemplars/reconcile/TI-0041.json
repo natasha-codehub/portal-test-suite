@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0041",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL fatal error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown directly from Venture7/Stripe/Controller/Payment/Index.php:79 \u2014 the exact Stripe payment controller this intent's 'place order via Stripe' flow exercises. It fired 4 times as recently as Aug 3, 2026, indicating the Stripe order-placement code path can fatally error rather than complete, which directly contradicts the intent's expectation that Stripe processes payment and the order confirms successfully. Card-decline exceptions (e.g. OBS-4132, OBS-0007, OBS-0013/17/20-22) are expected failure-path noise from real test/production card attempts and are not evidence of a defect in t",
+ "final_expected_behavior": "The order is submitted successfully through Stripe; the promo code discount is applied and reflected in the order total before payment; Stripe processes the payment, the discounted amount is charged, and the confirmed order appears in order history with correct pricing. REGRESSION TO CATCH: the observed system throws a fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' er",
+ "extracted_at": "2026-08-17"
+}

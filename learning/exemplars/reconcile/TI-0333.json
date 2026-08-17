@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0333",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137",
+  "OBS-0010",
+  "OBS-0037"
+ ],
+ "reasoning": "OBS-4137 shows an undefined array key 'region_code' inside Venture7/BusinessAccount/Model/CaseLookup.php (4 occurrences, early Aug), which is the module that builds/looks up Salesforce case data for account-services flows like this New Location wizard \u2014 a missing region_code would produce an incomplete/incorrect Salesforce case, directly contradicting the intent's requirement that 'complete details from every step' be reflected in the submitted case. OBS-0010/OBS-0037 (NoSuchEntityException: No such entity with addressId in Venture7/CorporateAccount/Model/LocationManagement.php, 7 occurrences) further indicate address/location data lookups failing in the same account-services location domain",
+ "final_expected_behavior": "All data entered across each of the 4 wizard steps is preserved without loss and correctly reflected in the final submission; a corresponding Salesforce case is created with subject 'Affliate type -- Customer Onboard - Additional Location', assigned to owner 'Bottler Setups', via the 'New location from account service' portal flow, containing complete details from every step. REGRESSION TO CATCH: ",
+ "extracted_at": "2026-08-17"
+}

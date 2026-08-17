@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0147",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.68,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-0067",
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing with a date() TypeError ('Argument #2 ($timestamp) must be of type ?int, false given') 30 times \u2014 this is precisely the NAV Import Log write path the intent expects to correctly show 'Pending Account Activation' status. A failure in saveOrderImportLog risks the log either not being written or reflecting an incorrect/failed state instead of the expected pending-activation status, contradicting the spec. OBS-0067 ('Order Placed! Waiting for account approval', 16 occurrences) confirms the underlying no-NAV-account order flow is active and being exercised, and OBS-4137 (undefined region_code in Busines",
+ "final_expected_behavior": "Order confirmation displays 'TBD' delivery days. In the NAV Import Log the order status shows 'Pending Account Activation' (not 'Failed'). A Reprocess button appears in NAV order entry logs once the account is activated via CSJ info and delivery days and pricing are populated. A high-priority Salesforce case is automatically created with: Case Priority = High, SOP = Order Update, Case Owner = Bott",
+ "extracted_at": "2026-08-17"
+}

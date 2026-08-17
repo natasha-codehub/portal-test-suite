@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0045",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0015",
+  "OBS-0038",
+  "OBS-0055"
+ ],
+ "reasoning": "OBS-0015 shows a recurring (14x, spanning the full week) 'Attempt to read property \"last4\" on null' warning inside Venture7/Stripe/Helper/Card.php, the exact helper responsible for rendering/resolving a saved wallet card \u2014 this is consistent with a null card object when a stored payment method (e.g. a Sub-user's wallet) is looked up outside its owning session/context. OBS-0038 ('The chosen PaymentMethod cannot be processed') and the frequent INFO-level 'diffrent card' (OBS-0055, 31x) marker in the same wallet feature area corroborate that selecting a stored card that isn't the current user's default is an active, error-prone code path. Together these indicate the flow this intent tests \u2014 Pri",
+ "final_expected_behavior": "The Primary user can access the Sub-user's saved Stripe wallet as a payment option during checkout, successfully places the order using that wallet, and the order is created and confirmed with the Stripe charge applied against the Sub-user's stored payment method. This is a regression to catch: Venture7/Stripe/Helper/Card.php throws 'Attempt to read property \"last4\" on null' (14 occurrences across",
+ "extracted_at": "2026-08-17"
+}

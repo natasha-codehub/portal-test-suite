@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0098",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 shows a CRITICAL 'Undefined array key \"region_code\"' warning fired 4 times (as recently as 2026-08-05) inside Venture7/BusinessAccount/Model/CaseLookup.php \u2014 the module responsible for Case lookup/creation and, per its name, region-based logic. This directly touches two claims in the intent: that a Case is created after the CO2 Operations tab and that the resulting case price profile is state-based (region-driven) Compass pricing. A missing region_code at case-creation time would plausibly cause incorrect/undefined state-based pricing resolution, contradicting the expected clean state-based Compass price profile assignment. Other candidate errors (Stripe card declines, NoSuchEntityE",
+ "final_expected_behavior": "Customer completes registration successfully and is onboarded; BP admin Contact Report, Email Log, Customer Log, and Customer Activity all show the contact in Active status; BP admin Manage Parent and BP Location Report show company with status=New and location with status=Inactive; Onboarding Tab 1 presents editable prefilled business details; a Case is created and assigned to Bottler Setups afte",
+ "extracted_at": "2026-08-17"
+}

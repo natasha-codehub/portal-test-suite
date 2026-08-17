@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0155",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters touch the 'My User' tab, sub-user CRUD, Salesforce Account ID validation, or user activation/inactivation sync flows. The candidate errors cluster around checkout/Stripe payments, wallet card declines, login authentication, GraphQL product filters, and scanner/bot 404 probes on media paths \u2014 none reference user management, CaseLookup-adjacent SF sync errors, or the New User/Edit/Inactivate flows this intent covers.",
+ "final_expected_behavior": "Tab is visible to an Approved-company Primary user and hidden for non-Primary users or those with Company Status \u2260 Approved. The user listing displays Primary user details correctly. Clicking 'New User' on an account missing a Salesforce Account ID shows the error 'The SF Account SD is required for Add User.'; on a partially activated account shows 'Full account activation is required before you c",
+ "extracted_at": "2026-08-17"
+}

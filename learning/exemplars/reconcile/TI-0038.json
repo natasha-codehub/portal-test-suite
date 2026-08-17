@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0038",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.75,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate CRITICAL/ERROR clusters in checkout/wallet are generic Stripe card-decline reasons (insufficient funds, wrong card number, etc.), a payment_methods.phtml exp_month rendering warning, and a Card.php null 'last4' warning \u2014 none of these reference sub-user vs primary-user card selection, company-account role-based payment logic, or B2B sub-user order attribution. There is no log signal tied to the specific flow of a Sub-user checking out with their own saved card instead of the Primary User's default card.",
+ "final_expected_behavior": "The order is submitted successfully using the Sub-user's own card; an order confirmation is displayed, the order appears in order history linked to the Sub-user, and the charge is applied to the Sub-user's card rather than the Primary User's default card",
+ "extracted_at": "2026-08-17"
+}

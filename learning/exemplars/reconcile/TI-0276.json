@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0276",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "product",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI performance check (product listing page load time < 4s). None of the ~38 CRITICAL/ERROR clusters concern page load timing, navigation to the product listing page, or rendering delays; the two 'product' feature_area errors (OBS-0018, OBS-0019) are GraphQL schema/filter validation issues unrelated to load-time or the Product tab navigation flow. Monolog logs don't capture client-side page load performance metrics, so there is no relevant signal to confirm or contradict the 4-second threshold.",
+ "final_expected_behavior": "The product listing page fully loads within 4 seconds of clicking the Product tab; no timeout, blank screen, or delayed rendering beyond the 4-second threshold.",
+ "extracted_at": "2026-08-17"
+}

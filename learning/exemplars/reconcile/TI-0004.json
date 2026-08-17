@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0004",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 shows a CRITICAL 'Undefined array key \"region_code\"' warning thrown from Venture7\\BusinessAccount\\Model\\CaseLookup.php \u2014 the module responsible for looking up/building the case record data (company/address details) that this intent expects to see reflected correctly in the Outbound log entry. This indicates the case payload/company data is being assembled with a missing field, which would surface as incomplete or erroneous case details in the Outbound logs panel, contradicting the spec's expectation of clean, correct case data.",
+ "final_expected_behavior": "An outbound log entry corresponding to the onboarding case is present, shows the correct case details (company/user data, status, and payload), and indicates a successful transmission to the downstream system (Salesforce or NAV) without errors. Regression to catch: Venture7\\BusinessAccount\\Model\\CaseLookup.php throws an 'Undefined array key \"region_code\"' warning (4 occurrences, Aug 5-6 2026) whil",
+ "extracted_at": "2026-08-17"
+}

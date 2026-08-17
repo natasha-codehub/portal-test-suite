@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0116",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "dashboard",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to the Dashboard's Frequent Products section, empty-state messaging, or product card rendering/Order button behavior. The candidate errors concern checkout/Stripe payments, customer registry, location management, and generic media path probes \u2014 none touch this dashboard feature.",
+ "final_expected_behavior": "For a new account with no orders, the Frequent Products section displays the empty-state message: 'Looks like you haven't ordered yet! Once you place an order, your frequently ordered products will show up here for quick reordering. Need help getting started? Browse our products and place your first order today!'. After Content-type orders are placed, the section populates exclusively with Content",
+ "extracted_at": "2026-08-17"
+}

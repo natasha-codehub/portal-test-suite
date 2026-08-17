@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0172",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 shows a fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' error thrown directly from Venture7/Stripe/Controller/Payment/Index.php:79 \u2014 the exact controller that handles the Stripe payment submission this intent exercises \u2014 occurring 4 times as recently as Aug 3. This is a code-level defect (missing method) in the core payment-processing path, not a card-decline scenario, so it can break the successful-payment flow (including the 4242 test card) that the spec expects to succeed cleanly. The other Stripe CardException clusters (declined/insufficient funds/incorrect number) represent different, intentionally-failing test cards and are not relevant to this suc",
+ "final_expected_behavior": "Stripe processes the test card charge (4242 4242 4242 4242) successfully, the order is confirmed with a success status, a Stripe payment intent/charge record is created, and the order appears in order history with a paid payment status. Regression to catch: Venture7\\Stripe\\Controller\\Payment\\Index.php throws 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' (OBS-4134, 4 occurr",
+ "extracted_at": "2026-08-17"
+}

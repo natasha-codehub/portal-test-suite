@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0168",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "fixed",
+  "detail": "defect presence established by reading source: FIXED"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0015",
+  "OBS-0002"
+ ],
+ "reasoning": "OBS-0015 shows a recurring (14x, spanning 6/22\u20138/4) 'Attempt to read property last4 on null' error in Venture7/Stripe/Helper/Card.php \u2014 the exact helper responsible for surfacing card last-four digits that this intent expects to appear on the order/invoice after a subuser adds and uses a new card. OBS-0002 is a related CRITICAL undefined 'exp_month' array key in the Stripe payment_methods.phtml wallet template, indicating the card wallet rendering path (used to display saved cards, matching the primary/subuser wallet view in this flow) is throwing on incomplete card data rather than gracefully handling it. These are genuine defects in the same Stripe wallet/card module this intent exercises,",
+ "final_expected_behavior": "At checkout the subuser sees the primary user's wallet with all saved cards (default card on top) but cannot edit or delete any of those cards. Clicking 'Use Own Wallet' switches the payment section to the subuser's own wallet (initially empty) with an 'Add Card' prompt. The newly added card is saved only to the subuser's wallet, is not marked as default, and is used to complete the current order\u2014",
+ "extracted_at": "2026-08-17"
+}

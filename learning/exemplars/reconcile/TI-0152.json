@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0152",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to MOQ enforcement, CSJ location configuration, small cylinder/10lbs products, or the specific minimum order quantity validation message. The checkout-area errors present are Stripe card decline/insufficient funds exceptions, template warnings (exp_month, last4, region_code), invoice/order-import failures, and infra permission/deployment issues \u2014 none touch quantity validation logic or CSJ-driven MOQ messaging. This is a UI/business-rule flow with no relevant log signal in the observation window.",
+ "final_expected_behavior": "During checkout the system dynamically reads the CSJ-configured MOQ for the location: (1) if the cart quantity is below MOQ, order submission is blocked and the message 'This location has minimum order quantity of [X], unless you are ordering additional products' is displayed with [X] populated from CSJ or defaulting to 2; (2) if quantity meets or exceeds MOQ, checkout proceeds normally; (3) when ",
+ "extracted_at": "2026-08-17"
+}

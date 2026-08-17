@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0070",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0005 is a CRITICAL TypeError thrown directly from the invoice creation path (Magento\\Sales\\Model\\Order\\Invoice\\Item::setOrderItem() called via Venture7\\AutoInvoice\\Model\\InvoiceManagement.php, and Magento's own Order/Invoice/Relation.php) where the order item argument is null \u2014 this is exactly the 'generate an invoice against the order' flow the intent tests, and a null OrderItem would mean a product line item fails to attach to the invoice, contradicting the spec's requirement that every product line item is captured. OBS-0012 is a related ERROR in the same AutoInvoice module (saveOrderImportLog date() failure) suggesting broader instability in invoice-related order processing, though i",
+ "final_expected_behavior": "The order is created successfully with all selected products reflected accurately (correct SKUs, quantities, and line-item pricing); an invoice generated against the order captures every product line item, displays correct subtotals and grand total, and the order status updates to 'Processing' (or equivalent invoiced state). REGRESSION TO CATCH: observed logs show a CRITICAL TypeError \u2014 Invoice\\It",
+ "extracted_at": "2026-08-17"
+}

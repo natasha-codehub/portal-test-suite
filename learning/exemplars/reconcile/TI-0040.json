@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0040",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134",
+  "OBS-0015",
+  "OBS-0002"
+ ],
+ "reasoning": "OBS-4134 shows a fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' thrown directly from Venture7/Stripe/Controller/Payment/Index.php:79 \u2014 the exact controller that processes Stripe order placement \u2014 occurring 4 times as recently as 2026-08-03, which would break the 'Stripe payment flow initiates and completes successfully' expectation for legitimate checkouts. This is compounded by related Stripe card-data defects in the same module (OBS-0015: null 'last4' property access in Card.php, 14 occurrences; OBS-0002: undefined 'exp_month' key in payment_methods.phtml, 28 occurrences), indicating instability in the Stripe integration code path that this intent exercises. T",
+ "final_expected_behavior": "All multiple products and specified quantities are accepted in cart without error; Stripe payment flow initiates and completes successfully; the order is confirmed and appears in order history with correct line items, quantities, and payment status reflecting a successful Stripe charge. Regression to catch: Venture7\\Stripe\\Controller\\Payment\\Index.php throws a fatal 'Call to undefined method Ventu",
+ "extracted_at": "2026-08-17"
+}

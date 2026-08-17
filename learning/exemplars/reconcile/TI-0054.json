@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0054",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0005 is a CRITICAL TypeError from Venture7/AutoInvoice/Model/InvoiceManagement.php: Magento\\Sales\\Model\\Order\\Invoice\\Item::setOrderItem() receives null instead of an Order\\Item, which is exactly the invoice-line-item persistence step this intent exercises when creating a rental invoice against an order. OBS-0012 shows a related failure in the same AutoInvoice module (saveOrderImportLog date() argument error), reinforcing that the invoice-creation pipeline for this module has intermittent defects. Occurrence counts are low (2 and 30) and most historical test runs show 'Pass', suggesting this is an edge-case regression rather than a systemic outage, but it directly contradicts the expecte",
+ "final_expected_behavior": "The API call succeeds and a rental invoice is created against the specified order; the invoice is persisted with correct rental line-item details, the valid card is charged or authorized, and the invoice status is reflected accurately (e.g. 'Paid' or 'Open') in admin and via API. Regression to catch: Venture7\\AutoInvoice\\Model\\InvoiceManagement can throw a TypeError ('Magento\\Sales\\Model\\Order\\Inv",
+ "extracted_at": "2026-08-17"
+}

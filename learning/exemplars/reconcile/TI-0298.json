@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0298",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.92,
+ "feature_area": "profile",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a page-load performance benchmark for the 'Adding to my Profile' page, which requires timing/synthetic measurement data not derivable from error/exception log clusters. None of the candidate observations (checkout payment failures, Stripe exceptions, location/onboarding NoSuchEntityException, malicious path probes) relate to the profile page or page load performance at all.",
+ "final_expected_behavior": "The 'Adding to my Profile' page fully loads within 1.86 seconds, meeting the defined performance benchmark for Magento 2.4.6-p9 compatibility",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0148",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "pricing",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 observed CRITICAL/ERROR clusters concern pricing profile assignment, popup acknowledgment, or affiliate-linked PP mismatch logic. The relevant errors are all in checkout/payment (Stripe card declines, invoice generation), login, onboarding customer lookup, or generic scanner noise\u2014none touch the pricing-profile mismatch popup flow this intent exercises.",
+ "final_expected_behavior": "On the first login after a pricing profile (PP) mismatch is detected between the PP assigned during onboarding and the PP applied post-account creation, a one-time popup appears on the dashboard displaying: 'As part of our account setup review, we've updated your pricing group to align with your affiliate. This change applies to all your orders, past and future.' The customer must click OK to dism",
+ "extracted_at": "2026-08-17"
+}

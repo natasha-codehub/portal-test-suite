@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0224",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-0010",
+  "OBS-0037",
+  "OBS-0004"
+ ],
+ "reasoning": "OBS-0010/OBS-0037 show the Venture7 CorporateAccount LocationManagement (the delete-orphaned-account flow) throwing an unhandled Magento\\Framework\\Exception\\NoSuchEntityException ('No such entity with addressId = ') 7 times over the observation window rather than returning a graceful informational response \u2014 exactly the scenario this intent tests for a repeated/duplicate deletion of an already-removed Location. OBS-0004's DeleteOrphanedLocation parent/location mismatch error (6 occurrences) from the same module further confirms the orphaned-deletion endpoint is producing raw error conditions instead of the expected idempotent 'already deleted' response. This contradicts the spec's expectatio",
+ "final_expected_behavior": "The first DELETE request to delete-orphaned-account succeeds and removes the orphaned Location/Parent entity. The second identical request must NOT throw an unhandled error/exception; it should return a graceful informational response (e.g., 'Entity already deleted'). Regression to catch: observed logs show Venture7\\CorporateAccount\\Model\\LocationManagement throwing an unhandled Magento\\Framework\\",
+ "extracted_at": "2026-08-17"
+}

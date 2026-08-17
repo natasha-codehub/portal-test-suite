@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0307",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI navigation/performance timing check for the 'Need Help' link under Account Services loading the EspriGas home page within 3.92s. None of the ~38 CRITICAL/ERROR clusters concern this navigation, page, or performance metric \u2014 the observed errors are all in checkout/Stripe payments, onboarding customer lookup, location management, GraphQL, or bot-scan noise. No relevant log signal exists for this flow in the observation window.",
+ "final_expected_behavior": "The EspriGas home page reached via the 'Need Help' link from Account Services loads within 3.92 seconds, confirming the page meets its performance baseline under Magento 2.4.6-p9",
+ "extracted_at": "2026-08-17"
+}

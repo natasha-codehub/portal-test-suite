@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0158",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.88,
+ "feature_area": "profile",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters touch the My Profile edit flow (first name, last name, phone, mobile, SMS opt-in) or its persistence layer \u2014 the relevant errors in the log window are all scoped to checkout/Stripe payments, location management, onboarding customer lookup, login, and generic scanner noise (media/* path probes). No signal exists to confirm or contradict this intent's expected behavior.",
+ "final_expected_behavior": "The My Profile page exposes editable fields for first name, last name, contact phone number, opt-in SMS opt-in toggle, and contact mobile number; after saving, the updated values are persisted and reflected on the My Profile/My Business Info page without errors",
+ "extracted_at": "2026-08-17"
+}

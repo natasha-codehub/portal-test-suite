@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0003",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "product",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate clusters touching 'product' or catalog search (OBS-0018 GraphQL ProductAttributeFilterInput 'visibility' field error, OBS-0019 missing search/filter argument, OBS-0003 OpenSearch missing product index) concern layered-navigation/search GraphQL queries and indexing, not the individual product-detail page render or its price display for an onboarded user's tier. No observation shows a JS error, layout break, missing component, or price mismatch/blank-price defect on the product page itself; the remaining CRITICAL/ERROR clusters are all checkout, payment, location, or unrelated bot-scan noise. This is a UI-stability + pricing-correctness check with no genuinely relevant log signal",
+ "final_expected_behavior": "The product page renders fully without JavaScript errors, layout breaks, or missing components ('unbreakable' baseline stability); all products show prices that match the user's assigned price profile/tier \u2014 no blank, zero, or mismatched price values appear.",
+ "extracted_at": "2026-08-17"
+}

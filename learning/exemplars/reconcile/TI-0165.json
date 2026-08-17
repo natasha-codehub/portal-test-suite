@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0165",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "dormant",
+  "detail": "defect presence established by reading source: DORMANT"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.68,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "The Venture7\\AutoInvoice module is exactly the invoice-generation/order-import component this intent's flow depends on (NAV order \u2192 invoice \u2192 Portal sync). OBS-0005 shows a CRITICAL TypeError in AutoInvoice\\Model\\InvoiceManagement (setOrderItem() called with null Order\\Item) that would prevent invoice generation from completing, and OBS-0012 shows a recurring ERROR (30 occurrences) in AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing on an invalid date() timestamp, which would corrupt or drop the order-import/sync logging that underlies the Portal_order_to_Nav cron and invoice traceability. These directly contradict the spec's expectation that 'an invoice is generated su",
+ "final_expected_behavior": "1) The rental order is created in NAV with all required customer and product details. 2) An invoice is generated successfully in NAV. 3) Both the order and the invoice are visible in the customer's Portal account (My Orders). 4) Payment status is kept in sync between NAV and the Portal. 5) The Portal-generated order number is written back to the corresponding order record in NAV. 6) A refund proce",
+ "extracted_at": "2026-08-17"
+}

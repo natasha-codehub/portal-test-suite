@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0289",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI page-load performance timing check for the 'My User' tab under a specific Magento version. None of the ~38 observed CRITICAL/ERROR clusters relate to page load timing, the My User/Users management page, or performance metrics \u2014 they're all checkout/payment/login/security-scan noise unrelated to this flow. There is no log signal (Monolog captures errors, not client-side timing) to confirm or contradict the 4.9s threshold.",
+ "final_expected_behavior": "The 'My User' tab fully loads within 4.9 seconds on Magento 2.4.6-p9.",
+ "extracted_at": "2026-08-17"
+}

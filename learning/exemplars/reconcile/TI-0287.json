@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0287",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a performance/timing measurement for the Order Summary page load. No candidate observation touches order-history/order-view rendering, page load timing, or performance metrics; the relevant orders-area logs are absent, and all CRITICAL/ERROR clusters shown concern checkout payment (Stripe), onboarding customer lookup, location management, or unrelated scanner noise. Log-based observations cannot corroborate or contradict a client-side page-load timing benchmark of 2.3s.",
+ "final_expected_behavior": "The Order Summary page fully loads within 2.3 seconds on a Magento 2.4.6-p9 environment; no performance regression is observed compared to the accepted benchmark.",
+ "extracted_at": "2026-08-17"
+}

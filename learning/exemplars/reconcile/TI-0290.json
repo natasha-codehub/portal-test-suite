@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0290",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 observed CRITICAL/ERROR clusters relate to the My Users page, user inactivation, or company sub-user management flows \u2014 they concern checkout/Stripe payments, location/address management, onboarding customer lookup, and generic scanner noise. There is no log signal (performance timing or error) tied to the 'Inactivate a user' action or My Users UI, so this performance-threshold assertion cannot be confirmed or refuted from logs.",
+ "final_expected_behavior": "The 'Inactivate a user' action completes in 2.7 seconds or less; the targeted user's status is updated to Inactive on the My Users page within that threshold",
+ "extracted_at": "2026-08-17"
+}

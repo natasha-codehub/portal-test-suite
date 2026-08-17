@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0275",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.82,
+ "feature_area": "product",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side performance/timing check (page fully renders within 3 seconds of clicking the Product tab). Monolog application logs do not capture page-render timing metrics, and none of the candidate ERROR/CRITICAL clusters (Stripe card declines, checkout template warnings, GraphQL filter validation, OpenSearch index issues from a single week in June) concern the product listing page's load performance or a defect that would prevent it from rendering. The closest product-area errors (OBS-0018, OBS-0019) are GraphQL filter-input validation issues, not load-time or rendering failures, so they aren't genuinely relevant.",
+ "final_expected_behavior": "The Product listing page fully renders within 3 seconds of clicking the Product tab",
+ "extracted_at": "2026-08-17"
+}

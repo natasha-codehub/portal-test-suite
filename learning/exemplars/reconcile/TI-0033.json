@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0033",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "nav-integration",
+ "intent_action": "",
+ "cited": [
+  "OBS-1865"
+ ],
+ "reasoning": "The only nav-integration cluster in the observation set (OBS-1865) is a routine INFO log about syncing a new ACR when no NAV ID match is found \u2014 it does not touch the NAV ORDER ENTRY log UI, the Reprocess button, or order-entry resubmission to NAV. None of the ~38 CRITICAL/ERROR clusters (all checkout/wallet/login/uncategorized) reference NAV ORDER ENTRY logs or reprocessing. No relevant signal exists to confirm or contradict this admin UI flow.",
+ "final_expected_behavior": "The Reprocess button is visible and enabled on eligible NAV ORDER ENTRY log records; clicking it successfully re-triggers the order entry submission to Microsoft Dynamics NAV, updates the log entry status (e.g. from Failed/Error to Processed/Success), and the reprocessed record is correctly reflected in NAV without creating duplicates",
+ "extracted_at": "2026-08-17"
+}

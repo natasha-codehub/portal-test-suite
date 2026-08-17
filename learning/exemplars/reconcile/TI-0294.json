@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0294",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "profile",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI performance/load-time check for the 'My Business Info' tab (4.1s threshold, three-section display). None of the ~38 CRITICAL/ERROR clusters reference the My Business Info tab, its controller/template, or any timing/rendering failure for that flow; the closest tangential hit (OBS-4137, Venture7/BusinessAccount/Model/CaseLookup.php undefined 'region_code') concerns a case-lookup helper, not the tab's rendering or load path, and is too speculative to tie to this intent. No performance metrics are logged at all, so there is no signal to confirm or contradict the 4.1s threshold or section display.",
+ "final_expected_behavior": "The 'My Business Info' tab redirects and fully loads within 4.1 seconds; all business information is displayed correctly across three sections.",
+ "extracted_at": "2026-08-17"
+}

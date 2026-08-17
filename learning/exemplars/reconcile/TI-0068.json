@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0068",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Sprint_71"
+ },
+ "decision": "no_observation",
+ "confidence": 0.62,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No log cluster in the observation set concerns admin-side CSV credit memo import specifically. The closest candidates \u2014 OBS-0012 (Venture7\\AutoInvoice OrderImportLogManagement::saveOrderImportLog date() argument error) and OBS-0005 (Invoice\\Item::setOrderItem TypeError) \u2014 pertain to automatic order/invoice import logging and invoice-item relations rather than the admin CSV credit-memo-import feature this intent tests, so they are not a confident match despite being in the same broad 'orders' domain. The test_data_hints flag a known Sprint_71 regression, but the runtime logs provide no direct signal (no CSV parser exception, no credit memo creation error) to substantiate or refute it.",
+ "final_expected_behavior": "The CSV is accepted and parsed without errors; a credit memo is created for the specified order(s) with correct amounts, quantities, and status; the credit is reflected on the customer account and associated order record; any downstream adjustments (account balance, refund status) update accordingly.",
+ "extracted_at": "2026-08-17"
+}

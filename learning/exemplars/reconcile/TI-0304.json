@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0304",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.83,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a performance/timing acceptance test (page load \u22646.4s) for the Update delivery address page under Account Services. The log clusters contain no page-load-time telemetry, and the only address-related clusters (OBS-0010/OBS-0037, NoSuchEntityException on addressId in Venture7/CorporateAccount LocationManagement) concern a functional lookup failure with an empty addressId, not load-time performance for this specific navigation flow \u2014 they are not a match for a timing assertion. No relevant signal exists to confirm or contradict the 6.4s threshold.",
+ "final_expected_behavior": "The 'Update delivery address' page fully loads within 6.4 seconds on the Magento 2.4.6-p9 environment",
+ "extracted_at": "2026-08-17"
+}

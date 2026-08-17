@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0110",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters touch the Account Services closure-request flow, the closure-request email template, or Venture7's account-services/location-closure modules. The one email-delivery error (OBS-0016, SendGrid 550 sender-identity failure) is a generic platform-wide SMTP configuration issue from late June with no link to the closure-request template or account-services feature area, so it is not cited as relevant. This is UI/email-content behavior with no direct log signal in the observation window.",
+ "final_expected_behavior": "After the Primary user submits the closure request, a confirmation email is dispatched to the user containing a prompt asking them to provide a valid reason for closing the location; the email renders correctly from the designated closure-request email template",
+ "extracted_at": "2026-08-17"
+}

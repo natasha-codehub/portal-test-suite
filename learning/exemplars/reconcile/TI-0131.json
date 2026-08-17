@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0131",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.75,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern Parent/Location account Primary-user role assignment, demotion, or Salesforce-Portal sync logic (OBS-0010/OBS-0004/OBS-0037 are location deletion/orphan/address errors from Venture7/CorporateAccount, not user-role sync). The observed status for this intent is 'pass' and no relevant log signal contradicts or confirms the specific Primary/Sub-user demotion behavior described.",
+ "final_expected_behavior": "Only one Primary user is permitted per Location and per Parent account in Salesforce. When a second Primary is assigned to the same Location or Parent, the previous Primary is automatically demoted to Sub-user on the Portal. If Salesforce transiently holds two Primary records, the Portal resolves this by treating the most recently assigned user as Primary and bumping the earlier one to Sub-user. A",
+ "extracted_at": "2026-08-17"
+}

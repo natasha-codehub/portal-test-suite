@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0218",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "no_observation",
+ "confidence": 0.68,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-0004"
+ ],
+ "reasoning": "OBS-0004 confirms the DeleteOrphanedLocation endpoint is active in production and enforces parent/location alignment, but it only fires for MISMATCHED parent-location pairs (a validation-failure path), not the valid-ID success scenario this intent exercises (Location 3 / Parent 128 aligning to a single Salesforce case). No observation shows the endpoint's success response (200, success=true, new case ID) failing or deviating for correctly-aligned orphaned records, and no other cluster touches this Salesforce/Atlas deletion flow, so there is no relevant signal confirming or contradicting the specific happy-path behavior described.",
+ "final_expected_behavior": "The API returns HTTP 200 with a JSON body containing success=true, a new salesforce_case_id (e.g. '500Ek00000UHPK5IAP'), and a message confirming deletion of the specified Location (67675) and Parent (22773) entities. Both the Location and Parent records are marked as deleted in Salesforce and in the Portal.",
+ "extracted_at": "2026-08-17"
+}

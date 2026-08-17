@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0146",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.62,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation in the log window speaks to the Dashboard bank-verification prompt text, to NAV order suppression while an IOS case is pending, or to outbound integration logs showing (or blocking) erroneous transmission. The closest candidate, OBS-4137 (Venture7/BusinessAccount/Model/CaseLookup.php 'Undefined array key region_code'), touches the BusinessAccount case-lookup module but concerns a region_code field, not verification-status gating of checkout/NAV, so it is too indirect to treat as confirming or contradicting this intent. NAV order-creation INFO logs (OBS-0748\u20130752) show routine successful NAV order creation for approved flows, not evidence of the pending-verification block being",
+ "final_expected_behavior": "The Dashboard displays the prompt: 'Bank account verification may take up to 3 days to complete. To place an order immediately, please add a credit card as an alternative payment method while the verification is in progress.' Order placement does not proceed to NAV while verification is pending; outbound logs show no erroneous order transmission and no NAV order entry is created.",
+ "extracted_at": "2026-08-17"
+}

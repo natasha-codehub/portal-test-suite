@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0281",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the login-area observations (invalid login/password, session expiry, Stripe payment-methods auth calls, login.do path probes, routine login observer INFO logs) relate to the Forgot Password submission flow or its page load/response timing. There is no log signal \u2014 CRITICAL, ERROR, or otherwise \u2014 indicating a Forgot Password form failure, exception, or performance issue; this is a UI/performance benchmark check untested in the observed log window.",
+ "final_expected_behavior": "The Forgot Password form submission completes and the confirmation/response page loads within 9.1 seconds; the flow functions correctly end-to-end within this performance threshold",
+ "extracted_at": "2026-08-17"
+}

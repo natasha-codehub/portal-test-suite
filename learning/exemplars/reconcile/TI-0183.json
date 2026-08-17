@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0183",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.82,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent concerns verifying metadata (order ID, email, store, total, currency) attached to a payment record inside the Stripe Dashboard \u2014 an external system inspection task, not a Magento-side error condition. The candidate CRITICAL/ERROR clusters cover card declines, saved-payment-method template warnings (exp_month), a broken saveQuote() method, and unrelated infra/media-scanning noise, none of which speak to whether metadata is correctly passed to Stripe at payment-intent/charge creation time. No log evidence confirms or contradicts the metadata-passing behavior.",
+ "final_expected_behavior": "The Stripe Dashboard payment record contains accurate Magento-sourced metadata \u2014 such as the Magento order ID, customer email, store name/reference, order total, and currency \u2014 confirming that the integration correctly passes context from Magento to Stripe at payment time",
+ "extracted_at": "2026-08-17"
+}

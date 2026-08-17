@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0024",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.78,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [
+  "OBS-0024",
+  "OBS-0025",
+  "OBS-0031"
+ ],
+ "reasoning": "OBS-0024 ('Invalid login or password.') is exactly the clear rejection message the spec expects for wrong-password/unknown-email attempts, logged at low volume (3 occurrences) as routine failed-login noise, not a defect. OBS-0025 is the same authentication() call stack (paired timestamps with OBS-0024) fired from a Stripe payment-methods re-auth check, and OBS-0031 is a normal session-expiry message \u2014 both are expected auth-guard behavior, not crashes or unhandled exceptions. No CRITICAL/ERROR cluster shows a broken login flow, missing redirect, or session incorrectly created on bad credentials, so the observed logs are consistent with the intent's expected behavior.",
+ "final_expected_behavior": "Valid credentials for each role (Admin, Primary, Sub-user) result in successful authentication and redirect to the appropriate portal dashboard; invalid credentials (wrong password, unknown email, deactivated account) are rejected with a clear error message (e.g., 'Invalid login or password.') and no session is created.",
+ "extracted_at": "2026-08-17"
+}

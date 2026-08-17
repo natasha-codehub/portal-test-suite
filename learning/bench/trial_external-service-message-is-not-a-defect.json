@@ -1,0 +1,137 @@
+[
+  {
+    "id": "REC-0004",
+    "intent_id": "TI-0004",
+    "matched_observations": [
+      "OBS-4137"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.68,
+    "reasoning": "OBS-4137 is a CRITICAL warning from Venture7/BusinessAccount/Model/CaseLookup.php ('Undefined array key \"region_code\"') — our own code's case-lookup logic, the same domain object (the onboarding 'case') this intent inspects via Outbound logs. A missing/undefined region_code when assembling case data contradicts the expectation that the outbound log case record shows correct, complete company/user data, indicating a defect in case data population rather than an intentional redesign.",
+    "final_expected_behavior": "An outbound log entry corresponding to the onboarding case is present, shows the correct case details (company/user data, status, and payload), and indicates a successful transmission to the downstream system (Salesforce or NAV) without errors. Regression to catch: Venture7\\BusinessAccount\\Model\\CaseLookup.php throws an 'Undefined array key \"region_code\"' warning (4 occurrences, 2026-08-05) while building case data, which can produce incomplete/incorrect case details in the Outbound log entry — this should be fixed so case lookup does not emit undefined-key warnings and all expected fields are populated."
+  },
+  {
+    "id": "REC-0040",
+    "intent_id": "TI-0040",
+    "matched_observations": [
+      "OBS-4134",
+      "OBS-0015"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.72,
+    "reasoning": "OBS-4134 is a fatal PHP Error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown directly from Venture7/Stripe/Controller/Payment/Index.php — the exact controller that processes the Stripe order-placement flow this intent exercises — occurring 4 times on 2026-08-03. This is our own code, not an external gateway response, and it would prevent the order from completing via Stripe rather than the clean success the spec expects. OBS-0015, a null 'last4' property warning in the same Stripe/Helper/Card.php module (14 occurrences), further corroborates instability in the Stripe card-handling code path used post-payment. Stripe decline messages (insufficient funds, card declined, etc.) are excluded per the external-service lesson since they are Stripe reporting test-card states, not defects.",
+    "final_expected_behavior": "All multiple products and specified quantities are accepted in cart without error; Stripe payment flow initiates and completes successfully; the order is confirmed and appears in order history with correct line items, quantities, and payment status reflecting a successful Stripe charge. REGRESSION TO CATCH: Venture7/Stripe/Controller/Payment/Index.php throws 'Error: Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' (4 occurrences, 2026-08-03), which would abort the Stripe order-placement flow instead of completing it; related instability is seen in Venture7/Stripe/Helper/Card.php ('Attempt to read property last4 on null', 14 occurrences). Tests should assert the Stripe checkout controller completes without this undefined-method fatal error and that card/payment data renders correctly post-order."
+  },
+  {
+    "id": "REC-0045",
+    "intent_id": "TI-0045",
+    "matched_observations": [
+      "OBS-0015",
+      "OBS-0038"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.68,
+    "reasoning": "OBS-0015 ('Attempt to read property \"last4\" on null' in Venture7/Stripe/Helper/Card.php, 14 occurrences spanning Jun–Aug) is our own code failing while rendering/selecting a saved Stripe wallet card — exactly the wallet-access step this intent exercises. OBS-0038 ('The chosen PaymentMethod cannot be processed. Please try a different PaymentMethod.') is a Stripe PaymentElement failure that manifests precisely when a selected payment method is not properly bound to the acting customer/quote — a plausible symptom of a Primary user attempting to charge a Sub-user's stored wallet entry. Both are code-level (Venture7/Stripe) defects, not gateway declines, and directly intersect the intent's 'select sub-user wallet and place order' flow, so this contradicts the spec's expectation of a clean, successful charge.",
+    "final_expected_behavior": "The Primary user can access the Sub-user's saved Stripe wallet as a payment option during checkout and successfully place the order, with the Stripe charge applied against the Sub-user's stored payment method. This is a regression to catch: production logs show Venture7/Stripe/Helper/Card.php throwing 'Attempt to read property \"last4\" on null' (14 occurrences) when rendering saved wallet cards, and a 'chosen PaymentMethod cannot be processed' failure (2 occurrences) consistent with the wallet payment method not resolving correctly for the acting customer. The generated test should assert the sub-user's wallet renders correctly for the primary user and that order placement with it does not raise these errors."
+  },
+  {
+    "id": "REC-0051",
+    "intent_id": "TI-0051",
+    "matched_observations": [
+      "OBS-0005"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.72,
+    "reasoning": "OBS-0005 is a CRITICAL TypeError thrown from Venture7/AutoInvoice/Model/InvoiceManagement.php (our own code) when Magento\\Sales\\Model\\Order\\Invoice\\Item::setOrderItem() is called with a null Order Item instead of the required Magento\\Sales\\Model\\Order\\Item — this occurs during invoice-item linkage, directly the mechanism this intent exercises (creating a Content Invoice and linking it to the order). This is a genuine defect in the invoice-creation/linking flow, not an external-service response, so it violates the spec's expectation that 'a Content Invoice is created and linked to the specified order.' Occurrence count is low (2) and confined to a single day, so it may be intermittent, but it is a real regression signal worth flagging rather than dismissing as noise.",
+    "final_expected_behavior": "The API request succeeds, a Content Invoice is created and linked to the specified order, the valid credit card is charged, and the invoice record reflects the correct status (e.g. paid/processed) in the system; order payment state is updated accordingly. Regression to catch: observed system throws 'TypeError: Magento\\Sales\\Model\\Order\\Invoice\\Item::setOrderItem(): Argument #1 ($item) must be of type Magento\\Sales\\Model\\Order\\Item, null given' from Venture7/AutoInvoice/Model/InvoiceManagement.php (2 occurrences) — the generated test should assert the invoice-item is correctly linked to a non-null order item and no TypeError is raised during Content Invoice creation."
+  },
+  {
+    "id": "REC-0056",
+    "intent_id": "TI-0056",
+    "matched_observations": [
+      "OBS-0012",
+      "OBS-0005",
+      "OBS-1865"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.78,
+    "reasoning": "OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing 30 times with a PHP TypeError (date() given false instead of ?int) — this is the exact invoice import log-writing routine this intent inspects, meaning import log entries can be missing or malformed rather than 'accurate, expected statuses' as the spec requires. OBS-0005 (TypeError in Invoice/Item::setOrderItem with null Order Item, also from the AutoInvoice module) compounds this by indicating invoice-to-order linkage can break during import, which would produce orphaned or mismatched log/activity records. OBS-1865 (NAV sync INFO log) confirms the nav-integration sync flow is active but doesn't itself show a defect. Together these are our own app/code (Venture7) defects directly in the invoice import logging path, not external-service noise, so this is a regression to catch rather than agree/no_observation.",
+    "final_expected_behavior": "Invoice import logs must show accurate, expected statuses for each imported invoice; the BP (NAV/BC) invoice activity must reflect the matching status on the BP side; user assignment must be correct and consistent across inbound and outbound log entries; no mismatched, missing, or orphaned log entries should be present. REGRESSION TO CATCH: Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog throws a TypeError ('date(): Argument #2 ($timestamp) must be of type ?int, false given') 30 times, meaning import log entries can fail to be written/timestamped correctly, and Venture7\\AutoInvoice\\Model\\InvoiceManagement has a related TypeError (setOrderItem() given null Order Item) that can leave invoice records without a proper order-item link. The generated test should assert that invoice import log entries are always written with a valid timestamp/status and that no invoice import log or BP activity record is dropped or orphaned due to these failures."
+  },
+  {
+    "id": "REC-0104",
+    "intent_id": "TI-0104",
+    "matched_observations": [],
+    "decision": "no_observation",
+    "confidence": 0.72,
+    "reasoning": "No observation cluster concerns the BP Account Report email template, onboarding tab submission, or account-activation email dispatch specifically. OBS-0001 (NoSuchEntityException on customer email lookup) reflects generic customer-lookup/authentication failures, not the onboarding registration flow's email trigger. OBS-0016 is a generic SendGrid sender-identity SMTP failure that could affect any outbound email platform-wide, not specifically the BP Account Report, and per the external-service lesson this class of message is the mail provider's own state (a config issue), not a code defect to flag as a regression against this intent's flow.",
+    "final_expected_behavior": "Upon successful onboarding submission and activation, the system sends the BP Account Report email to the registered customer containing their detailed account information (company details, payment method, service configuration, etc.); the email content matches the customer's submitted data and is delivered to the customer's registered email address"
+  },
+  {
+    "id": "REC-0106",
+    "intent_id": "TI-0106",
+    "matched_observations": [],
+    "decision": "no_observation",
+    "confidence": 0.72,
+    "reasoning": "No cluster in the log window ties directly to the Magento 'New Account' email template or its dispatch trigger during checkout/My Account onboarding. The only email-delivery failure present (OBS-0016, SMTP 550 'does not match a verified Sender Identity') is a SendGrid sender-identity configuration issue, not a defect in our application code, and it is not clearly scoped to the new-account email flow versus other transactional mail — per policy, external mail-service/config responses like this are not treated as code regressions unless the intent is about how our code handles that failure, which this intent is not.",
+    "final_expected_behavior": "Upon successful account creation, the system automatically dispatches a new-account email to the Primary User containing valid login credentials. The email is triggered either during the checkout onboarding flow or from the My Account page and arrives in the user's inbox with correct account details and a usable password."
+  },
+  {
+    "id": "REC-0113",
+    "intent_id": "TI-0113",
+    "matched_observations": [
+      "OBS-0005",
+      "OBS-0012"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.62,
+    "reasoning": "This intent explicitly depends on invoice generation to drive the 'Next Order by' date recalculation (invoice-creation-date + frequency). Two Venture7\\AutoInvoice-owned defects are present: OBS-0005, a TypeError in InvoiceManagement.php where Invoice\\Item::setOrderItem() receives a null Order Item (2 occurrences), and OBS-0012, a recurring failure in OrderImportLogManagement::saveOrderImportLog caused by date() receiving a false timestamp (30 occurrences). Both are our own code (Venture7/AutoInvoice) failing during invoice creation/logging, which directly undermines the precondition 'invoice generation is functional' and the dependent date-recalculation logic the spec expects to succeed cleanly.",
+    "final_expected_behavior": "Tooltip on the info icon displays exactly: 'Based on your order history & BIB usage, we recommend ordering by the date below. Accuracy increases over time!'. The 'Start My Next Order' button redirects the user to the All Products page. Before any order is placed, the 'Next Order by:' field shows the current date with the label '(Order today)'. After an order is placed and an invoice is generated, the date recalculates to invoice-creation-date plus the location's order frequency interval and renders in the format 'Apr 14 (10 days)', matching the BP Location Report frequency. NOTE - regression to catch: Venture7\\AutoInvoice\\Model\\InvoiceManagement.php throws a TypeError (Invoice\\Item::setOrderItem() argument null given, 2 occurrences) and OrderImportLogManagement::saveOrderImportLog fails with 'date(): Argument #2 ($timestamp) must be of type ?int, false given' (30 occurrences), indicating invoice generation/logging can fail, which would prevent the Next Order Date from recalculating correctly as specified."
+  },
+  {
+    "id": "REC-0186",
+    "intent_id": "TI-0186",
+    "matched_observations": [
+      "OBS-0002",
+      "OBS-0015"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.83,
+    "reasoning": "Both OBS-0002 (Undefined array key 'exp_month' in Venture7/Stripe/view/frontend/templates/customer/payment_methods.phtml, 28 occurrences) and OBS-0015 (Attempt to read property 'last4' on null in Venture7/Stripe/Helper/Card.php, 14 occurrences) are our own Stripe module code failing while rendering the saved-card list — the exact page this intent's 'appears in the account's saved payment methods list' requirement covers. These indicate the stored card object/array is missing expected fields when displayed after tokenization, a genuine defect rather than gateway noise (unlike the CardException 'declined'/'insufficient funds' clusters which are external Stripe responses and irrelevant here).",
+    "final_expected_behavior": "The new card is successfully tokenized through Stripe; a Stripe payment method token is created and stored against the account; raw card data is never persisted on the platform; the saved card appears in the account's saved payment methods list and is available for selection on future checkouts. REGRESSION TO CATCH: the observed system throws 'Undefined array key exp_month' in payment_methods.phtml (28 occurrences) and 'Attempt to read property last4 on null' in Venture7/Stripe/Helper/Card.php (14 occurrences) when rendering the saved card list — the test should assert the saved payment methods page renders the newly tokenized card's brand/last4/expiry without PHP warnings or null-property errors."
+  },
+  {
+    "id": "REC-0191",
+    "intent_id": "TI-0191",
+    "matched_observations": [
+      "OBS-0016"
+    ],
+    "decision": "human_review",
+    "confidence": 0.5,
+    "reasoning": "OBS-0016 shows a real mail-delivery failure ('550 ... does not match a verified Sender Identity') directly affecting whether transactional emails (including payment confirmation) are sent — matching the tester's own note to 'verify mail queue and SMTP logs.' Per the SMTP-configuration exclusion, this is an external delivery-service/config issue rather than a defect in our Venture7/StripeIntegration code, so it should not automatically be ruled behavior_regressed; however it only appeared once (6 occurrences on a single day, 2026-06-23) with no recurrence in the following six weeks of logs, making it ambiguous whether it reflects the current state of the environment or a since-fixed sender-identity misconfiguration. A human should confirm current SMTP/sender-identity config before this intent is finalized as agree or flagged.",
+    "final_expected_behavior": "After a Stripe payment is processed successfully, the customer receives a payment confirmation email at their registered email address containing order and payment details; no email should be missing or delayed. Note: logs show a transient SMTP 'sender identity not verified' failure (OBS-0016, 6 occurrences, single day) that would have blocked email delivery — confirm current SMTP/sender-identity configuration is valid in the test environment before asserting pass, since this is an external mail-service/config concern rather than an application code defect."
+  },
+  {
+    "id": "REC-0207",
+    "intent_id": "TI-0207",
+    "matched_observations": [
+      "OBS-0004",
+      "OBS-0682"
+    ],
+    "decision": "agree",
+    "confidence": 0.68,
+    "reasoning": "OBS-0004 is a direct hit on the negative path this intent specifies: 'DeleteOrphanedLocation Error: Provided parent id (32389) is not aligned with parent id(13985) of provided location (69739)' — this is exactly the mismatch-detection/logging behavior the spec calls for (Atlas logs the mismatch and does not delete), fired intentionally 6 times as a business-rule guard rather than an unhandled defect. OBS-0682 is a same-location INFO log ('Location Data for location_id = 69739', company_id 13985) that correlates in time with OBS-0004 and corroborates the mismatch check operating on real location/parent data. No CRITICAL/ERROR cluster contradicts the happy-path deletion or default-location assignment described in the intent, so the observed behavior is consistent with the spec.",
+    "final_expected_behavior": "User defaults to Location A (which has a C#) after the merge. Location B (no C#) is identified as orphaned and is successfully deleted via the Atlas API and Portal; the user is then redirected to the Dashboard. If the provided Bev_Portal_Parent_ID__c does not match the actual parent ID stored for that location, Atlas logs the mismatch (observed in production as 'DeleteOrphanedLocation Error: Provided parent id (...) is not aligned with parent id(...) of provided location (...)'), does not perform the deletion, and returns an appropriate error response to Salesforce."
+  },
+  {
+    "id": "REC-0331",
+    "intent_id": "TI-0331",
+    "matched_observations": [
+      "OBS-4137"
+    ],
+    "decision": "behavior_regressed",
+    "confidence": 0.68,
+    "reasoning": "OBS-4137 is a CRITICAL warning fired 4 times from Venture7/BusinessAccount/Model/CaseLookup.php — 'Undefined array key \"region_code\"' — which is our own code (not an external service) handling Salesforce case lookup/creation logic for account-services flows. 'region_code' is a standard delivery-address field, indicating the address data used to build/lookup the Salesforce case (the exact flow this intent tests) is incomplete or malformed when this case-handling code runs, contradicting the spec's expectation that delivery-address details are correctly transmitted to Salesforce.",
+    "final_expected_behavior": "All details entered on the delivery address change form MUST be correctly transmitted; a Salesforce case is created with subject 'Delivery Address Change - by location Name', assigned to owner 'Bottler Setups', via the 'Delivery Address change from Account services' portal flow, and the user receives confirmation. This is a regression to catch: observed logs show Venture7/BusinessAccount/Model/CaseLookup.php throwing an 'Undefined array key \"region_code\"' warning (4 occurrences) during case lookup/creation, indicating address data (region_code) is missing or mismapped when building/validating the Salesforce case — the test should assert the region/address fields are present and no PHP warning fires during submission."
+  }
+]

@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0174",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "agree",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0033"
+ ],
+ "reasoning": "OBS-0033 shows a 'Your card has expired.' error surfaced through the same Stripe/PaymentElement flow (wallet feature_area, same v4.5.7 payment stack) exactly matching the expired-card decline scenario this intent tests \u2014 confirming Stripe correctly declines and surfaces an expired-card message rather than placing the order. No CRITICAL/ERROR cluster contradicts this specific flow (other Stripe CardException clusters are for different decline reasons like insufficient funds, incorrect number, etc.), so the observed behavior is consistent with the spec.",
+ "final_expected_behavior": "Stripe declines the card and returns an 'expired card' error message displayed to the user in the payment form; the order is not placed and the user remains on the payment step to correct their card details.",
+ "extracted_at": "2026-08-17"
+}

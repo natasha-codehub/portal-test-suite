@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0009",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent concerns a specific business-rule automation (IOS=High + no order submitted \u2192 case priority set to High) tied to onboarding case management. The only tangentially related cluster, OBS-4137 (undefined 'region_code' key in Venture7/BusinessAccount/Model/CaseLookup.php), is about a different field entirely and not about IOS status or priority assignment, so it isn't a genuine match. No other CRITICAL/ERROR cluster touches onboarding case-priority logic, and observed_statuses show mostly Pass across sprints, consistent with no regression signal in the log window.",
+ "final_expected_behavior": "When the IOS (In-Office/Initial Order Service) status is 'High (1\u20133 days)' and no order has yet been submitted by the newly onboarded account, the system automatically assigns or escalates the corresponding case (Salesforce/internal) to High priority, ensuring the account is flagged for accelerated follow-up within the 1\u20133 day window.",
+ "extracted_at": "2026-08-17"
+}

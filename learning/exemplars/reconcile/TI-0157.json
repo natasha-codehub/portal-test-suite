@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0157",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "profile",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 shows a CRITICAL 'Undefined array key \"region_code\"' warning from Venture7/BusinessAccount/Model/CaseLookup.php (4 occurrences, most recent Aug 5, close to the report window), which is the business-account/profile lookup logic backing the My Business Info page. This aligns with the test's own documented known-failure note that the four-section layout breaks for HPSI accounts due to a logged issue, while non-HPSI Primary accounts render correctly \u2014 confirming a genuine, already-identified defect rather than an intentional redesign.",
+ "final_expected_behavior": "The My Business Info page MUST render exactly four sections, each correctly populated, for a standard (non-HPSI) Primary customer account \u2014 this works as expected. However, this is a known regression to catch: for HPSI accounts, the four-section layout is broken, correlating with a CaseLookup.php 'Undefined array key region_code' warning (Venture7/BusinessAccount module, 4 occurrences observed). T",
+ "extracted_at": "2026-08-17"
+}

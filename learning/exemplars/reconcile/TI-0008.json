@@ -1,0 +1,24 @@
+{
+ "subject_id": "TI-0008",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0067",
+  "OBS-0748",
+  "OBS-0749",
+  "OBS-0750",
+  "OBS-0751",
+  "OBS-0752"
+ ],
+ "reasoning": "No CRITICAL/ERROR cluster specifically concerns onboarding-to-order placement with STANDARD delivery or NAV forwarding; the only relevant onboarding error (OBS-0001, NoSuchEntityException on customer lookup) is tied to email/website lookup failures unrelated to a just-completed, approved onboarding flow placing an order. Meanwhile routine INFO activity shows healthy order placement ('Order Placed! Waiting for account approval') and successful downstream NAV order creation ('Creating NAV order with BP Order Number'), which is consistent with the spec's expected behavior. Payment-decline and Stripe card errors are generic checkout noise unrelated to the onboarding+STANDARD-delivery flow specif",
+ "final_expected_behavior": "A STANDARD order is accepted and submitted successfully right after onboarding; the order is created with standard delivery priority, appears in the user's order history with the correct status, and is forwarded to downstream NAV/Salesforce processing as expected.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0088",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only cluster tagged onboarding (OBS-0001, NoSuchEntityException on email lookup in CustomerRegistry) is a generic 'check if customer exists' exception pattern common to many login/registration paths, not specifically tied to the HPSI multi-tab onboarding flow, BP admin verification, pricing profile, or delivery-fee logic this intent tests. No other CRITICAL/ERROR cluster references HPSI, BP contact/location, onboarding tabs, or the $32.26/$250 delivery fees, so there is no relevant signal confirming or contradicting this intent's detailed expected behavior.",
+ "final_expected_behavior": "Customer is successfully onboarded and the portal displays 'Your account has been successfully created and activated.' Registration form exposes only email and default-password fields. After submission, BP admin shows the contact created in active status across BP contact report, Email Log, Customer log, and Customer activity. Onboarding Tab 1 loads pre-filled editable business details. BP admin M",
+ "extracted_at": "2026-08-17"
+}

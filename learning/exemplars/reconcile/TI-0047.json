@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0047",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.78,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a fatal PHP Error \u2014 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' \u2014 thrown directly inside Venture7/Stripe/Controller/Payment/Index.php, the exact controller that handles the Pay Now click for this intent. This would cause the payment submission to Stripe to fail outright rather than complete and redirect to order confirmation, contradicting the spec. It occurred 4 times as recently as Aug 3, 2026, close to the current test window, indicating an active code defect rather than an intentional change (card-decline CardException clusters like OBS-0007/OBS-4132/OBS-4138 are unrelated expected-decline scenarios, not this happy-path flow).",
+ "final_expected_behavior": "Clicking the Pay Now button triggers Stripe payment processing; the payment request is submitted to Stripe, the transaction completes successfully, and the user is redirected to an order confirmation page with the order recorded in the system. REGRESSION TO CATCH: production logs show a fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' error in Venture7/Stripe/Controller",
+ "extracted_at": "2026-08-17"
+}

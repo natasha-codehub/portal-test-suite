@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0005",
+ "skill": "reconcile",
+ "label": {
+  "source": "two_oracles",
+  "label": "confirmed_defect",
+  "detail": "log recurrence and a human verdict agree"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-0004",
+  "OBS-0010",
+  "OBS-0037"
+ ],
+ "reasoning": "OBS-0004 (CRITICAL, 6 occurrences) is a 'DeleteOrphanedLocation Error: Provided parent id ... is not aligned with parent id ... of provided location' from the CorporateAccount location module, and OBS-0010/OBS-0037 (7 occurrences each) are NoSuchEntityException 'No such entity with addressId' thrown from Venture7/CorporateAccount/Model/LocationManagement.php \u2014 both directly implicate the Parent/Location linkage that this intent's log-verification step depends on. This aligns with the test_data_hints explicitly flagging Sprint 71 and Sprint 74 as Fail for 'regression in log-write step of onboarding workflow', while earlier sprints passed, indicating the parent-location association/logging bro",
+ "final_expected_behavior": "Both the Parent company record and its associated Location record must be present in the respective logs (Salesforce, NAV integration, or admin audit logs) immediately after onboarding completes. This is a regression to catch: observed logs show a parent-id/location-id mismatch ('DeleteOrphanedLocation Error: Provided parent id is not aligned with parent id of provided location', 6 occurrences) an",
+ "extracted_at": "2026-08-17"
+}

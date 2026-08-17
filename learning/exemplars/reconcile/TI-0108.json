@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0108",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern admin user password reset, the admin user update notification template, or the 'users' feature area. The one generic email-transport failure (OBS-0016, SendGrid 550 sender-identity rejection) is a narrow, one-day (2026-06-23) uncategorized SMTP issue with no context tying it to password-reset or admin-notification emails specifically, so it is too tenuous to cite as evidence of a regression in this flow.",
+ "final_expected_behavior": "Upon a successful portal password reset, the system automatically sends an admin user update notification email to the email address linked to the account; the email is delivered and contains appropriate notification content identifying the account and the change event",
+ "extracted_at": "2026-08-17"
+}

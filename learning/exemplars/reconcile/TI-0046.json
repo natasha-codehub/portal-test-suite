@@ -1,0 +1,22 @@
+{
+ "subject_id": "TI-0046",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.85,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4132",
+  "OBS-0013",
+  "OBS-4131",
+  "OBS-4149"
+ ],
+ "reasoning": "OBS-4132 (Stripe\\Exception\\CardException 'Your card was declined.', 10 occurrences) plus the matching wallet-level ERROR clusters OBS-0013/OBS-4131/OBS-4149 confirm that declined-card attempts are correctly caught and surfaced as CardException/payment-failure errors during checkout, with no evidence of orders being created despite the decline. This matches the spec's expectation that Stripe rejects the declined card, blocks order creation, and surfaces a failure message.",
+ "final_expected_behavior": "Stripe rejects the declined card and returns a payment failure; the order is NOT created or submitted, an appropriate error message is displayed to the user on the payment step, and the user is given the opportunity to re-enter payment details or choose an alternative method.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0001",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only feature_area='onboarding' cluster (OBS-0001, NoSuchEntityException by email in CustomerRegistry) is a generic customer-lookup exception that commonly fires during login/password-reset attempts platform-wide and is not clearly tied to the post-onboarding 'My Business' page render. The CorporateAccount/LocationManagement 'No such entity with addressId' clusters (OBS-0010/OBS-0037) and the DeleteOrphanedLocation error (OBS-0004) concern multi-location address cleanup/management, not the company/account detail display on the My Business page itself, so they are too indirect to confidently attribute to this UI flow. No cluster references the My Business page, company profile fields, or o",
+ "final_expected_behavior": "After onboarding completes successfully, the My Business page is accessible and displays accurate company and account details (e.g., company name, billing/shipping address, contact information, and account status); all sections render without errors and reflect the data submitted during onboarding",
+ "extracted_at": "2026-08-17"
+}

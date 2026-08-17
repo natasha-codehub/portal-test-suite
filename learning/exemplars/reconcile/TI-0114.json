@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0114",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "dashboard",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation touches the Dashboard module, 'Last Order Date' section, or the 'Repeat Last Order' button/flow. The only tangentially related clusters (OBS-0005 Invoice\\Item::setOrderItem TypeError, OBS-0012 AutoInvoice saveOrderImportLog date() error) concern the AutoInvoice module's invoice generation pipeline, not the dashboard's rendering of order-state-dependent UI elements, so they are not a confident match to this specific intent's flow.",
+ "final_expected_behavior": "When no order exists, the section displays 'No Order placed'. After a Content-only order (with invoice generated), the section shows the correct last order date and a 'Repeat Last Order' button; clicking that button redirects the user to the All Products page. After a Content + Resource order, the Repeat Last Order button still appears and still redirects to All Products page with no prefilled car",
+ "extracted_at": "2026-08-17"
+}

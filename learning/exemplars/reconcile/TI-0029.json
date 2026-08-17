@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0029",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.83,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The available Salesforce-area log observations only show INFO-level Case priority updates, none touching Account creation, NAV ID fields, or Business Central integration/sync. No CRITICAL/ERROR clusters reference Salesforce accounts, NAV IDs, or BC/Dynamics integration, so there is no log signal \u2014 relevant or contradictory \u2014 for this intent within the observation window.",
+ "final_expected_behavior": "The NAV ID field on the Salesforce account record is populated with a valid ID that originates from Microsoft Dynamics Business Central; the value matches the corresponding customer/company record in BC and is not blank, placeholder, or locally generated",
+ "extracted_at": "2026-08-17"
+}

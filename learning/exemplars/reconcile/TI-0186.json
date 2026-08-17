@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0186",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.83,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "Both OBS-0002 (28 occurrences, 'Undefined array key exp_month' in Venture7/Stripe payment_methods.phtml) and OBS-0015 (14 occurrences, 'Attempt to read property last4 on null' in Venture7/Stripe/Helper/Card.php) fire directly within the Stripe saved-cards/payment-methods rendering flow this intent covers \u2014 the exact page where a newly tokenized card should appear with its expiry and last-4 digits. These indicate the stored card object is missing/null expected fields when the saved payment methods list is rendered, contradicting the spec's expectation that 'the saved card appears in the account's saved payment methods list' cleanly after tokenization. Card-decline errors (OBS-0007, OBS-4132, ",
+ "final_expected_behavior": "The new card is successfully tokenized through Stripe; a Stripe payment method token is created and stored against the account; raw card data is never persisted on the platform; the saved card appears in the account's saved payment methods list and is available for selection on future checkouts. REGRESSION TO CATCH: the observed system throws 'Undefined array key \"exp_month\"' (OBS-0002, 28 occurre",
+ "extracted_at": "2026-08-17"
+}

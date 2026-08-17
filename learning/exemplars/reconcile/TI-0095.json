@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0095",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL 'Undefined array key \"region_code\"' warning from Venture7/BusinessAccount/Model/CaseLookup.php, the module responsible for building the Salesforce case payload (state/region-derived fields like price profile and state code) \u2014 directly overlapping this intent's requirement that state be sent as a state code and used to determine the Aramark price profile. It fired 4 times on 2026-08-05, close to the current test window, indicating the region_code field used in case creation is sometimes missing/undefined, which could break the state-code-to-price-profile logic the spec requires even though an earlier smoke run for arama25@yopamil.com passed.",
+ "final_expected_behavior": "Customer onboards successfully; Salesforce case is created and assigned to Bottler Setups with price profile (ARAMKCTL, ARAMKNE, ARAMKNYC, ARAMKS, or ARAMKW) determined by the state entered \u2014 ARAMKNYC when state=NY and city=New York/NYC, ARAMKNE when state=NY only; portal user is set to Payment Status=NEW, ACCEPT OFFLINE ACH=NO, ACCEPT OFFLINE TERMS=YES; Location_Identifier__c receives 'Aramark' i",
+ "extracted_at": "2026-08-17"
+}

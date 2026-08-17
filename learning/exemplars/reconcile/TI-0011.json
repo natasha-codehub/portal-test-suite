@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0011",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.75,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The salesforce-area INFO clusters (OBS-0830, OBS-1221, OBS-3329, OBS-3340, OBS-3855) only show cases being escalated TO 'High' or 'Emergency' priority \u2014 none show a case remaining at Medium or being altered when no order was submitted, so they don't directly confirm or contradict this specific 'Medium + no order \u2192 stays Medium' rule. No CRITICAL/ERROR cluster touches Salesforce case-priority logic at all; the platform's errors are all in checkout/payment/wallet/login/uncategorized areas unrelated to this onboarding case-priority flow.",
+ "final_expected_behavior": "When the IOS case priority is Medium and no order was submitted, the IOS case priority remains unchanged at Medium \u2014 the system does not escalate, downgrade, or otherwise alter the case priority",
+ "extracted_at": "2026-08-17"
+}

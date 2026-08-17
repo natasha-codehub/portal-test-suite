@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0013",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No CRITICAL/ERROR cluster describes the checkout page failing to render the onboarding-configured delivery address or product line items (SKUs/quantities/prices). The address-adjacent errors (OBS-0010, OBS-0037, OBS-0004) originate from Venture7/CorporateAccount LocationManagement's addressId lookup/orphan-cleanup logic, a backend location-management flow distinct from checkout-page rendering, and the remaining checkout-area CRITICAL/ERROR clusters concern Stripe payment processing, card declines, and unrelated template bugs \u2014 none touch address/product display accuracy. This intent's consistent 'Pass' history across sprints and lack of matching signal support no_observation.",
+ "final_expected_behavior": "The checkout page correctly displays the delivery address configured during onboarding and lists all added products with accurate details (product names, SKUs, quantities, and prices); no address or product data is missing, mismatched, or carried over from another account",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0301",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters touch Account Services, account closure requests, or any related form-rendering module \u2014 the errors present concern Stripe payment/checkout, location management, customer registry, and unrelated noise/probe paths. Additionally, this is a client-side rendering performance threshold (\u22640.5s) which server-side Monolog logs cannot substantiate either way.",
+ "final_expected_behavior": "The account closure request form renders and is ready for input within 0.5 seconds of navigation",
+ "extracted_at": "2026-08-17"
+}

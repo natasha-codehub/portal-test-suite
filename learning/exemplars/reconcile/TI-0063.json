@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0063",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint_71"
+ },
+ "decision": "no_observation",
+ "confidence": 0.82,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The wallet/checkout error clusters (OBS-0013, OBS-0017, OBS-0020, OBS-0021, OBS-0022, OBS-0033, OBS-0034, OBS-0038, OBS-4149, OBS-4131, OBS-4138) are all Stripe *credit card* decline/failure messages tied to card payment flows, not ACH bank-transfer invoice payments, and none reference the Crone account, invoice status transitions, or ACH routing/account processing. No cluster in the log window concerns the ACH-on-invoice flow this intent tests, so there is no relevant signal either confirming or contradicting the spec.",
+ "final_expected_behavior": "The ACH payment is processed successfully for the Crone account; the corresponding invoice status updates to 'Paid', the ACH transaction is recorded against the account, and the payment is reflected in the invoice/payment history without errors",
+ "extracted_at": "2026-08-17"
+}

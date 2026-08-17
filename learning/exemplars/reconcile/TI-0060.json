@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0060",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "Both observations originate from the Venture7\\AutoInvoice module, which handles CSV-based invoice import/creation against orders \u2014 the exact flow this intent exercises. OBS-0005 shows a TypeError (setOrderItem() given null Order\\Item) thrown from InvoiceManagement during invoice creation, and OBS-0012 shows the import's own error-logging path (saveOrderImportLog) failing with a date() TypeError, meaning failed/invalid CSV import attempts (such as one with a bad card) are not being cleanly rejected with a validation message but instead surface as unhandled PHP TypeErrors. This contradicts the spec's expectation of a graceful 'Invalid card' validation response with the order left unchanged.",
+ "final_expected_behavior": "The system validates the card details supplied in the CSV and rejects the Rental Invoice creation attempt with a clean validation error (e.g., 'Invalid card' message or error row in response); no Rental Invoice is created or posted against the order, and the order remains unchanged. NOTE: Regression to catch \u2014 observed logs show the AutoInvoice import path throwing unhandled TypeErrors (Venture7\\A",
+ "extracted_at": "2026-08-17"
+}

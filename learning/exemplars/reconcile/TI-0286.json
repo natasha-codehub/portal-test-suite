@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0286",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side performance/timing measurement (Dashboard \u2192 My Orders page load under 0.5s) which is not something Monolog/server logs capture \u2014 logs record exceptions and errors, not page render timings. None of the CRITICAL/ERROR clusters concern the orders dashboard navigation or page-load performance; the relevant clusters are all about checkout/payment/onboarding/security-probe noise. No log signal exists to confirm or contradict this performance threshold.",
+ "final_expected_behavior": "The My Orders page fully loads within 0.5 seconds of navigation from the Dashboard, meeting the performance threshold on Magento 2.4.6-p9",
+ "extracted_at": "2026-08-17"
+}

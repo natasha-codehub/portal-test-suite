@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0006",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation ties onboarding completion, RUSH delivery designation, or downstream NAV/Salesforce processing together with checkout order placement. OBS-0001 (NoSuchEntityException for customer lookup) is onboarding-related but concerns email/website lookup failures, not order placement flow post-onboarding, and the checkout errors present (Stripe card declines, Stripe template warnings, AutoInvoice issues) are generic payment/invoice failures unrelated to RUSH delivery priority or NAV/Salesforce integration for newly onboarded users. The INFO cluster 'Creating NAV order with BP Order Number' shows NAV integration is functioning routinely but gives no RUSH-specific signal. This intent has c",
+ "final_expected_behavior": "The RUSH order is accepted and submitted successfully right after onboarding completes; the order is created with RUSH delivery priority, appears in order history with the correct RUSH designation, and is processed downstream in NAV and Salesforce accordingly",
+ "extracted_at": "2026-08-17"
+}

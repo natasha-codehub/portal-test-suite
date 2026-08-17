@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0162",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.82,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate observations tagged 'location' (OBS-0004, OBS-0010, OBS-0037) concern address/parent-hierarchy management errors (NoSuchEntityException on addressId, orphaned location parent mismatches) rather than the Orders Summary dashboard's location-dropdown metric recalculation (Total Orders, Open Orders, Total Amount Due). No cluster touches the My Orders summary widget or its metric aggregation logic, so there is no relevant signal for this UI/functional flow in the observation window.",
+ "final_expected_behavior": "Each of the three summary metrics \u2014 Total Orders, Open Orders, and Total Amount Due \u2014 updates dynamically and reflects accurate, location-specific data each time a different location is selected from the dropdown; no stale values from a previous location are shown",
+ "extracted_at": "2026-08-17"
+}

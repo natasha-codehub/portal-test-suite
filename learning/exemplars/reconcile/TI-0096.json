@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0096",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL warning ('Undefined array key \"region_code\"') thrown from Venture7/BusinessAccount/Model/CaseLookup.php \u2014 the exact module responsible for building the Salesforce onboarding case and determining the state-based Regional Market Rate price profile (UBWEST/UBSOUTH/UBNEAST/UBCENTRAL) described in this intent. Its presence (4 occurrences, most recent Aug 5) indicates the region-to-price-profile lookup used for case creation is silently failing to find region_code for some inputs, which directly threatens the spec's requirement that the correct regional price profile be set on the Salesforce case. No other observations (Stripe card declines, generic NoSuchEntityException by ",
+ "final_expected_behavior": "Customer onboards successfully via the Not Affiliated path; a Salesforce case is created with SOP 'Implementation of Service' assigned to Owner 'Bottler Setups'; the price profile on the case is set to Regional Market Rate (UBWEST, UBSOUTH, UBNEAST, or UBCENTRAL based on the state entered); all 5 onboarding steps are recorded in the onboarding logs; a BP Location record is created and the user is ",
+ "extracted_at": "2026-08-17"
+}

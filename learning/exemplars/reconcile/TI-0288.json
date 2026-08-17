@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0288",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side performance measurement (page load time for the Print Order page) which is not something Monolog application logs capture. None of the observed CRITICAL/ERROR clusters relate to order printing, the Order Summary page, or page load performance; all relevant clusters concern checkout payment failures, Stripe integration errors, or unrelated path-probing/security noise. No log signal exists to confirm or contradict the 2.1s load-time expectation.",
+ "final_expected_behavior": "The 'Print order' page fully loads within 2.1 seconds after the hyperlink is clicked, confirming acceptable performance on Magento 2.4.6-p9",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0280",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a page-load performance measurement (Forgot Password page load time <1.7s), which requires client-side timing/RUM data not present in these backend exception/error log clusters. The login-area observations found (OBS-0024 invalid login, OBS-0031 session expired, OBS-0042 info logs) concern authentication/session logic, not page load performance, and no relevant timing signal exists in the log-derived observations.",
+ "final_expected_behavior": "The Forgot Password page fully loads within 1.7 seconds of being requested; all page elements (form fields, submit button, branding) are rendered and interactive within that threshold",
+ "extracted_at": "2026-08-17"
+}

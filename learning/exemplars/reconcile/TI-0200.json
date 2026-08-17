@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0200",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.78,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' thrown directly from Venture7/Stripe/Controller/Payment/Index.php:79 \u2014 the exact controller that handles the Pay Now click during the Stripe checkout flow. This is a genuine code defect (missing method) that would abort order placement instead of authorizing payment and redirecting to confirmation, directly contradicting the intent's expected success path. The various Stripe CardException clusters (declined/insufficient funds/etc.) are legitimate simulated bad-card scenarios and not evidence against the happy-path spec, so they were excluded.",
+ "final_expected_behavior": "Clicking the Pay Now button triggers Stripe payment processing; the transaction is authorized and confirmed, the order is placed successfully, and the user is redirected to an order confirmation page with a valid order ID. REGRESSION TO CATCH: observed logs show the Pay Now controller (Venture7/Stripe/Controller/Payment/Index.php:79) throwing a fatal 'Call to undefined method Venture7\\Stripe\\Helpe",
+ "extracted_at": "2026-08-17"
+}

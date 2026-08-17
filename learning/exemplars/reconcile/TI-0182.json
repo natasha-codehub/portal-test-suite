@@ -1,0 +1,34 @@
+{
+ "subject_id": "TI-0182",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.68,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4132",
+  "OBS-0007",
+  "OBS-4138",
+  "OBS-0006",
+  "OBS-4131",
+  "OBS-0013",
+  "OBS-0017",
+  "OBS-0022",
+  "OBS-0020",
+  "OBS-0021",
+  "OBS-4149",
+  "OBS-0038",
+  "OBS-0033",
+  "OBS-0034",
+  "OBS-4134",
+  "OBS-0015"
+ ],
+ "reasoning": "The bulk of the Stripe CardException clusters (OBS-4132, OBS-0007, OBS-4138, OBS-0006, OBS-4131) and their matching user-facing 'Your card was declined/insufficient funds/etc.' messages (OBS-0013, OBS-0017, OBS-0020, OBS-0021, OBS-0022, OBS-0033, OBS-0034, OBS-0038, OBS-4149) confirm the expected decline handling and clear error messaging described in the intent. However, OBS-4134 is a CRITICAL fatal 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' thrown directly inside Venture7\\Stripe\\Controller\\Payment\\Index.php:79 \u2014 the exact controller handling this payment flow \u2014 occurring 4 times as recently as Aug 3. This strongly suggests that after a card is declined, the code",
+ "final_expected_behavior": "Stripe returns a declined/failed response; the portal displays a clear, user-facing error message (e.g. 'Your payment was declined'); the order is NOT created or confirmed; the cart remains intact and the user is returned to the payment step to retry with valid details; no charge is applied to the customer. REGRESSION TO CATCH: Venture7\\Stripe\\Controller\\Payment\\Index.php throws a fatal 'Call to u",
+ "extracted_at": "2026-08-17"
+}

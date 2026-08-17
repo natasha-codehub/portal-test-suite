@@ -1,0 +1,33 @@
+{
+ "subject_id": "TI-0190",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "human_review",
+ "confidence": 0.5,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4132",
+  "OBS-0007",
+  "OBS-4138",
+  "OBS-0006",
+  "OBS-4131",
+  "OBS-0013",
+  "OBS-0017",
+  "OBS-0020",
+  "OBS-0021",
+  "OBS-0022",
+  "OBS-4149",
+  "OBS-0033",
+  "OBS-0034",
+  "OBS-0038",
+  "OBS-0016"
+ ],
+ "reasoning": "Numerous Stripe CardException / wallet-level clusters (declined card, insufficient funds, incorrect number, unsupported purchase type, etc., 1-38 occurrences each) confirm that invalid-card payment attempts are correctly detected and rejected rather than falsely succeeding, which satisfies half of the intent's expectation. However, no observation directly confirms that a customer/admin email notification is actually sent for these declines, and there is a distinct transactional-email delivery failure (OBS-0016: SendGrid 550 'from address does not match verified Sender Identity', 6 occurrences on 2026-06-23) that would block ANY outbound Magento email during that window, including a payment-f",
+ "final_expected_behavior": "When a payment attempt fails due to an invalid/declined card in the Stripe saved-cards flow, the system must reject the order (confirmed working via CardException handling) and must reliably deliver a payment-failure/decline email notification to the customer/admin \u2014 no success email should be sent. Verify this holds given the observed SendGrid Sender Identity email-delivery failure window; if ema",
+ "extracted_at": "2026-08-17"
+}

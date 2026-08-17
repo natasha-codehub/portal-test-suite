@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0291",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_fail",
+  "detail": "a tester recorded FAIL in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent measures response-time performance of the 'Activate a user' action on the My Users page. None of the observed CRITICAL/ERROR clusters relate to user activation, the users feature area, or My Users functionality \u2014 they concern checkout, Stripe payments, location management, onboarding lookups, and scanner noise. Log-based clusters do not carry timing/performance data needed to validate a 0.7s threshold, so there is no relevant signal to confirm or refute this performance expectation.",
+ "final_expected_behavior": "The 'Activate a user' action completes and the user is activated within a response time of 0.7 seconds on Magento 2.4.6-p9; any result outside this threshold is considered a performance regression",
+ "extracted_at": "2026-08-17"
+}

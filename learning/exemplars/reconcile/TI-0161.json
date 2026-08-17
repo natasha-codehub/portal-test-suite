@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0161",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to the My Orders page load, order listing, location-scoped filtering, or empty state behavior. Relevant errors present are all in checkout (Stripe/payment), location deletion/address, onboarding, and unrelated noise (bot scans, static file issues) \u2014 none touch order retrieval or display logic for Primary/Sub-users.",
+ "final_expected_behavior": "My Orders page loads successfully without errors. Orders are displayed according to the user's access scope: Sub-users see orders scoped to their assigned location, Primary users see orders at the parent/company level. When no orders exist for the user's scope, the empty state message 'You haven't placed any orders yet' is displayed.",
+ "extracted_at": "2026-08-17"
+}

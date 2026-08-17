@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0297",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "profile",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a page-load performance measurement for the My Profile page, which requires timing/APM instrumentation not present in Monolog error/exception logs. None of the CRITICAL/ERROR clusters (Stripe payment failures, checkout/AutoInvoice errors, security probe 404s, OpenSearch index issues) relate to the My Profile page or its load performance.",
+ "final_expected_behavior": "The My Profile page fully loads within 1.5 seconds on a Magento 2.4.6-p9 environment",
+ "extracted_at": "2026-08-17"
+}

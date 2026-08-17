@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0057",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "Both observations originate from the Venture7\\AutoInvoice module, which is the exact code path for creating invoices against orders (including CSV-driven imports) referenced by this intent. OBS-0005 is a TypeError in InvoiceManagement.php where Invoice\\Item::setOrderItem() receives a null Order\\Item instead of the expected object \u2014 meaning invoice creation against the order can fail outright rather than succeed as the spec requires. OBS-0012 shows OrderImportLogManagement::saveOrderImportLog failing 30 times with a date() TypeError, indicating the CSV/order-import logging path (used when invoice data is submitted via import) is throwing rather than completing cleanly, contradicting the spec'",
+ "final_expected_behavior": "The Content Invoice is successfully created and linked to the specified order; the valid card payment is accepted and recorded against the invoice; the invoice appears in the account's invoice list with correct status, amount, and order reference; CSV-sourced data is parsed and applied without errors. REGRESSION TO CATCH: the AutoInvoice module currently throws a TypeError in InvoiceManagement.php",
+ "extracted_at": "2026-08-17"
+}

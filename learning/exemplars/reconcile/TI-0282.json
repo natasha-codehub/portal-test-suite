@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0282",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side performance measurement (Dashboard page load time \u22641.5s after login/forgot-password redirect), which is not something server-side Monolog logs capture. The login-area observations present (invalid login/password errors, session expiry, login observer INFO noise) are unrelated to page load performance and none indicate a redirect failure or dashboard rendering defect. No relevant performance or dashboard-load signal exists in the log window.",
+ "final_expected_behavior": "After completing the login or Forgot Password flow, the Dashboard page fully loads within 1.5 seconds of the redirect being triggered; no performance degradation is observed on the landing page",
+ "extracted_at": "2026-08-17"
+}

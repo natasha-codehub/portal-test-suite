@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0071",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint_71"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "OBS-0001 is tagged 'onboarding' but it's a NoSuchEntityException thrown by CustomerRegistry::retrieveByEmail \u2014 this is Magento's normal control-flow exception used to check whether an email is already registered (thrown and caught internally), not a rendering or validation failure of the onboarding wizard's first tab. Its high occurrence count (90) over the week is consistent with routine new-signup email-uniqueness checks, not a defect in field rendering/validation/progression. No other CRITICAL/ERROR cluster touches the onboarding wizard's tab UI, field validation, or step-progression logic; the remaining errors are checkout/Stripe/payment/security-scan noise unrelated to this intent.",
+ "final_expected_behavior": "The first tab of the onboarding form renders correctly with all expected fields (e.g. company/account information, primary contact details); field validations fire appropriately on invalid input, required fields are marked, and the tab allows progression to the next step when valid data is entered",
+ "extracted_at": "2026-08-17"
+}

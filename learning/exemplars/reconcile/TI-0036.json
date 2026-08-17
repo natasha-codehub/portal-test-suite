@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0036",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern user creation, company hierarchy assignment, or role/permission management within the B2B company structure. The relevant errors are all in checkout/payment (Stripe), location/address management, or unrelated noise (media path probes, search index) \u2014 none touch the user-creation-within-hierarchy flow this intent tests.",
+ "final_expected_behavior": "The new user is created successfully on the portal, is assigned to the correct company and position within the restructured hierarchy, and appears in the user list under the appropriate parent company or sub-unit; the user's role and permissions reflect the hierarchy's current structure.",
+ "extracted_at": "2026-08-17"
+}

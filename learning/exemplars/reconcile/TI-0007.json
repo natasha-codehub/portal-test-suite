@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0007",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "nav-integration",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern NAV order transmission, Bypass Hold, or credit hold logic. The only nav-integration observation (OBS-1865) is an INFO-level ACR sync message unrelated to Bypass Hold or order processing, and no error signal in checkout/onboarding relates to hold-bypass or NAV order creation failures.",
+ "final_expected_behavior": "When a Bypass Hold is applied to the account or order, the order bypasses the standard credit/order hold logic and is successfully transmitted to Microsoft Dynamics NAV; a valid NAV order record is created with the expected line items, status, and account linkage, without being blocked or stuck in a hold queue.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0062",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.68,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters mention ACH, the Invoices & Payments portal section, or bank-transfer processing. The closest candidates (OBS-0005, OBS-0012) originate from the Venture7\\AutoInvoice module's background order-import/invoice-relation logic, which is a distinct automated invoicing pipeline rather than the manual 'create ACH invoice in the portal' flow this intent exercises, and all remaining checkout/wallet errors are Stripe card-decline failures unrelated to ACH. No genuinely relevant signal exists in the observation window.",
+ "final_expected_behavior": "An ACH invoice is successfully created and saved; it appears in the invoice list with the correct payment method (ACH), invoice amount, status (e.g. Pending or Open), and associated order/account details. The invoice is transmitted or queued for ACH bank-transfer processing and is visible to the account holder and admin.",
+ "extracted_at": "2026-08-17"
+}

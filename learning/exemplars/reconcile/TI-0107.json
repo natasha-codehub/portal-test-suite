@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0107",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern order-cancellation status display or the 'Process Cancelled Order' email template/flow. The only tangentially related item, OBS-0016 (SendGrid 550 sender-identity error causing generic mail-send failures), is a broad transactional-email infrastructure issue, not scoped to the cancellation email, and it only appeared briefly on 2026-06-23 with no recurrence in over a month, so it doesn't provide a confident signal against this specific intent's flow.",
+ "final_expected_behavior": "The cancelled order displays a status of 'Canceled' on the My Orders page status bar, and a cancellation notification email is automatically sent to the user's registered email address upon order cancellation",
+ "extracted_at": "2026-08-17"
+}

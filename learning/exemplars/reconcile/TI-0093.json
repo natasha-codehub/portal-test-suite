@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0093",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL 'Undefined array key \"region_code\"' warning fired 4 times from Venture7/BusinessAccount/Model/CaseLookup.php \u2014 the module responsible for the case/account lookup logic that feeds Salesforce case creation and state-code transmission described in this intent. Since the spec explicitly requires the state to be sent to Salesforce as a code (region_code) and the Salesforce case to be created correctly, a missing region_code key during case lookup is a genuine defect in this exact flow, not an unrelated error, so this is a regression to catch rather than a spec issue. Confidence is moderate because the cluster doesn't explicitly mention SODEXO or Unit Number/ZIP lookup, so t",
+ "final_expected_behavior": "When a valid Unit Number and ZIP code are entered during SODEXO Affiliate onboarding, the system fetches and prefills the matching account data and lands the user on Onboarding Tab 2 with editable prefilled details, with all downstream BP Admin, Salesforce, onboarding log, and portal payment records created as specified (state transmitted to Salesforce as a code, case with SOP='Implementation of S",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0023",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a pure UI navigation/rendering check across five specific Account Services sub-pages (Request Account Closure, New Location, Delivery Days, Update Address, Contact Us). The closest candidates \u2014 OBS-0010/OBS-0037 (NoSuchEntityException on addressId in CorporateAccount/LocationManagement) and OBS-4137 (undefined region_code in BusinessAccount/CaseLookup) \u2014 are backend errors tied to specific data-processing edge cases (missing addressId, missing region_code during a case lookup submission), not to the act of navigating to and rendering these menu pages/forms themselves, and none reference 404s, broken links, or a page failing to load. They're plausible but too indirect to confid",
+ "final_expected_behavior": "Every Account Services navigation item is reachable and renders its corresponding page or form without errors; each sub-section (Request Account Closure, Request Service for a New Location, Request Different Delivery Days, Update My Delivery Address, Need Help? Contact Us) loads correctly with the expected UI elements and no broken links or 404 responses",
+ "extracted_at": "2026-08-17"
+}

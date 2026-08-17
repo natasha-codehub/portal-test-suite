@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0072",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint_71"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI-level check of the second tab of the onboarding registration wizard (field rendering, layout, data entry). The only onboarding-tagged cluster (OBS-0001, NoSuchEntityException on customer email lookup) concerns a backend email-existence check, not the tab's field rendering or client-side form functionality, and all other CRITICAL/ERROR clusters belong to unrelated areas (checkout/Stripe payments, wallet, location, login). No log signal speaks to this specific tab-rendering flow.",
+ "final_expected_behavior": "The second tab of the onboarding form renders correctly, displays all expected fields (e.g. business details, contact information, or shipping address depending on form design), allows data entry, and does not produce layout errors or validation failures on load",
+ "extracted_at": "2026-08-17"
+}

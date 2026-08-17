@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0028",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The available salesforce-area INFO logs only relate to Salesforce Case priority updates (support case handling), not Account/Location/Parent account creation or the hierarchy sync flow this intent describes. None of the ~38 CRITICAL/ERROR clusters touch Salesforce account creation, parent-location linking, or Magento B2B company/account sync; the location/address-related errors (OBS-0010, OBS-0004, OBS-0037) concern Magento CorporateAccount address/location deletion issues, not Salesforce account creation itself, and the intent's own observed_statuses show consistent Pass results across 5 sprints. No relevant log signal exists for this intent's flow.",
+ "final_expected_behavior": "Both the Parent account and the Location (child) account are successfully created in Salesforce with the correct parent-location hierarchy; the accounts are linked to each other, carry the appropriate account type designations, and are available for downstream sync to the Magento B2B portal for company/account onboarding",
+ "extracted_at": "2026-08-17"
+}

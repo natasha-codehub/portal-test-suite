@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0202",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "fixed",
+  "detail": "defect presence established by reading source: FIXED"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "The Venture7/Stripe module that renders saved-card state (payment_methods.phtml, Card.php) shows two related defects: OBS-0002 (Undefined array key \"exp_month\" in payment_methods.phtml, 28 occurrences) and OBS-0015 (Attempt to read property \"last4\" on null in Venture7/Stripe/Helper/Card.php, 14 occurrences, spanning nearly the full week including as recently as Aug 4). Both concern the exact code path that determines/renders whether a saved card exists \u2014 the same logic that should drive the conditional radio-button label this intent tests \u2014 indicating the saved-card detection/rendering is throwing warnings instead of cleanly resolving to the 'has card' vs 'no card' state as the spec expects.",
+ "final_expected_behavior": "When the user has at least one saved credit card in their wallet, the radio button label reads 'Use my saved card below' and the user can select the saved card to proceed; when no saved card exists, the label reads 'Add card details' and the user enters new card details. In both states checkout must complete without PHP warnings. This is a regression to catch: Venture7/Stripe/Helper/Card.php throw",
+ "extracted_at": "2026-08-17"
+}

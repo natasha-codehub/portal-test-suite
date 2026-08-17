@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0330",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "human_review",
+ "confidence": 0.48,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL 'Undefined array key \"region_code\"' warning from Venture7\\BusinessAccount\\Model\\CaseLookup.php, the same BusinessAccount/case-management module family that would plausibly back Salesforce case creation for account services flows like closure requests. However, the observation doesn't explicitly reference the closure form, Salesforce case subject/owner, or the 'Bottler Setups' queue, so it's unclear whether this defect impacts the specific closure-case-creation path this intent covers or a different case-lookup flow within BusinessAccount. This partial, ambiguous overlap warrants human review rather than a confident regression or agree call.",
+ "final_expected_behavior": "On submission of the account closure form, a Salesforce case is created with subject 'Closure request by [Location Name]', assigned to the 'Bottler Setups' owner/queue, and tagged with the portal flow 'Account closure request from Account Services'; all form details entered by the user are accurately reflected in the resulting case record. A human should verify whether the recurring 'Undefined arr",
+ "extracted_at": "2026-08-17"
+}

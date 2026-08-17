@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0159",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "location",
+ "intent_action": "",
+ "cited": [
+  "OBS-0010",
+  "OBS-0037"
+ ],
+ "reasoning": "OBS-0010 (CRITICAL, 7 occurrences) and its ERROR-level duplicate OBS-0037 both fire 'No such entity with addressId =' from Venture7/CorporateAccount/Model/LocationManagement.php \u2014 the exact module backing the My Location feature's address lookup. An empty/missing addressId causing a NoSuchEntityException when resolving a location's address directly contradicts the spec's expectation that clicking a location cleanly shows a populated 'Location Address' section, indicating a defect in the location-detail address retrieval rather than an intentional redesign.",
+ "final_expected_behavior": "The My Location page lists all locations with correct names, statuses, and information; each location name is clickable without errors; clicking a location expands or navigates to a detail view showing both 'Location Address' and 'Location Contacts' sections populated with accurate data. Regression to catch: Venture7/CorporateAccount/Model/LocationManagement.php throws NoSuchEntityException ('No s",
+ "extracted_at": "2026-08-17"
+}

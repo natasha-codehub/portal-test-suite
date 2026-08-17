@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0092",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.55,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL warning ('Undefined array key \"region_code\"') from Venture7/BusinessAccount/Model/CaseLookup.php, a module tied directly to the Business/Salesforce Case lookup logic this intent exercises (state-based price profile assignment and Salesforce Case creation with state code). It recurred 4 times as recently as Aug 5, right before the current test window, suggesting the state/region-code resolution used for Salesforce Case and price-profile assignment is intermittently failing to find an expected key \u2014 a defect against the spec's requirement that state be correctly resolved and sent as a state code. Other CRITICAL/ERROR clusters (Stripe card declines, generic NoSuchEntityEx",
+ "final_expected_behavior": "Customer registers successfully through the Sodexo affiliate flow; initial sign-up form exposes only email and default password fields. After registration, BP admin shows the contact in active status across BP contact report, Email Log, Customer log, and Customer activity. BP admin manage-parent shows company with status=new and location with status=inactive. With a valid Unit Number and ZIP code,",
+ "extracted_at": "2026-08-17"
+}

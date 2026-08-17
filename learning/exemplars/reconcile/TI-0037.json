@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0037",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 observed CRITICAL/ERROR clusters relate to company hierarchy restructuring or sub-user permission/access scope. The 'location'-area observations (OBS-0010, OBS-0004, OBS-0037) concern address/location entity lookups and orphaned location parent-mismatches, which are conceptually adjacent (company hierarchy nodes) but reference address/location IDs, not sub-user roles, permissions, or company hierarchy assignment \u2014 not a clear match to this intent's sub-user access-after-restructure flow. All other errors (Stripe payments, checkout, login auth, bot scanning noise) are unrelated. This is a UI/functional/db-level test with no direct log signal in the observation window.",
+ "final_expected_behavior": "Sub-user access rights, visible accounts, and permitted actions correctly reflect the restructured hierarchy; sub-users retain appropriate permissions in their new position and do not gain or lose access outside their designated scope after the restructure",
+ "extracted_at": "2026-08-17"
+}

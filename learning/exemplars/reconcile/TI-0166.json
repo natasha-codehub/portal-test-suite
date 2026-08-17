@@ -1,0 +1,22 @@
+{
+ "subject_id": "TI-0166",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012",
+  "OBS-4137",
+  "OBS-0015"
+ ],
+ "reasoning": "Several observations directly intersect this intent's multi-step order lifecycle flow: OBS-0005 is a TypeError in Venture7/AutoInvoice/Model/InvoiceManagement.php ('setOrderItem(): Argument #1 must be Order\\Item, null given') thrown during invoice creation \u2014 this is the exact mechanism that should transition an order to 'Invoiced' status (step 4), so a null OrderItem crashing invoice generation is a genuine regression. OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing on a malformed date() argument 30 times, which is the NAV order-import logging that underlies the Submitted/Processed status transitions (steps 2-3). OBS-4137 is an undefined array k",
+ "final_expected_behavior": "1. All placed orders are listed with Order Date and Order Total visible. 2. For a failed NAV placement the status shows 'Order Submitted' and a Salesforce case is created (regression: CaseLookup.php throws an undefined array key 'region_code' warning, 4 occurrences, which can break case creation/lookup). 3. For a successful NAV placement the status updates to 'Order Processed' (regression risk: Or",
+ "extracted_at": "2026-08-17"
+}

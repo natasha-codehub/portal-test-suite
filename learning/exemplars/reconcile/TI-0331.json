@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0331",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137",
+  "OBS-0010",
+  "OBS-0037"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL warning from Venture7/BusinessAccount/Model/CaseLookup.php ('Undefined array key \"region_code\"'), the module that builds/looks up Salesforce cases for account-services flows like delivery address change, firing 4 times as recently as Aug 5. In parallel, OBS-0010/OBS-0037 show NoSuchEntityException 'No such entity with addressId=' from Venture7/CorporateAccount/Model/LocationManagement.php (7 occurrences), indicating the location/address record referenced by the change request isn't resolving correctly. Together these point to a defect in the pipeline that captures delivery-address/location data and forwards it into the Salesforce case creation logic \u2014 a regression agai",
+ "final_expected_behavior": "All details entered on the delivery address change form must be correctly transmitted and a Salesforce case created with subject 'Delivery Address Change - by location Name', assigned to owner 'Bottler Setups', via the 'Delivery Address change from Account services' portal flow, with user confirmation shown. REGRESSION TO CATCH: logs show CaseLookup.php throwing an undefined array key 'region_code",
+ "extracted_at": "2026-08-17"
+}

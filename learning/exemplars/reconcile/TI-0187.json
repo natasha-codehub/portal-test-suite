@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0187",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.9,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "Both observations come directly from the Venture7/Stripe saved-cards rendering path (payment_methods.phtml and Helper/Card.php) that this intent exercises. OBS-0002 shows an 'Undefined array key exp_month' CRITICAL warning (28 occurrences) when rendering the expiry date, and OBS-0015 shows an 'Attempt to read property last4 on null' ERROR (14 occurrences, recurring through Aug 4) when rendering the masked card number. These directly contradict the spec's requirement that the saved cards list display correct card type, masked number/last4, and expiry with no errors.",
+ "final_expected_behavior": "The saved cards list loads successfully, displaying all Stripe-tokenized cards with correct card type, masked card number/last 4 digits, and expiry date, with no errors. This is a regression to catch: the observed system throws 'Undefined array key \"exp_month\"' warnings in payment_methods.phtml (28 occurrences) and 'Attempt to read property \"last4\" on null' warnings in Venture7/Stripe/Helper/Card.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0120",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No candidate observation relates to unauthenticated dashboard access control or session/redirect enforcement. Login-area observations present (OBS-0024 invalid login, OBS-0031 session expired, OBS-0042 login observer info) concern authentication failures or routine login flows, not the specific case of navigating directly to the dashboard without any session. Magento's built-in auth guard for customer/account is not evidenced as broken in any log cluster.",
+ "final_expected_behavior": "The application redirects the unauthenticated user to the login page, or displays an unauthorized-access error; the dashboard content is never rendered for a guest/unauthenticated session",
+ "extracted_at": "2026-08-17"
+}

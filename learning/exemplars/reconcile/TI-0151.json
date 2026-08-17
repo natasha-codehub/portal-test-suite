@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0151",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "cart",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern the minicart flow (add-to-cart, minicart display, NAV Part Number rendering, quantity/price recalculation, delete confirmation, or Checkout CTA navigation). The relevant errors present are all in checkout/payment (Stripe card declines, payment_methods.phtml warnings), location, onboarding, and generic scanner-probe noise \u2014 none touch the minicart UI or cart API this intent exercises.",
+ "final_expected_behavior": "After adding a product, the Minicart icon in the header immediately reflects the updated cart count. Clicking the icon opens the Minicart window displaying all product details \u2014 NAV Part Number, product name, product image, price, quantity field, and a Delete (trash bin) icon \u2014 accurately. Adjusting quantity via +/- controls updates the displayed price in real time. Clicking the Delete icon trigge",
+ "extracted_at": "2026-08-17"
+}

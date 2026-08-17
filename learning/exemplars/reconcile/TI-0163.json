@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0163",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.87,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 candidate CRITICAL/ERROR clusters touch Order History, Order View, Reorder logic, or invoice-status-driven button visibility for My Orders. The relevant clusters are all checkout/payment (Stripe card declines), location/address, onboarding, and generic scanner noise \u2014 none reference My Orders, Reorder, invoice generation, or the order view page fields this intent tests. This is a UI/flow-heavy intent with no matching log signal in the observation window.",
+ "final_expected_behavior": "Order History lists all orders for the selected location. Reorder button appears only for Content orders that have an invoice generated; Content orders without an invoice show Print Order only; Rental orders never show Reorder at any stage. Clicking an order number opens the Order View page showing: Order Number, Order Status, Placed Date, Placed By, and a Print Order or Print Invoice button based",
+ "extracted_at": "2026-08-17"
+}

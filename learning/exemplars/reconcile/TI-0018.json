@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0018",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "navigation",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI navigation smoke test of the Onboarding module Dashboard's tabs/menu links. None of the ~38 CRITICAL/ERROR clusters relate to dashboard navigation itself \u2014 OBS-0001 (NoSuchEntityException for customer email lookup) is about customer registry lookups, not navigation routing, and all other errors concern checkout/Stripe payments, wallet card declines, login auth, or unrelated bot-scan 404s. No relevant signal for navigation links, tabs, or routing failures on the Onboarding Dashboard exists in this observation window.",
+ "final_expected_behavior": "All navigation links, tabs, and menu items on the Onboarding module Dashboard are accessible and functional; each navigation action routes the user to the correct target page without errors, broken links, or blank screens",
+ "extracted_at": "2026-08-17"
+}

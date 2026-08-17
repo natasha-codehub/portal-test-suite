@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0044",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL fatal error \u2014 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' \u2014 thrown directly from Venture7/Stripe/Controller/Payment/Index.php, the exact controller that processes the Stripe new-card payment/order-placement flow this intent tests, with 4 occurrences on 2026-08-03. This is a genuine defect (an undefined method call causing a fatal error mid-flow) that would prevent order submission, contradicting the spec's expectation of a clean authorize/capture/order-confirmation flow; the numerous CardException clusters (declined/insufficient funds/etc.) are expected failure-path behavior for specific test cards and not evidence against the successful new-",
+ "final_expected_behavior": "The Primary user can successfully enter new card details in the Stripe payment form, the payment is authorized and captured, the order is submitted successfully, an order confirmation is displayed, and the order appears in order history with a paid/processing status; Stripe creates and confirms a payment intent for the new card. REGRESSION TO CATCH: observed logs show a fatal 'Call to undefined me",
+ "extracted_at": "2026-08-17"
+}

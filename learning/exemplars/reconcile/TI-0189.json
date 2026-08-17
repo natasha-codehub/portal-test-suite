@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0189",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0002",
+  "OBS-0015"
+ ],
+ "reasoning": "Both OBS-0002 (undefined array key 'exp_month', 28 occurrences) and OBS-0015 (Warning: Attempt to read property 'last4' on null, 14 occurrences, spanning the full week) originate from Venture7/Stripe's customer/payment_methods.phtml and Helper/Card.php \u2014 the exact saved-cards rendering path this intent depends on to show the pre-selected default card. Missing/undefined card fields during rendering of the saved-cards list is a defect that would break or corrupt the 'appears as pre-selected in the saved-cards list' requirement, not an intentional redesign.",
+ "final_expected_behavior": "The selected card is saved as the default; it appears as pre-selected at checkout and in the saved-cards list, while any previously defaulted card is deselected; the preference persists across sessions and is reflected in Stripe's customer object. This is a regression to catch: the saved payment methods page (Venture7/Stripe customer/payment_methods.phtml and Helper/Card.php) is throwing 'Undefine",
+ "extracted_at": "2026-08-17"
+}

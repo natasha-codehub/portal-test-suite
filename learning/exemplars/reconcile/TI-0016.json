@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0016",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.88,
+ "feature_area": "cart",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to the Reorder button, Order List, mini-cart, or cart item population flow. The relevant errors present concern Stripe payment/checkout, location management, onboarding customer lookup, and security-scan noise \u2014 none touch cart/reorder functionality. This intent has consistently passed across five sprint sources with no contradicting log signal.",
+ "final_expected_behavior": "All items from the selected historical order are added to the cart and displayed correctly in the mini-cart overlay \u2014 with correct product names, quantities, and line-item count \u2014 immediately after the Reorder button is clicked",
+ "extracted_at": "2026-08-17"
+}

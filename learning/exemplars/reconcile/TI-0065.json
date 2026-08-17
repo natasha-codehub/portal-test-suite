@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0065",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "performance",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is about page-load performance/timing across home, product, checkout, and invoices pages. The candidate observations are all functional exceptions and errors (card declines, undefined array keys, cache permission errors, bot probes, etc.) \u2014 none report page load time, timeout, or rendering-delay metrics that would validate or contradict a performance threshold. There is no log signal capturing latency/performance data in this window.",
+ "final_expected_behavior": "All key pages (home, product listing/detail, checkout, and invoices) load within acceptable performance thresholds with no significant lag, timeouts, or rendering delays; performance is consistent under normal test-environment traffic conditions",
+ "extracted_at": "2026-08-17"
+}

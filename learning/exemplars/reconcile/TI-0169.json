@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0169",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-4134",
+  "OBS-0015"
+ ],
+ "reasoning": "The Stripe card-decline exceptions (OBS-4132, OBS-0007, OBS-4138, OBS-0006, OBS-4131 and their wallet-area ERROR mirrors) are consistent with the spec's expected failure-handling path and don't contradict it. However, OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing with a PHP TypeError ('date(): Argument #2 must be of type ?int, false given') 30 times over multiple days \u2014 this is the exact mechanism the spec requires to record a 'Payment Failure' status entry in the invoice import log, so the log entry the spec promises is likely not being persisted correctly. Additionally OBS-4134 ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQ",
+ "final_expected_behavior": "1) On order creation a Stripe payment intent is generated. 2) When a valid card with sufficient funds is on file, the payment is deducted successfully at invoice creation. 3) If the Stripe charge fails, the order status is set to 'Invoice Unpaid'. 4) The invoice import log records a 'Payment Failure' status entry. 5) The failed-payment retry cron executes at least one reattempt. 6) If payment stil",
+ "extracted_at": "2026-08-17"
+}

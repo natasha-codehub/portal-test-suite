@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0126",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "fixed",
+  "detail": "defect presence established by reading source: FIXED"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "dashboard",
+ "intent_action": "",
+ "cited": [
+  "OBS-0009"
+ ],
+ "reasoning": "OBS-0009 shows an uncaught PHP warning/exception 'array_sum(): Addition is not supported on type string' thrown from EspriModule/Custommodule/Block/Index/Index.php \u2014 exactly the scenario this intent describes: a numeric aggregation field receiving a text/string value instead of a number. Rather than degrading gracefully (fallback/placeholder), the block throws, which contradicts the expected graceful-handling behavior. Though feature_area is tagged 'checkout' and occurrence count is low (1), the source module (an Index/Index dashboard-style block) and the exact failure mode (string where numeric expected) make this a genuine match for the intent's flow.",
+ "final_expected_behavior": "The Dashboard does not crash or throw an unhandled exception; invalid/unexpected text data is handled gracefully, e.g. by displaying a fallback value, placeholder, or error state, while the rest of the page remains functional. This is a regression to catch: the observed system throws an uncaught 'array_sum(): Addition is not supported on type string' warning in EspriModule/Custommodule/Block/Index",
+ "extracted_at": "2026-08-17"
+}

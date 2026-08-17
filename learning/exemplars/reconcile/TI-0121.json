@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0121",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.75,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent tests a security edge case (manually corrupting a session cookie value) which is not something that would organically appear in production Monolog traffic. The closest login-area signal, OBS-0031 'The session has expired, please login again.' (2 occurrences), reflects normal session timeout handling rather than a tampered/corrupted token scenario, and no exception or CRITICAL cluster ties to session validation failure or cookie integrity checks. No genuinely relevant observation exists to confirm or contradict the spec.",
+ "final_expected_behavior": "The application detects the invalid or tampered session token and immediately logs the user out or redirects them to the login screen; no protected content or account data is accessible with the corrupted token",
+ "extracted_at": "2026-08-17"
+}

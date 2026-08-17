@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0052",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The Stripe CardException clusters (OBS-4132, OBS-0007, OBS-4138, etc.) reflect card declines during checkout/order-placement flow, not the Content Invoice creation API against an existing order that this intent targets. The AutoInvoice-related errors (OBS-0005 TypeError in InvoiceManagement, OBS-0012 saveOrderImportLog date() error) are invoice-module defects but concern null order items / log timestamp bugs, not invalid-card rejection logic, so they don't validate or contradict this specific intent. No log cluster ties an invalid-card Content Invoice API call to a rejection or a defect in that specific endpoint.",
+ "final_expected_behavior": "The API rejects the request and returns an appropriate error response (e.g., HTTP 400/422) indicating the card is invalid; no Content Invoice is created and the order's payment status remains unchanged",
+ "extracted_at": "2026-08-17"
+}

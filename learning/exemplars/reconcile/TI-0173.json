@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0173",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "agree",
+ "confidence": 0.85,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4132",
+  "OBS-0013"
+ ],
+ "reasoning": "OBS-4132 (Stripe\\Exception\\CardException: 'Your card was declined.', 10 occurrences via PaymentElement.php) and OBS-0013 (wallet-area ERROR log of the same 'Your card was declined.' message, 38 occurrences) show the checkout flow correctly surfacing the generic-decline Stripe error and failing order placement, exactly matching the spec's expected 'card declined, order not submitted' behavior. These are logged at CRITICAL/ERROR level as part of normal exception logging for a declined transaction, not evidence of a defect \u2014 no crash, no successful order creation, no unrelated failure is tied to this flow.",
+ "final_expected_behavior": "Payment is declined and a clear, user-facing error message is displayed (e.g. 'Your card was declined' or equivalent Stripe error); the order is NOT submitted, the checkout page remains active, and no charge is created in Stripe.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0175",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The observed Stripe CardException clusters cover several decline reasons (card declined, insufficient funds, incorrect card number, unsupported purchase type, repeated attempts, expired card, generic payment failure) but none of them are the CVC/security-code-incorrect message this intent specifically tests. No log cluster in the window reflects a CVC-mismatch decline, so there is no direct evidence confirming or contradicting this specific scenario; the generic Stripe card-decline handling appears healthy and functioning as designed elsewhere.",
+ "final_expected_behavior": "Stripe rejects the transaction due to CVC mismatch; a clear, user-facing error message is displayed (e.g. 'Your card's security code is incorrect'); the order is not created and the user remains on the payment step to retry",
+ "extracted_at": "2026-08-17"
+}

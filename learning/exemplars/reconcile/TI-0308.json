@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0308",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation clusters relate to the logout flow, session termination, or page-load timing for CO2 customers. Login-area observations present (invalid login, session expired, login observer INFO noise) concern authentication/session issues unrelated to the logout button click-to-redirect performance timing this intent tests; no client-side timing metrics are captured in server logs anyway.",
+ "final_expected_behavior": "The logout action completes fully within 1 second of clicking the Logout button \u2014 the session is terminated, the user is redirected to the guest/login page, and the page finishes loading in under 1 second.",
+ "extracted_at": "2026-08-17"
+}

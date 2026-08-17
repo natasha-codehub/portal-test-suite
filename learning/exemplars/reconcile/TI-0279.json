@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0279",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.83,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a performance/timing assertion (add-card completes within 2.3s) which requires latency instrumentation that isn't present in the log clusters. The wallet-tagged ERROR clusters (OBS-0013, OBS-0017, OBS-0020, OBS-0021, OBS-0022, OBS-0033, OBS-0034, OBS-0038, OBS-4149) are Stripe card-decline messages tied to checkout/order placement (insufficient funds, card declined, incorrect number), not to the 'Add a card to My Wallet' save flow or its response time, so they don't speak to this intent's timing claim either way.",
+ "final_expected_behavior": "The card addition operation in My Wallet completes within 2.3 seconds from initiating the Add action to successful confirmation",
+ "extracted_at": "2026-08-17"
+}

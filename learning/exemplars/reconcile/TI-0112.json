@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0112",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to company registration/approval status or Dashboard tab visibility in the portal navigation. The onboarding-area cluster (OBS-0001, NoSuchEntityException on customer email lookup) concerns a different flow (customer lookup by email) and does not touch company status transitions or dashboard tab rendering. This is a UI/navigation-gating behavior with no relevant log signal in the observation window.",
+ "final_expected_behavior": "When company status is 'New', the Dashboard tab is not visible in the portal navigation. Once the company status changes to 'Approved', the Dashboard tab appears and is accessible to the logged-in user.",
+ "extracted_at": "2026-08-17"
+}

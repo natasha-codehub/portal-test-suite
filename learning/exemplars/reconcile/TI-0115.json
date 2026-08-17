@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0115",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "location",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The location-area CRITICAL/ERROR clusters (OBS-0010 NoSuchEntityException on addressId, OBS-0004 DeleteOrphanedLocation parent-id mismatch, OBS-0037 duplicate addressId error) concern location address/entity management, not the Delivery Days field or Dashboard rendering logic this intent tests. OBS-0682's location data dump is routine INFO activity showing a location record (with a truncated 'delivery_' field) but contains no error or discrepancy signal to confirm or refute the Delivery Days display behavior. No candidate observation genuinely exercises the Dashboard Delivery Days vs Salesforce CSJ/BP Admin cross-check described in this intent.",
+ "final_expected_behavior": "When delivery days are configured for the location in Salesforce CSJ and BP Admin, the Dashboard Delivery Days section displays the correct days (e.g., 'Mon, Wed, Fri') that match exactly with the BP Location Report. When no delivery days are configured for a location, the Delivery Days section appears blank, indicating the supplier can deliver on any day. In both cases the Dashboard display is fu",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0167",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.6,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog failing 30 times with a PHP TypeError (date() argument #2 must be ?int, false given). This is the module responsible for writing NAV order entry log records \u2014 exactly the artifact this intent expects to display failed order details and expose a reprocess button. A defect in saveOrderImportLog would prevent the failed order's NAV log entry from being persisted/populated correctly, contradicting the expected behavior. No corresponding Salesforce case-creation or reprocess-button-specific errors were found in the log window, so those sub-behaviors remain unverified but the core NAV logging path shows a genuin",
+ "final_expected_behavior": "The failed order is marked with status 'Order Submitted'; a Salesforce case is automatically created with SOP subject 'Order update' and all relevant fields populated; the portal UI gracefully handles missing data or page-load failures without crashing; NAV order entry logs display the failed order details and a reprocess button is visible and functional. REGRESSION TO CATCH: Venture7\\AutoInvoice\\",
+ "extracted_at": "2026-08-17"
+}

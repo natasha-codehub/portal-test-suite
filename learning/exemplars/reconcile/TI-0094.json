@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0094",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL 'Undefined array key \"region_code\"' warning from Venture7/BusinessAccount/Model/CaseLookup.php (4 occurrences, seen Aug 5, 2026), which is the exact component responsible for resolving state-based Case pricing (Aramark prices) referenced in this intent's CO2 Operations Case creation step. This directly threatens the expected behavior that 'the Case price profile is based on state' \u2014 a missing region_code would break that state-lookup logic. Other errors in the observation set (Stripe card declines, generic onboarding NoSuchEntityException on email check, location addressId issues) are either unrelated payment-simulation noise or routine 'does this email already exist' ",
+ "final_expected_behavior": "Customer successfully onboards via the Avendra affiliate exactly as originally specified (sign-up fields, BP admin verification at each tab, CO2 Operations Case creation assigned to Bottler Setups with state-based Aramark Case pricing, Avendra pricing on Service Options, dual CC/ACH payment options, My Wallet visibility, accurate review tile, successful Submit & Activate with 5 logged onboarding s",
+ "extracted_at": "2026-08-17"
+}

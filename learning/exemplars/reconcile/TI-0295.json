@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0295",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a UI performance check (page redirect/load time \u22644.2s and presence of a saved card + Add CTA on the My Wallet tab). The wallet-tagged log clusters (OBS-0013, 0017, 0020-0022, 0033, 0034, 0038, 4149) are all Stripe CardException/decline messages tied to checkout order placement, not to the My Wallet tab's rendering or load performance, and OBS-0015 (last4 on null) concerns the Stripe Card helper during payment method retrieval rather than the wallet tab load itself. No log evidence addresses page redirect timing or wallet-tab rendering failures, so there is no relevant signal for this specific performance/UI intent.",
+ "final_expected_behavior": "The My Wallet tab fully redirects and renders within 4.2 seconds; the page displays at least one saved card with associated actions and an 'Add' CTA button.",
+ "extracted_at": "2026-08-17"
+}

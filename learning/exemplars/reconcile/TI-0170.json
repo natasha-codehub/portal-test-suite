@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0170",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL fatal error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown directly from Venture7/Stripe/Controller/Payment/Index.php \u2014 the controller responsible for serving the Stripe payment step during checkout \u2014 with 4 occurrences in the recent Aug 1-5 window. A fatal PHP error in this controller would prevent the Stripe iFrame/payment form from rendering at all, directly contradicting the spec's expectation of a clean, error-free render. Other Stripe-area clusters (OBS-0002, OBS-0015) concern the saved-payment-methods listing template rather than the checkout payment-step form itself, so they are not cited as primary evidence.",
+ "final_expected_behavior": "The Stripe payment form must render completely on the checkout payment step (card number, expiry, CVV fields inside the Stripe iFrame) without JavaScript errors, broken UI, or fallback to an alternative payment method. This is a regression to catch: the observed system throws 'Error: Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' from Venture7/Stripe/Controller/Payment/Index",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0064",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "admin",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent covers broad Admin panel navigation and grid filtering across Sales, Catalog, Customers, Marketing, Content, Reports, Stores, System and B2B menus. None of the ~38 CRITICAL/ERROR clusters originate from Admin controllers, admin grids, or backend UI rendering \u2014 they are all storefront/checkout (Stripe payments, invoice templates), customer registry, security-probe 404s, or infrastructure (permissions, OpenSearch) issues unrelated to Admin navigation or filters. No log signal contradicts or confirms Admin panel health specifically.",
+ "final_expected_behavior": "Every Admin panel menu item, sub-menu, and page renders without errors or blank screens; grid filters apply correctly and return filtered results; no broken links, missing UI elements, JavaScript errors, or 404/500 responses occur during navigation",
+ "extracted_at": "2026-08-17"
+}

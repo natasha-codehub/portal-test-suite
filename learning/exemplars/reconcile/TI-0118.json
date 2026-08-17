@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0118",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "dashboard",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the candidate CRITICAL/ERROR clusters touch the Dashboard 'Recent Orders' section, Reorder button logic, or View All Orders navigation. Relevant clusters instead concern checkout payment failures (Stripe cards), Stripe payment_methods.phtml, location/address entity errors, and unrelated bot-scan noise \u2014 none tied to the dashboard order-history module or feature_area.",
+ "final_expected_behavior": "When no order history exists the section displays 'You haven't placed any orders yet'. After a Content-type product order is placed the section shows the recent order with a Reorder button, and at most 3 recent orders are displayed. The View All Orders button is visible and redirects to the My Orders tab. For Resource-only product orders the Reorder button is not shown. All order details, buttons,",
+ "extracted_at": "2026-08-17"
+}

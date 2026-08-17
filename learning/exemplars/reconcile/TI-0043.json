@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0043",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.74,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134",
+  "OBS-0015"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL error directly inside Venture7\\Stripe\\Controller\\Payment\\Index.php ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()'), the controller that finalizes Stripe order placement \u2014 a fatal PHP Error there would break the exact 'place order with saved Stripe card' flow this intent tests, and it fired 4 times as recently as Aug 3. OBS-0015 ('Attempt to read property last4 on null' in Venture7/Stripe/Helper/Card.php, 14 occurrences spanning the whole week) shows the saved-card retrieval used to identify/display the default card is intermittently returning null, which undermines the 'default saved card is correctly used' expectation. Together these are genui",
+ "final_expected_behavior": "Order is submitted successfully using the Primary user's default saved Stripe card; Stripe processes the payment without errors, an order confirmation is displayed, and the order appears in order history with the correct payment method recorded. REGRESSION TO CATCH: the Stripe payment controller (Venture7/Stripe/Controller/Payment/Index.php) throws 'Call to undefined method Venture7\\Stripe\\Helper\\",
+ "extracted_at": "2026-08-17"
+}

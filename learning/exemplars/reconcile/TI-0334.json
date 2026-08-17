@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0334",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 shows a CRITICAL 'Undefined array key \"region_code\"' warning thrown from Venture7/BusinessAccount/Model/CaseLookup.php, the module handling Salesforce case/account-service lookups tied to this portal flow, occurring 4 times as recently as Aug 5. This directly threatens the intent's requirement that 'all submitted form field values are accurately reflected on the downstream record with no data loss or truncation' \u2014 a missing/undefined field during case lookup/creation is exactly the kind of defect that would cause data loss on the resulting Salesforce record.",
+ "final_expected_behavior": "A Salesforce case/task is created with subject 'Contact us Submission from Portal by [Location name]', assigned to owner 'Beverage Select', categorised under portal flow 'Contact us request from Account service', and all submitted form field values are accurately reflected on the downstream record with no data loss or truncation. REGRESSION TO CATCH: Venture7/BusinessAccount/Model/CaseLookup.php t",
+ "extracted_at": "2026-08-17"
+}

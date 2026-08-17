@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0051",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0005 is a CRITICAL TypeError from Venture7/AutoInvoice/Model/InvoiceManagement.php: 'Invoice\\Item::setOrderItem(): Argument #1 ($item) must be of type Magento\\Sales\\Model\\Order\\Item, null given' during invoice/order-item relation building \u2014 this is squarely the invoice-creation-and-linking code path this intent exercises, and a null order item causes the invoice creation to fail rather than succeed and link cleanly. OBS-0012, from the same AutoInvoice module, shows a related failure (saveOrderImportLog date() error, 30 occurrences) suggesting instability in the invoicing pipeline around the same period. These indicate a defect in invoice creation/linkage, not an intentional design change",
+ "final_expected_behavior": "The API request succeeds, a Content Invoice is created and linked to the specified order, the valid credit card is charged, and the invoice record reflects the correct status (e.g. paid/processed); order payment state is updated accordingly. REGRESSION TO CATCH: observed logs show Venture7\\AutoInvoice\\Model\\InvoiceManagement.php throwing a TypeError ('Invoice\\Item::setOrderItem(): Argument #1 ($it",
+ "extracted_at": "2026-08-17"
+}

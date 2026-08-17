@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0278",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side page load performance measurement (Order Summary page load time vs an 11.6s baseline). Log clusters capture server-side exceptions/errors, not page render timing, and none of the checkout-area CRITICAL/ERROR clusters (Stripe card declines, payment_methods.phtml warnings, AutoInvoice date errors) relate to Order Summary page load latency or navigation from cart. No relevant performance signal exists in the observation window.",
+ "final_expected_behavior": "The Order Summary page fully loads within 11.6 seconds of navigation from the Shopping Cart; no timeout or rendering errors occur within that threshold.",
+ "extracted_at": "2026-08-17"
+}

@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0032",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only salesforce-tagged observations are routine INFO logs about Salesforce Case priority updates (a different flow \u2014 case management, not account creation inbound logs). No CRITICAL/ERROR cluster references account creation, inbound integration logs, or SF-to-portal account sync payloads. All other errors (Stripe, checkout, onboarding customer lookup, media path probes) are unrelated feature areas/flows.",
+ "final_expected_behavior": "Inbound log entries are present and accurately reflect the account creation payload received from Salesforce; log records show a successful status with no errors or missing fields, confirming the SF-to-portal account sync completed correctly.",
+ "extracted_at": "2026-08-17"
+}

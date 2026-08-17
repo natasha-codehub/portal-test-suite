@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0103",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.62,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation directly ties to the Pay Now / invoice-clearing flow or the 'Cleared Invoice Due' email template. The closest tangential signals \u2014 a SendGrid sender-identity rejection (OBS-0016, only 6 occurrences confined to a single day in June, not recurring since) and AutoInvoice module errors (OBS-0005, OBS-0012) about invoice item creation/date formatting \u2014 concern invoice generation and generic outbound mail delivery rather than this specific Pay Now-triggered confirmation email, and the SendGrid issue appears resolved and isolated rather than an ongoing defect in this flow.",
+ "final_expected_behavior": "After the Primary User successfully clears all invoices via the Pay Now button on the EspriGas Portal, the 'Cleared Invoice Due' email template is automatically triggered and delivered to the customer confirming full invoice clearance",
+ "extracted_at": "2026-08-17"
+}

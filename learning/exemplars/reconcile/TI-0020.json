@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0020",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters concern the My Users navigation/listing flow \u2014 they relate to checkout/payment (Stripe card declines, invoice templates), location/address management, onboarding customer lookup, or generic bot-probe noise on unrelated media paths. No log signal touches user management, sub-user listing, or the associated navigation/breadcrumbs.",
+ "final_expected_behavior": "The My Users page loads correctly for the logged-in Primary or Admin user, displaying the list of sub-users associated with the company account along with options to add, edit, enable, or disable users; breadcrumbs and navigation links are functional and consistent",
+ "extracted_at": "2026-08-17"
+}

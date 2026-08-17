@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0053",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0005 is a CRITICAL TypeError thrown directly from Venture7/AutoInvoice/Model/InvoiceManagement.php \u2014 the invoice-creation model this intent's API call exercises \u2014 where Invoice/Item::setOrderItem() receives a null Order Item instead of a valid one, breaking the invoice/order-item relation save. OBS-0012, from the same AutoInvoice module (OrderImportLogManagement), shows a related date()-argument failure (30 occurrences) indicating broader instability in the same invoicing pipeline. While most manual test runs recorded 'Pass', this null-item TypeError is a genuine defect in the exact invoice-creation code path the intent depends on and would cause invoice creation to fail for at least som",
+ "final_expected_behavior": "The API successfully creates a Content Invoice tied to the specified order with ACH as the recorded payment method; the response returns a valid invoice ID and status; the invoice appears correctly in the admin and customer portal with accurate order association, ACH payment details, and invoice amount. Regression to catch: Venture7/AutoInvoice/Model/InvoiceManagement.php can throw 'TypeError: Inv",
+ "extracted_at": "2026-08-17"
+}

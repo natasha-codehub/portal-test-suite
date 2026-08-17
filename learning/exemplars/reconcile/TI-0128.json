@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0128",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No candidate observation touches Primary User navigation menu rendering, role-based location/order visibility, or the user-management feature area at all. The closest area errors (checkout payment declines, Stripe helper warnings, location NoSuchEntityException for addressId) concern payment/checkout and location-address deletion flows, not the Primary User nav-menu/permission structure this intent validates, so no relevant signal exists in the observation window.",
+ "final_expected_behavior": "Primary User can control and manage all associated locations, place orders, update wallet, make payments, and manage users. A location-level Primary User can view all orders for their assigned location only. A parent-level Primary User can view all locations under the parent account and all orders from those locations. The left navigation menu displays exactly 8 sections in the correct order: Dash",
+ "extracted_at": "2026-08-17"
+}

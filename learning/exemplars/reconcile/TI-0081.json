@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0081",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "dormant",
+  "detail": "defect presence established by reading source: DORMANT"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.55,
+ "feature_area": "nav-integration",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "OBS-0005 is a CRITICAL TypeError thrown directly inside Venture7/AutoInvoice/Model/InvoiceManagement.php \u2014 the exact NAV/invoice creation module this intent exercises \u2014 where Invoice\\Item::setOrderItem() receives a null Order\\Item, meaning the invoice-item relation fails during creation, directly contradicting the intent's expectation that a valid order produces an accessible invoice reflecting order details. OBS-0012, from the same AutoInvoice module (saveOrderImportLog date() TypeError), corroborates instability in the same NAV order/invoice pipeline around the same period. Occurrence counts are low (2 and 30) and both clusters stopped in late June, so this may have been a transient/fixed ",
+ "final_expected_behavior": "An invoice is successfully created in NAV/the portal when the NAV item number is valid and the product SKU is correctly mapped; the invoice record is accessible and reflects the order details. Regression to verify has been resolved: observed logs show a TypeError in Venture7/AutoInvoice/Model/InvoiceManagement.php (Invoice\\Item::setOrderItem() called with null Order\\Item, 2 occurrences) and a rela",
+ "extracted_at": "2026-08-17"
+}

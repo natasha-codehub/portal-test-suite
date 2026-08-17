@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0026",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.82,
+ "feature_area": "login",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The login-area error clusters found (OBS-0024 invalid login/password, OBS-0025 Stripe PaymentMethods authenticate() trace, OBS-0031 session expired) concern failed/expired credential scenarios or an unrelated Stripe controller stack trace, not a valid Primary User's successful dashboard access to orders/invoices, business info, wallet, or Pay Now. Wallet/card-decline errors relate to payment processing failures during checkout, not dashboard visibility. No cluster shows a defect in the Primary dashboard login/visibility flow this intent exercises.",
+ "final_expected_behavior": "Primary User authenticates successfully, is redirected to the Primary dashboard, and has full visibility of: orders and invoices list, business information, wallet balance/details, and the Pay Now option. No Primary-role features are hidden, restricted, or returning errors.",
+ "extracted_at": "2026-08-17"
+}

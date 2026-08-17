@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0091",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters reference the Entegra flow specifics this intent covers \u2014 BP Admin contact/location/parent reports, onboarding tabs, Salesforce case creation with 'Implementation of Service'/Bottler Setups, My Wallet nav visibility, delivery fee calculation, or the vanity URL. OBS-0001 (NoSuchEntityException on customer email lookup, feature_area=onboarding) is the only same-area signal, but it is a longstanding, high-volume (90 occurrences over the full week) pattern typical of routine duplicate-email checks during any registration attempt across the site, not a defect tied specifically to the Entegra affiliate onboarding wizard, case creation, or Salesforce integrat",
+ "final_expected_behavior": "Customer is successfully onboarded through the Entegra flow: (1) Sign-up form presents only email and default password fields; (2) BP Admin shows the contact created in active status across the contact report, email log, customer log, and customer activity log; (3) entering a valid Unit Number and ZIP code lands the user on Onboarding Tab 1 with editable prefilled details; BP Admin manage-parent a",
+ "extracted_at": "2026-08-17"
+}

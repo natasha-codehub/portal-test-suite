@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0061",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "nav-integration",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-0005"
+ ],
+ "reasoning": "OBS-0012 is a direct ERROR from Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog \u2014 the exact module that generates the invoice import log entries this intent inspects \u2014 failing 30 times because date() receives a false timestamp instead of an int, meaning log entries would have missing/incorrect status/date data. OBS-0005, a related TypeError in the same AutoInvoice module's invoice item linkage (Order/Item null), reinforces that invoice creation/logging in this flow is unstable. This contradicts the spec's expectation that import logs are 'complete and free of errors.'",
+ "final_expected_behavior": "Invoice import logs and BP invoice activity records must reflect correct processing status for each CSV-imported invoice, with correct user/company assignment, and both inbound and outbound log entries present and error-free. This is a regression to catch: Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog throws 'date(): Argument #2 ($timestamp) must be of type ?int, false gi",
+ "extracted_at": "2026-08-17"
+}

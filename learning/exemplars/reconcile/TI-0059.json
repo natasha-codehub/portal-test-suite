@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0059",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-0005"
+ ],
+ "reasoning": "Two ERROR/CRITICAL clusters originate directly from the Venture7\\AutoInvoice module that implements the CSV-driven rental invoice creation flow: OBS-0012 shows saveOrderImportLog repeatedly failing (30 occurrences) with a date() TypeError when logging the CSV order import, and OBS-0005 shows a TypeError in InvoiceManagement.php where Invoice\\Item::setOrderItem() receives a null order item instead of the expected order line item \u2014 exactly the invoice-to-order linkage this intent tests. These indicate the CSV invoice creation/linking path is throwing errors rather than completing cleanly as the spec expects.",
+ "final_expected_behavior": "The Rental Invoice is successfully created and linked to the specified order via CSV submission; the valid card payment is accepted; the invoice appears in the invoices list with correct rental line items, amount, payment status, and rental period details, with no validation errors. REGRESSION TO CATCH: production logs show Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog fa",
+ "extracted_at": "2026-08-17"
+}

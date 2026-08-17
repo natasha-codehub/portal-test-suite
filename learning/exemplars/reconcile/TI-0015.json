@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0015",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters relate to the customer dashboard's Frequent Products or Recent Orders widgets. The relevant errors cluster around checkout/Stripe payments, location management, login, and generic scanner noise \u2014 none touch dashboard rendering or order-history retrieval logic. No signal exists to contradict or confirm the spec in this window.",
+ "final_expected_behavior": "The dashboard loads successfully and displays two key widgets: (1) the Frequent Products section lists the customer's most-ordered products as clickable items for quick reorder, and (2) the Recent Orders section shows the latest order records with correct order numbers, dates, and statuses \u2014 both sections are populated and accurately reflect the account's purchase history",
+ "extracted_at": "2026-08-17"
+}

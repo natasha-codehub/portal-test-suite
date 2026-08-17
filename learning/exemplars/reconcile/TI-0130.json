@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0130",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only salesforce-tagged log activity in the window is INFO-level Case priority updates (e.g., OBS-0830, OBS-1221, OBS-3329, OBS-3340, OBS-3855), which relate to support-case priority changes, not the Portal onboarding form's Case/Parent/Location/Contact/ACR/CSJ creation chain. No ERROR/CRITICAL cluster references onboarding form submission, Case creation from onboarding, Parent/Location account provisioning, ACR generation, or CSJ record creation, so there is no genuine signal \u2014 positive or negative \u2014 for this specific sync flow.",
+ "final_expected_behavior": "1) Submitting the onboarding form on the Portal triggers creation of a Salesforce Case populated with correct onboarding data. 2) A Parent account and a Location account are created in Salesforce from that Case. 3) A Contact record and AccountContactRelation records are auto-generated and associated with both the Parent and Location accounts. 4) A CSJ (Customer Setup Journey) record is created and",
+ "extracted_at": "2026-08-17"
+}

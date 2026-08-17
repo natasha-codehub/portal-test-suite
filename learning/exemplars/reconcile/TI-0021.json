@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0021",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The only observation tagged 'onboarding' (OBS-0001, NoSuchEntityException from CustomerRegistry) concerns customer email lookup failures during account/registration flows, not the My Business Info page rendering or inter-section navigation this intent tests. No BusinessAccount/Onboarding module error or page-load exception matches the specific 'My Business Info' section flow, so there is no relevant log signal for this intent in the observation window.",
+ "final_expected_behavior": "The My Business Info page loads without errors, displays the company's business information fields (name, address, contact details, etc.), and navigation between Onboarding module sections functions correctly with no broken links or missing content",
+ "extracted_at": "2026-08-17"
+}

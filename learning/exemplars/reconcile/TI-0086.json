@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0086",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 is a CRITICAL 'Undefined array key region_code' warning from Venture7/BusinessAccount/Model/CaseLookup.php, the module responsible for looking up/preparing business-account data used in Salesforce case creation during onboarding \u2014 directly relevant to this intent's expected Salesforce case creation with SOP 'Implementation of Service' and Owner 'Bottler Setups'. A missing region_code in the case-lookup payload suggests the case-data mapping used for onboarding is incomplete, which could corrupt or block correct case creation/ownership assignment even though it fired only 4 times in a tight window (Aug 5). Other candidate errors (Stripe card declines, generic NoSuchEntityException on",
+ "final_expected_behavior": "Customer is successfully onboarded and the portal displays 'Your account has been successfully created and activated.' Registration requires only email and default password. Onboarding Tab 1 shows editable pre-filled details, Service Option tab shows WIENER Pricing, and supported payment methods are ACH and Stripe. A Salesforce case MUST be created with SOP 'Implementation of Service' and Owner 'B",
+ "extracted_at": "2026-08-17"
+}

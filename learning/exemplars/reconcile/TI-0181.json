@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0181",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [
+  "OBS-4134"
+ ],
+ "reasoning": "OBS-4134 is a CRITICAL error ('Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()') thrown directly from Venture7\\Stripe\\Controller\\Payment\\Index.php:79 \u2014 the exact Stripe payment controller responsible for finalizing the quote/order after payment authorisation. This is a code defect (undefined method call) that would cause a fatal PHP error during the payment-completion flow this intent exercises, directly contradicting the expected clean Pending Payment \u2192 Processing transition. It occurred 4 times within a tight window (2026-08-03), indicating a real, recent regression rather than noise; other Stripe CRITICAL/ERROR clusters in the sample (card declines, insufficient funds",
+ "final_expected_behavior": "Upon successful Stripe payment authorisation and capture, the order status automatically transitions from 'Pending Payment' to 'Processing', visible in customer order history, the Magento admin order grid, and propagated to downstream systems (NAV/Salesforce) via webhook. REGRESSION TO CATCH: logs show a CRITICAL 'Call to undefined method Venture7\\Stripe\\Helper\\Generic::saveQuote()' error in Ventu",
+ "extracted_at": "2026-08-17"
+}

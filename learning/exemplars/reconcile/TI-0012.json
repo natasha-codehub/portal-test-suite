@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0012",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.78,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-0830",
+  "OBS-3329",
+  "OBS-3855"
+ ],
+ "reasoning": "The salesforce feature-area INFO logs (OBS-0830, OBS-3329, OBS-3855) show successful 'Updated Salesforce Case [...] priority to High' events over the observation week, consistent with the IOS Medium\u2192High escalation this intent describes for standard/rush orders placed 4+ days out. No ERROR/CRITICAL cluster in the candidate set concerns the IOS case escalation workflow, case-priority logic, or Salesforce case automation specifically (the nearby CaseLookup.php 'region_code' warning, OBS-4137, is a distinct address-lookup issue, not the priority-escalation rule), so there is no regression signal contradicting the spec.",
+ "final_expected_behavior": "The system automatically sets the inactive order case and escalates the corresponding IOS Salesforce case priority from Medium to High when all conditions are met: IOS priority is Medium, the delivery/order date is 4 or more days in the future, and a standard or rush order has been submitted.",
+ "extracted_at": "2026-08-17"
+}

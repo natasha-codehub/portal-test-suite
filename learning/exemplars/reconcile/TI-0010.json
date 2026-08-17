@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0010",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.6,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-1221",
+  "OBS-3340"
+ ],
+ "reasoning": "INFO-level Salesforce case update logs (OBS-1221, OBS-3340) show cases being successfully updated to 'Emergency' priority during the observation window, consistent with the expected automatic priority propagation described by this intent. No CRITICAL/ERROR cluster ties specifically to IOS case or inactive-order case priority updates failing for rush delivery orders; the closest tangential error (OBS-4137, undefined 'region_code' in CaseLookup.php) concerns a different field and case-lookup path, not the Emergency priority sync logic, so it is not treated as a direct regression signal here.",
+ "final_expected_behavior": "When the IOS (Initial Order Submission) case has Emergency priority (1\u20133 days) and a rush delivery order is submitted, both the inactive order Salesforce case and the IOS case are automatically set to Emergency priority; no manual intervention is required and the case priority reflects correctly in the Salesforce portal.",
+ "extracted_at": "2026-08-17"
+}

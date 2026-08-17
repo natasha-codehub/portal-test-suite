@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0220",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "human_review",
+ "confidence": 0.52,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-0004",
+  "OBS-0010"
+ ],
+ "reasoning": "OBS-0004 is a direct hit on this exact endpoint's logic \u2014 'DeleteOrphanedLocation Error: Provided parent id (X) is not aligned with parent id(Y) of provided location' \u2014 showing the system actively validates that the supplied Bev_Portal_Parent_ID__c matches the location's actual parent before allowing deletion. OBS-0010 (NoSuchEntityException on addressId, sourced from the same Venture7/CorporateAccount LocationManagement.php) is also tied to the location-deletion path. However, neither observation confirms what happens specifically when the parent ID is null (the scenario this intent tests) versus a non-null mismatched ID \u2014 it's unclear whether a null value bypasses the alignment check (as t",
+ "final_expected_behavior": "The API deletes only the Location record associated with the valid Location ID when Bev_Portal_Parent_ID__c is null; the Parent entity remains present and unchanged in the portal, and no user or parent-linked data is affected. NOTE: production logs show the same endpoint enforces a parent-id/location-alignment check (OBS-0004, 6 occurrences) for non-null mismatched parent IDs; a human should verif",
+ "extracted_at": "2026-08-17"
+}

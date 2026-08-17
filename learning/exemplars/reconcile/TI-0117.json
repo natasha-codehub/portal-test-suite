@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0117",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters concern the Dashboard's Rental Balance widget, its text content, or a link to MY ORDERS; the relevant clusters instead cover Stripe payment methods, checkout/invoice errors, location management, and unrelated scanning/probe noise. This is a UI-layout/content check with no corresponding log signal in the observation window.",
+ "final_expected_behavior": "The Rental Balance widget is displayed at the right-center of the Dashboard. Its text reads exactly: 'To view the number of tanks on hand, click here to view your latest invoices. If you rent your tanks, check your latest rental invoice. If you own them, refer to your latest content invoice.' The word 'here' is rendered as a clickable hyperlink, and clicking it redirects the user to the MY ORDERS ",
+ "extracted_at": "2026-08-17"
+}

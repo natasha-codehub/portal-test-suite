@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0048",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.78,
+ "feature_area": "checkout",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate CRITICAL/ERROR clusters concern credit-card processing (Stripe CardException declines, insufficient funds, incorrect card number), Stripe payment_methods.phtml template warnings, and unrelated onboarding/location/GraphQL/security-scan noise \u2014 none reference ACH, bank routing/account numbers, or an ACH-specific controller/module. The generic NAV order-creation INFO logs (e.g. OBS-0748-0752) show routine successful order routing but are not tied to ACH transactions specifically, so they don't constitute a relevant signal either way. No observation in this window speaks to the ACH checkout flow this intent covers.",
+ "final_expected_behavior": "Order is submitted successfully with ACH as the selected payment method; the order confirmation is displayed, the order appears in order history with the correct ACH payment details, and the transaction is routed correctly for downstream processing (NAV/Salesforce)",
+ "extracted_at": "2026-08-17"
+}

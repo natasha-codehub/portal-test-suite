@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0019",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "navigation",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters relate to My Orders navigation, order history rendering, or onboarding sidebar menu links. The relevant errors seen (checkout/Stripe payment issues, location/address NoSuchEntityException, onboarding customer lookup) touch different flows and modules than the My Orders navigation this intent covers, and this intent has consistently passed across five regression sources.",
+ "final_expected_behavior": "The My Orders page loads successfully, displaying the correct order history (or an empty state for a newly onboarded user); the navigation link is visible and functional within the module navigation",
+ "extracted_at": "2026-08-17"
+}

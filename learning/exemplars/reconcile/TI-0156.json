@@ -1,0 +1,22 @@
+{
+ "subject_id": "TI-0156",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Core Functional Flows"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137",
+  "OBS-0010",
+  "OBS-0037",
+  "OBS-0004"
+ ],
+ "reasoning": "Several relevant backend errors map directly onto this intent's Account Services flows: OBS-4137 is a CRITICAL 'Undefined array key region_code' thrown from Venture7/BusinessAccount/Model/CaseLookup.php, the exact module that would power the SF case lookup used for the duplicate-request guards on Contact Us and Account Closure \u2014 a bug here undermines the spec's duplicate-detection logic. OBS-0010/OBS-0037 show a NoSuchEntityException 'No such entity with addressId =' from Venture7/CorporateAccount/Model/LocationManagement.php (7 occurrences), which is the backing service for Update Delivery Address / location handling described in the intent. OBS-0004 (DeleteOrphanedLocation parent-id mismat",
+ "final_expected_behavior": "Non-CO2 Primary user sees exactly 3 Account Services options (Delivery Day Change, Update Delivery Address, Contact Us); CO2 Primary user sees all 5 (adds Account Closure and New Location). Duplicate-request guards for Account Closure and Contact Us must correctly detect existing open SF cases and show the specified alert/duplicate messages; Update Delivery Address and location-dependent flows (Ne",
+ "extracted_at": "2026-08-17"
+}

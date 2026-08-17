@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0035",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "users",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters concern company hierarchy structure, user creation, or parent-level placement/permissions. The closest candidate (OBS-0001, NoSuchEntityException on customer email lookup during onboarding) is a distinct customer-registry lookup issue unrelated to hierarchy restructuring or user placement, and location-related errors (OBS-0004, OBS-0010) concern address/location entities, not company user hierarchy. This is a UI/functional hierarchy-tree verification with no relevant log signal in the observation window.",
+ "final_expected_behavior": "The newly created user appears correctly positioned at the parent level within the company hierarchy tree on the portal; the hierarchy structure is accurately reflected without misplacement, and the user inherits permissions and roles appropriate to the parent-level position",
+ "extracted_at": "2026-08-17"
+}

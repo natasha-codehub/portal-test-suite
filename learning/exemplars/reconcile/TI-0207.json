@@ -1,0 +1,22 @@
+{
+ "subject_id": "TI-0207",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.62,
+ "feature_area": "location",
+ "intent_action": "",
+ "cited": [
+  "OBS-0004",
+  "OBS-0010",
+  "OBS-0037",
+  "OBS-0682"
+ ],
+ "reasoning": "OBS-0004 ('DeleteOrphanedLocation Error: Provided parent id ... is not aligned with parent id ... of provided location') directly confirms the spec's negative path \u2014 Atlas correctly logs a parent ID mismatch and (implicitly) withholds deletion, matching the expected error-handling behavior. However, OBS-0010/OBS-0037 (NoSuchEntityException: 'No such entity with addressId =', sourced from Venture7/CorporateAccount/Model/LocationManagement.php, 7 occurrences each) show the orphaned-location deletion flow itself throwing an unhandled exception when the location's address reference is empty/null \u2014 a scenario explicitly anticipated by this intent's test data (Bev_Portal_Location_ID__c can be null",
+ "final_expected_behavior": "User defaults to Location A (has C#) after the merge; Location B (no C#) is identified as orphaned and is successfully deleted via the Atlas API and Portal, redirecting the user to the Dashboard. If Bev_Portal_Parent_ID__c does not match the location's actual parent ID, Atlas logs the mismatch, skips deletion, and returns an appropriate error to Salesforce (confirmed working via observed DeleteOrp",
+ "extracted_at": "2026-08-17"
+}

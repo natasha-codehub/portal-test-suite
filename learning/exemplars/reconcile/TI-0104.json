@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0104",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.55,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-0016"
+ ],
+ "reasoning": "OBS-0016 shows a real SMTP/SendGrid delivery failure ('550 The from address does not match a verified Sender Identity... Mail cannot be sent until this error is resolved') fired 6 times in the observation window \u2014 this is a platform-wide transactional email dispatch failure that would prevent ANY customer email, including the BP Account Report triggered at onboarding completion, from being delivered. No observation specifically names the BP Account Report template, but this is the only genuine email-delivery-failure signal in the log set and it directly contradicts the intent's expectation that the email 'is delivered to the customer's registered email address'.",
+ "final_expected_behavior": "Upon successful onboarding submission and activation, the system sends the BP Account Report email to the registered customer containing their detailed account information (company details, payment method, service configuration, etc.); the email content matches the customer's submitted data and is delivered to the customer's registered email address. NOTE: regression risk identified \u2014 outbound tra",
+ "extracted_at": "2026-08-17"
+}

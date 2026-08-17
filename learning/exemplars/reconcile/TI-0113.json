@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0113",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.68,
+ "feature_area": "orders",
+ "intent_action": "",
+ "cited": [
+  "OBS-0005",
+  "OBS-0012"
+ ],
+ "reasoning": "This intent explicitly depends on invoice generation being functional so the 'Next Order by:' date can recalculate to invoice-creation-date plus frequency. The Venture7\\AutoInvoice module \u2014 the exact module responsible for that invoice creation step \u2014 shows two relevant CRITICAL/ERROR clusters: a TypeError in InvoiceManagement.php where Invoice\\Item::setOrderItem() receives a null Order\\Item (2 occurrences) and OrderImportLogManagement::saveOrderImportLog failing because date() receives a false timestamp (30 occurrences). Either defect can produce a missing or invalid invoice-creation timestamp, which would break the Dashboard's recalculation of the recommended next-order date, contradicting",
+ "final_expected_behavior": "Tooltip on the info icon displays exactly: 'Based on your order history & BIB usage, we recommend ordering by the date below. Accuracy increases over time!'. The 'Start My Next Order' button redirects the user to the All Products page. Before any order is placed, the 'Next Order by:' field shows the current date with the label '(Order today)'. After an order is placed and an invoice is generated, ",
+ "extracted_at": "2026-08-17"
+}

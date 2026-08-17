@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0332",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "live",
+  "detail": "defect presence established by reading source: LIVE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [
+  "OBS-4137"
+ ],
+ "reasoning": "OBS-4137 originates from Venture7/BusinessAccount/Model/CaseLookup.php \u2014 the module responsible for Salesforce case lookup/creation tied to Account Services \u2014 and shows a CRITICAL 'Undefined array key \"region_code\"' warning (4 occurrences, as recent as 2026-08-05). This directly implicates the case-record data assembly this intent's delivery-days-to-Salesforce propagation relies on, suggesting a field is missing/malformed when the case is built, which would violate the expectation that all form details are accurately reflected in the resulting case. No other candidate observations touch Salesforce cases, Account Services, or delivery-day flows.",
+ "final_expected_behavior": "All details entered in the delivery days update form must be accurately reflected in the resulting Salesforce case (subject 'Delivery Day Change Request -', owner 'Beverage Select', portal flow 'Delivery days update request from Account services'). This is a regression to catch: CaseLookup.php throws an 'Undefined array key \"region_code\"' warning (OBS-4137, 4 occurrences) during case lookup/creati",
+ "extracted_at": "2026-08-17"
+}

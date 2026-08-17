@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0087",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.62,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters reference the Raiven Affiliate channel, its onboarding tabs, BP admin/Salesforce case creation (SOP/Owner), RAIVEN price profile, delivery fee calculation, or the order.esprigas.com/raiven vanity URL. Tangential clusters like OBS-4137 (CaseLookup.php undefined region_code) and OBS-0010/OBS-0004 (location/addressId NoSuchEntityException) touch B2B location/case-management code generically but are not clearly tied to the new-customer Raiven registration-through-order flow this intent exercises, so they are too weak to cite as regressions. This is a broad end-to-end smoke flow with no direct log signal in the observation window.",
+ "final_expected_behavior": "Customer registers successfully via Raiven Affiliate with only email and default password as input fields; BP admin shows contact created in active status across contact report, email log, customer log, and customer activity; user lands on Onboarding Tab 1 with editable prefilled details; BP admin company record is created with status=new and location with status=inactive; Service Option tab displ",
+ "extracted_at": "2026-08-17"
+}

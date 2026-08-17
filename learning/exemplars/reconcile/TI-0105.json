@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0105",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.72,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation in the log set concerns the onboarding 'Apply for Credit' payment-tab flow, the affiliate-type gating (HPSI/Raiven), or a specific 'Apply for Credit' notification email template. OBS-0016 (SendGrid 550 sender-identity failure) shows a generic transactional-mail delivery problem, but it's bucketed 'uncategorized', occurred in a narrow one-day window in June, and has no linkage to the onboarding module, the credit-application trigger, or affiliate logic, so it cannot be confidently tied to this specific intent. OBS-0001 (NoSuchEntityException on customer email lookup) is in the onboarding feature area but concerns customer lookup failures, not the credit-application email dispat",
+ "final_expected_behavior": "Upon submission of the onboarding form with 'Apply for Credit' selected, a notification email is automatically dispatched to the relevant client-side personnel; this behaviour is restricted to HPSI and Raiven affiliates only and should not trigger for other affiliate types.",
+ "extracted_at": "2026-08-17"
+}

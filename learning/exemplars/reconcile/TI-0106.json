@@ -1,0 +1,19 @@
+{
+ "subject_id": "TI-0106",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.58,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-0016"
+ ],
+ "reasoning": "OBS-0016 shows the transactional mail service (SendGrid) rejecting outbound mail with a 550 error because the 'from' address failed sender-identity verification, meaning transactional emails \u2014 including new-account emails \u2014 could not be delivered during that window (6 occurrences on 2026-06-23). This directly violates the intent's precondition/expectation that a reachable, correctly configured mail service dispatches the new-account email with valid credentials. The cluster is narrow (single day, not recurring since), so it may already be resolved, but it is a genuine defect on the exact delivery path this intent tests and should be verified/retested rather than assumed fixed.",
+ "final_expected_behavior": "Upon successful account creation, the system automatically dispatches a new-account email to the Primary User containing valid login credentials, triggered either during checkout onboarding or from the My Account page, and the email arrives correctly. Note: logs show a regression window where SendGrid rejected outbound mail (550 'from address does not match a verified Sender Identity', 6 occurrenc",
+ "extracted_at": "2026-08-17"
+}

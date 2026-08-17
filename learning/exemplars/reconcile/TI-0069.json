@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0069",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate observations for the salesforce feature_area are all routine INFO-level Case priority updates unrelated to the contact/account import, dedup, linking, or dummy-email creation logic this intent exercises. None of the ~38 CRITICAL/ERROR clusters touch import/load-sheet processing, Contact/Account matching, or parent-account status assignment. No relevant signal exists in the observation window for this batch-import reconciliation flow.",
+ "final_expected_behavior": "1) If a contact in the sheet already exists in the system, the import links the existing contact to the Account listed in the sheet and uses the contact details from the portal \u2014 it does NOT overwrite the existing First or Last name with import data. 2) If that existing contact is already linked to a different company, the import does NOT update it; instead it creates a new contact record using a ",
+ "extracted_at": "2026-08-17"
+}

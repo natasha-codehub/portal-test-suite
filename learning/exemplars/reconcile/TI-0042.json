@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0042",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "cart",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters concern the mini cart add/remove/quantity-update flow. The Stripe-related errors (card declines, payment_methods.phtml warnings, etc.) occur further downstream in checkout/payment processing, not in the mini cart widget itself, so they are not relevant to this intent's cart behavior.",
+ "final_expected_behavior": "Mini cart displays only eligible/allowed products; removing an item immediately removes it from the mini cart and recalculates the item count and subtotal; updating a quantity refreshes the mini cart totals in real time; the mini cart state remains consistent with the full cart page throughout the Stripe checkout flow",
+ "extracted_at": "2026-08-17"
+}

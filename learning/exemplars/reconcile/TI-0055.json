@@ -1,0 +1,27 @@
+{
+ "subject_id": "TI-0055",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "agree",
+ "confidence": 0.72,
+ "feature_area": "wallet",
+ "intent_action": "",
+ "cited": [
+  "OBS-0013",
+  "OBS-0017",
+  "OBS-0022",
+  "OBS-0020",
+  "OBS-0021",
+  "OBS-0038",
+  "OBS-0033",
+  "OBS-0034",
+  "OBS-4149"
+ ],
+ "reasoning": "The wallet-area ERROR clusters (card declined, insufficient funds, incorrect card number, expired card, payment failed) show the platform consistently rejecting invalid/declined cards with clear error messages rather than persisting a successful transaction, which aligns with the intent's expectation that invalid card details are rejected with an appropriate error and no invoice is created. No CRITICAL cluster specifically shows a Rental Invoice being erroneously created or an order status corrupted on card failure; the CardException entries in checkout are the same decline flow surfaced at the gateway level, reinforcing correct rejection behavior.",
+ "final_expected_behavior": "The API rejects the Rental Invoice creation due to the invalid card and returns an appropriate error response (e.g., payment declined or card validation failure); no Rental Invoice record is persisted, and the associated order status remains unchanged.",
+ "extracted_at": "2026-08-17"
+}

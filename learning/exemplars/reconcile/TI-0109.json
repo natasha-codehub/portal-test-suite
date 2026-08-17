@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0109",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.68,
+ "feature_area": "account-services",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the ~38 CRITICAL/ERROR clusters reference the Account Services 'Delivery Address Change' request flow or its specific email template. The location-related NoSuchEntityException clusters (OBS-0010/OBS-0037/OBS-0004) concern Venture7/CorporateAccount LocationManagement address lookups/orphaned-location cleanup, and the SendGrid sender-identity failure (OBS-0016) was a brief, resolved, generic mail-transport issue in late June \u2014 neither is tied to the Account Services request-submission or Delivery Address Change notification flow this intent exercises. No genuine signal contradicts or confirms the intent, so this is a UI/functional flow untested by the observed error window.",
+ "final_expected_behavior": "A Primary user on an active account is permitted to submit a Delivery Address Change request through Account Services; upon submission the request is accepted and a confirmation/notification email is triggered and delivered to the appropriate recipient(s) using the correct Delivery Address Change email template",
+ "extracted_at": "2026-08-17"
+}

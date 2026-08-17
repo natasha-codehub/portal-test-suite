@@ -1,0 +1,21 @@
+{
+ "subject_id": "TI-0219",
+ "skill": "reconcile",
+ "label": {
+  "source": "code",
+  "label": "external_or_elsewhere",
+  "detail": "defect presence established by reading source: EXTERNAL_OR_ELSEWHERE"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [
+  "OBS-0010",
+  "OBS-0037",
+  "OBS-0004"
+ ],
+ "reasoning": "OBS-0010/OBS-0037 (7 occurrences each, CRITICAL/ERROR) show Venture7/CorporateAccount/Model/LocationManagement.php throwing NoSuchEntityException with an empty addressId \u2014 exactly the null-Location-ID scenario this intent exercises for orphaned-account deletion. This contradicts the spec's expectation that the deletion should proceed for the Parent ID without an error blocking the operation. OBS-0004 (DeleteOrphanedLocation Error, 6 occurrences) further confirms the same deletion flow is throwing hard validation errors rather than gracefully skipping the null Location ID and completing the Parent deletion.",
+ "final_expected_behavior": "The API should still process the deletion request for the provided Parent ID despite the null Location ID; the response should confirm deletion of the Parent entity only, with no blocking error. REGRESSION TO CATCH: the observed system throws Magento\\Framework\\Exception\\NoSuchEntityException ('No such entity with addressId = ') from Venture7/CorporateAccount/Model/LocationManagement.php (7 occurre",
+ "extracted_at": "2026-08-17"
+}

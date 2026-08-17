@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0031",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "salesforce",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "The candidate salesforce-area observations only concern Case priority updates, unrelated to CSJ/Account creation or Price Program sync to portal pricing. None of the ~38 CRITICAL/ERROR clusters touch Price Programs, CSJ records, or portal pricing display \u2014 they are checkout payment failures, media path probes, and unrelated infrastructure errors. No relevant log signal exists for this SF-to-portal Price Program sync flow in the observation window.",
+ "final_expected_behavior": "For each Price Program selected during CSJ creation in Salesforce, the portal account should display pricing, price tiers, and product costs that match the configured rules of that specific Price Program; switching to a different PP on the CSJ should produce correspondingly different pricing on the portal, confirming the SF-to-portal sync is accurate per PP",
+ "extracted_at": "2026-08-17"
+}

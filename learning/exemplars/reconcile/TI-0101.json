@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0101",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.68,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "No observation ties specifically to the Portal_NewRegistration_custom template, the Affiliate onboarding tabs, or the account-activation-in-progress email content. The one plausibly-related signal, OBS-0016 (SendGrid '550 Sender Identity not verified' rejection), is a generic transactional-mail-transport error that could affect any outbound email, occurred in a single one-minute burst on 2026-06-23, and never recurred through Aug 5 \u2014 too generic and stale to confidently attribute to this specific registration-email flow. All other CRITICAL/ERROR clusters concern unrelated areas (Stripe payments, location management, search indexing, security probes).",
+ "final_expected_behavior": "After the registrant submits all onboarding tabs (Business Info, Business CO2 Operations, Service Option, Payment Info) and the account is pending activation, the system sends an email bearing the exact message 'Your account activation is in progress and you will receive another email when your account is ready to go' to the account holder's registered email address, driven by the Portal_NewRegist",
+ "extracted_at": "2026-08-17"
+}

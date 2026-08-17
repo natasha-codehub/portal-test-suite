@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0111",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in User & Account Management"
+ },
+ "decision": "no_observation",
+ "confidence": 0.85,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "None of the observed CRITICAL/ERROR clusters relate to the ToS/Privacy Policy modal, its acknowledgment checkbox, or first-login dashboard arrival flow. Nearby onboarding/login errors (e.g., OBS-0001 NoSuchEntityException on customer lookup, OBS-0024/0025 login/auth failures) concern unrelated customer registry and Stripe payment-methods auth issues, not the ToS pop-up mechanism. This is a UI-driven acknowledgment flow with no relevant log signal in the observation window.",
+ "final_expected_behavior": "A 'Changes in Terms of Service and Privacy Policy' modal pop-up appears exactly once, on the first login after successful onboarding. Selecting (checking) the acknowledgment checkbox dismisses the modal and lands the user on the Dashboard. The pop-up must not reappear on subsequent logins for the same user.",
+ "extracted_at": "2026-08-17"
+}

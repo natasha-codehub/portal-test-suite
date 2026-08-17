@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0056",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.72,
+ "feature_area": "nav-integration",
+ "intent_action": "",
+ "cited": [
+  "OBS-0012",
+  "OBS-0005"
+ ],
+ "reasoning": "OBS-0012 shows Venture7\\AutoInvoice\\Model\\OrderImportLogManagement::saveOrderImportLog repeatedly failing (30 occurrences) due to a date() TypeError, meaning invoice import log entries can fail to be written/updated correctly \u2014 directly contradicting the intent's expectation that import logs show accurate, complete, non-orphaned status entries. OBS-0005, from the same AutoInvoice module, shows a related TypeError when linking invoice items to order items (null Order\\Item), which could also produce inconsistent or missing invoice records feeding into the BP activity comparison. Both are genuinely tied to the invoice import/log-writing flow this intent inspects, not unrelated platform noise.",
+ "final_expected_behavior": "Invoice import logs show accurate, expected statuses for each imported invoice; the Business Partner (NAV/BC) invoice activity reflects the matching status on the BP side; user assignment on each invoice record is correct and consistent across both inbound and outbound log entries; no mismatched, missing, or orphaned log entries are present. REGRESSION TO CATCH: Venture7\\AutoInvoice\\Model\\OrderImp",
+ "extracted_at": "2026-08-17"
+}

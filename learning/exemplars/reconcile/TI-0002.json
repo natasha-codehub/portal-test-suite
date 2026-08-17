@@ -1,0 +1,20 @@
+{
+ "subject_id": "TI-0002",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Sprint 74"
+ },
+ "decision": "behavior_regressed",
+ "confidence": 0.78,
+ "feature_area": "onboarding",
+ "intent_action": "",
+ "cited": [
+  "OBS-0015",
+  "OBS-0002"
+ ],
+ "reasoning": "The intent explicitly calls out verifying that 'card details is loading properly'. OBS-0015 (14 occurrences, spanning June\u2013Aug) shows Venture7/Stripe/Helper/Card.php attempting to read the 'last4' property on a null object \u2014 a direct card-details rendering defect. OBS-0002 (28 occurrences) shows the related payment_methods.phtml template throwing an undefined 'exp_month' array-key warning, the same card-rendering code path. Both indicate the card details section is intermittently rendering with missing/broken data rather than loading fully and cleanly as the spec requires, which is a genuine regression in the exact area the test intent targets.",
+ "final_expected_behavior": "Every onboarding tab is accessible and renders without errors; the service options page displays all available service choices correctly; card details section loads fully with no missing or broken elements; the 'Add to Account > Signature' sub-step presents the signature form with all required fields visible and functional; all other onboarding forms display their fields, labels, and controls corr",
+ "extracted_at": "2026-08-17"
+}

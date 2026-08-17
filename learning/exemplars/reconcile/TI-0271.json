@@ -1,0 +1,17 @@
+{
+ "subject_id": "TI-0271",
+ "skill": "reconcile",
+ "label": {
+  "source": "human",
+  "label": "human_pass",
+  "detail": "a tester recorded PASS in Compatibility & Performance Te"
+ },
+ "decision": "no_observation",
+ "confidence": 0.9,
+ "feature_area": "navigation",
+ "intent_action": "",
+ "cited": [],
+ "reasoning": "This intent is a client-side page-load-time measurement of the homepage using Chrome DevTools, which is not something Magento server-side logs can measure. None of the ~38 CRITICAL/ERROR clusters relate to homepage rendering, static asset delivery, or page-load performance; they concern checkout/payment, customer lookup, GraphQL, location management, and bot scanning noise. No relevant signal exists in the log window for this intent.",
+ "final_expected_behavior": "The homepage at https://order.esprigas.com/ fully loads within 18 seconds; all critical resources (HTML, CSS, JS, and images) are rendered completely and without errors, as confirmed by the DOMContentLoaded or Load event in the Network tab",
+ "extracted_at": "2026-08-17"
+}
